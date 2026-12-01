@@ -132,8 +132,20 @@
   </main>
 
 <script type="module">
-  import { location } from './data/venue.js';
-  import { salesforceBooths, sponsorBooths } from './data/booths.js';
+  // All content comes from data/event.json; the components only render what they're given.
+  // To use a live source later, return the same shape from an API and change DATA_URL.
+  const DATA_URL = 'data/event.json';
+  let data;
+  try {
+    const res = await fetch(DATA_URL);
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    data = await res.json();
+  } catch (err) {
+    document.querySelector('.screen').innerHTML =
+      `<p style="margin:120px 24px;text-align:center;color:var(--content-base-primary)">Couldn't load the event data (${DATA_URL}).</p>`;
+    throw err;
+  }
+  const { location: site, booths } = data;
 
   const $ = id => document.getElementById(id);
   const header = $('header'), menu = $('venues'), map = $('map'), control = $('levels'), sheet = $('sheet');
@@ -141,27 +153,27 @@
   await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
     .map(n => customElements.whenDefined(n)));
 
-  const state = { venue: location.defaultVenue, level: location.defaultLevel };
+  const state = { venue: site.defaultVenue, level: site.defaultLevel };
   const levelName = l => l.name ? `Level ${l.number} - ${l.name}` : `Level ${l.number}`;
 
   function render() {
-    const venue = location.venues.find(v => v.id === state.venue);
-    const i = location.levels.findIndex(l => l.number === state.level);
-    const level = location.levels[i];
+    const venue = site.venues.find(v => v.id === state.venue);
+    const i = site.levels.findIndex(l => l.number === state.level);
+    const level = site.levels[i];
     header.setAttribute('venue', venue.name);
     header.setAttribute('level', levelName(level));
     menu.setAttribute('selected', venue.id);
     control.setAttribute('level', level.number);
     control.toggleAttribute('has-above', i > 0);
-    control.toggleAttribute('has-below', i < location.levels.length - 1);
+    control.toggleAttribute('has-below', i < site.levels.length - 1);
     sheet.setAttribute('selected', level.number);
     const src = venue.maps[level.number];
     if (src) map.setAttribute('src', src); else map.removeAttribute('src');
     map.setAttribute('label', `${venue.name}, ${levelName(level)} map`);
   }
 
-  menu.venues = location.venues;
-  sheet.levels = location.levels;
+  menu.venues = site.venues;
+  sheet.levels = site.levels;
   render();
 
   // Venue menu: opens from the chevron next to the venue name.
@@ -190,8 +202,8 @@
   });
 
   // Explore The Map sheet: opens from the search button.
-  explore.salesforce = salesforceBooths;
-  explore.sponsors = sponsorBooths;
+  explore.salesforce = booths.salesforce;
+  explore.sponsors = booths.sponsors;
   const openExplore = () => { closeBooth(); explore.setAttribute('open', ''); };
   const closeExplore = () => { explore.removeAttribute('open'); searchButton.focus({ focusVisible: false }); };
   searchButton.addEventListener('click', openExplore);

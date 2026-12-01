@@ -21,7 +21,7 @@ On a desktop browser the screen shows in a 402 × 874 frame (iPhone 16 Pro Max).
 ```
 index.html     The map screen: wires the components to the venue data
 components/    Web Components, one per Figma component
-data/          Mock location (venues, levels, floor plans) and booths
+data/          event.json: all content (venues, levels, floor plans, booths)
 assets/        Floor plan, sponsor logos and icons exported from Figma
 tokens/        Design tokens from the Figma Library (copied from the Time range slider repo)
 fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
@@ -38,6 +38,39 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 | `<booth-sheet>` | POI mini sheet for the selected booth |
 | `<tab-bar>` | Navbar (static) |
 
+## Data
+
+All content is in [`data/event.json`](data/event.json); the components only render what they're given. `index.html` fetches the file on load, so editing the JSON changes the app without touching code. To switch to a live source later, serve the same shape from an API and change `DATA_URL` in `index.html`.
+
+```jsonc
+{
+  "location": {
+    "defaultVenue": "javits-north",        // venue id shown on load
+    "defaultLevel": 4,                     // level number shown on load
+    "levels": [                            // top level first
+      { "number": 4, "name": "Exhibition Halls" }      // name optional: falls back to "Level {number}"
+    ],
+    "venues": [
+      { "id": "javits-north", "name": "Javits Center - North",
+        "maps": { "4": "assets/map-level-4.png" } }   // floor plan per level number; missing = placeholder
+    ]
+  },
+  "booths": {
+    "salesforce": [                        // shown with the number instead of a logo
+      { "number": 1, "name": "…", "location": "Level 4 - Exhibition Hall", "level": 4 }
+    ],
+    "sponsors": [
+      { "name": "…", "location": "Level 4 - Room 409", "level": 4,   // level: selected when the booth is tapped
+        "booth": "201", "color": "#6bc367",                         // badge text and color
+        "logo": { "src": "assets/sponsors/….png", "w": 32, "h": 32,  // logo box in px
+                  "crop": { "left": -7.14, "top": -7.14, "width": 114.29, "height": 114.29 } } }  // optional, in %
+    ]
+  }
+}
+```
+
+Image paths are relative to `index.html`.
+
 ## Behaviour
 
 - **Venue menu:** tap the venue name or the chevron next to it to open the menu with the venues at this location. The current venue has a blue location badge. Tap a venue to close the menu, replace the title and show that venue's map; the level and the rest of the screen stay the same. Close with Escape or a tap outside the menu.
@@ -49,7 +82,7 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 
 ## Not in this prototype yet
 
-- Floor plans: only Javits Center - North, Level 4 has a map in Figma, so every other venue and level shows a placeholder. Add the image to the venue's `maps` in `data/venue.js` (keyed by level number) when it's ready.
+- Floor plans: only Javits Center - North, Level 4 has a map in Figma, so every other venue and level shows a placeholder. Add the image to the venue's `maps` in `data/event.json` (keyed by level number) when it's ready.
 - All venues share the same levels for now.
 - The selected booth isn't highlighted on the map yet, and the Explore The Map sheet has no search field.
 - The Figma search screen has a scrim behind the sheet; it's left out to match the Venue Levels sheet.

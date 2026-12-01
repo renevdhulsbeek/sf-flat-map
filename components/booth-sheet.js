@@ -3,7 +3,7 @@
 //
 // Properties:
 //   booth   { number?, name, location, booth?, color?, logo? }, the same shape as the
-//           Explore The Map lists (data/booths.js)
+//           Explore The Map lists (booths in data/event.json)
 //
 // Attributes:
 //   open    boolean; slides the sheet in or out
