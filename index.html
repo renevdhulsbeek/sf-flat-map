@@ -74,10 +74,14 @@
     position: absolute;
     right: 15px;
     z-index: 2;
+    transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
   }
   levels-control { bottom: calc(var(--inset-bottom) + 186px); }
+  .search { bottom: calc(var(--inset-bottom) + 120px); }
+  /* While the booth mini sheet is open, the controls move up to sit above it (Figma POI - Mini sheet). */
+  .screen.booth-open levels-control { bottom: calc(var(--inset-bottom) + 261px); }
+  .screen.booth-open .search { bottom: calc(var(--inset-bottom) + 196px); }
   .search {
-    bottom: calc(var(--inset-bottom) + 120px);
     width: 48px; height: 48px;
     box-sizing: border-box;
     display: grid; place-items: center;
@@ -101,6 +105,14 @@
 </style>
 </head>
 <body>
+  <script>
+    // ES modules don't load from file://, which leaves an empty frame. Say so instead.
+    if (location.protocol === 'file:') document.addEventListener('DOMContentLoaded', () => {
+      document.body.innerHTML = '<p style="max-width:320px;margin:24px;text-align:center;font:16px/1.5 system-ui;color:#032d60">' +
+        'Open this prototype through a local web server, for example <code>python3 -m http.server 5174</code>, ' +
+        'then go to <code>http://127.0.0.1:5174/</code>.</p>';
+    });
+  </script>
   <main class="screen">
     <div class="status-bar" aria-hidden="true">
       <span>8:15</span>
@@ -121,6 +133,7 @@
     <tab-bar></tab-bar>
     <levels-sheet id="sheet"></levels-sheet>
     <search-sheet id="explore"></search-sheet>
+    <booth-sheet id="booth"></booth-sheet>
   </main>
 
 <script type="module">
@@ -129,8 +142,8 @@
 
   const $ = id => document.getElementById(id);
   const header = $('header'), menu = $('venues'), map = $('map'), control = $('levels'), sheet = $('sheet');
-  const searchButton = $('search'), explore = $('explore');
-  await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet']
+  const searchButton = $('search'), explore = $('explore'), boothSheet = $('booth'), screen = document.querySelector('.screen');
+  await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
     .map(n => customElements.whenDefined(n)));
 
   const state = { venue: location.defaultVenue, level: location.defaultLevel };
@@ -184,8 +197,27 @@
   // Explore The Map sheet: opens from the search button.
   explore.salesforce = salesforceBooths;
   explore.sponsors = sponsorBooths;
-  searchButton.addEventListener('click', () => explore.setAttribute('open', ''));
-  explore.addEventListener('close', () => { explore.removeAttribute('open'); searchButton.focus({ focusVisible: false }); });
+  const openExplore = () => { closeBooth(); explore.setAttribute('open', ''); };
+  const closeExplore = () => { explore.removeAttribute('open'); searchButton.focus({ focusVisible: false }); };
+  searchButton.addEventListener('click', openExplore);
+  explore.addEventListener('close', closeExplore);
+
+  // Booth mini sheet: tapping a booth closes Explore The Map, opens the mini sheet and selects
+  // the booth's level on the map. The floating controls move up above the mini sheet.
+  function closeBooth() {
+    boothSheet.removeAttribute('open');
+    screen.classList.remove('booth-open');
+  }
+  explore.addEventListener('select', e => {
+    const { booth } = e.detail;
+    explore.removeAttribute('open');
+    boothSheet.booth = booth;
+    boothSheet.setAttribute('open', '');
+    screen.classList.add('booth-open');
+    if (booth.level !== state.level) { state.level = booth.level; render(); }
+  });
+  boothSheet.addEventListener('close', () => { closeBooth(); searchButton.focus({ focusVisible: false }); });
+  boothSheet.addEventListener('expand', openExplore);
 </script>
 </body>
 </html>

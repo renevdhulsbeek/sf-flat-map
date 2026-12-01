@@ -3,20 +3,22 @@
 // booths.
 //
 // Properties:
-//   salesforce   [{ number, name, location }]      shown with the number in the tile
-//   sponsors     [{ name, location, booth, color, logo: { src, w, h, crop? } }]
+//   salesforce   [{ number, name, location, level }]   shown with the number in the tile
+//   sponsors     [{ name, location, level, booth, color, logo: { src, w, h, crop? } }]
 //
 // Attributes:
 //   open   boolean; slides the sheet in or out
 //   view   "salesforce" (default) or "sponsors"
 //
 // Events (bubble, composed):
+//   select  detail { booth }   a booth row was tapped (the page closes this sheet and opens <booth-sheet>)
 //   close   X button, Escape, tap outside the sheet, or swipe down
 //
 // The Figma screen puts a scrim behind this sheet; it's left out to match the Venue Levels sheet.
 
 import { xmark } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
+import { boothRowStyles, boothParts } from './shared/booth-row.js';
 
 const GRABBER = new URL('../assets/sheet-grabber.svg', import.meta.url).href;
 const VIEWS = { salesforce: 'Salesforce Booths', sponsors: 'Sponsor Booths' };
@@ -126,60 +128,21 @@ template.innerHTML = `
   }
   ul { list-style: none; margin: 0; padding: 0; }
   li {
-    display: flex; align-items: center;
-    gap: var(--space-12);
-    padding: var(--space-8) 0;
     border-top: 1px solid rgba(206, 222, 245, 0.8);       /* no token */
   }
   li:last-child { border-bottom: 1px solid rgba(206, 222, 245, 0.8); }
-  .tile {
-    position: relative;
-    width: 44px; height: 44px;
-    flex: none;
-    overflow: hidden;
-    border-radius: var(--radius-medium);
-    background: var(--surface-base-primary-default);
-    display: grid; place-items: center;
-  }
-  .tile .num {
-    color: var(--content-base-primary);
-    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
-    font-size: 18px;
-  }
-  .logo { position: relative; overflow: hidden; }
-  .logo img { position: absolute; max-width: none; }
-  .text {
-    flex: 1 0 0;
-    min-width: 0;
-    display: flex; flex-direction: column;
-    gap: var(--space-4);
-    color: var(--content-base-primary);
-  }
-  .name, .where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
-  .name {
-    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
-    font-size: 16px;
-  }
-  .where {
-    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-weight: var(--type-weight-regular);
-    font-size: 15px;
-    letter-spacing: -0.25px;
-  }
-  .badge {
+  .row {
+    all: unset;
     box-sizing: border-box;
-    min-width: 40px; height: 24px;
-    flex: none;
-    padding: 3px 8px 4px;
-    display: grid; place-items: center;
-    border-radius: var(--radius-xx-large);
-    color: #000;
-    font: 600 13px/20px -apple-system, 'SF Compact Text', system-ui, sans-serif;   /* SF Compact Semibold in Figma */
-    letter-spacing: -0.25px;
+    width: 100%;
+    display: flex; align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-8) 0;
+    cursor: pointer;
   }
-</style>
+  .row:active { opacity: 0.6; }
+  .row:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: -2px; border-radius: var(--radius-small); }
+${boothRowStyles}</style>
 <div class="backdrop"></div>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
   <div class="handle"><img class="grabber" src="${GRABBER}" width="41" height="4" alt=""></div>
@@ -210,6 +173,12 @@ export class SearchSheet extends HTMLElement {
     this.$tabs = [...this.shadowRoot.querySelectorAll('.tab')];
     $('.close').addEventListener('click', () => this.#emit('close'));
     $('.backdrop').addEventListener('click', () => this.#emit('close'));
+    this.$list.addEventListener('click', e => {
+      const row = e.target.closest('.row');
+      if (!row) return;
+      const booths = this.view === 'sponsors' ? this.#sponsors : this.#salesforce;
+      this.#emit('select', { booth: booths[Number(row.dataset.index)] });
+    });
     $('.tabs').addEventListener('click', e => {
       const tab = e.target.closest('.tab');
       if (tab) this.view = tab.dataset.view;
@@ -250,54 +219,22 @@ export class SearchSheet extends HTMLElement {
       tab.tabIndex = on ? 0 : -1;
     }
     this.$panel.setAttribute('aria-labelledby', `tab-${view}`);
-    const rows = view === 'sponsors' ? this.#sponsors.map(sponsorRow) : this.#salesforce.map(salesforceRow);
-    this.$list.replaceChildren(...rows);
+    const booths = view === 'sponsors' ? this.#sponsors : this.#salesforce;
+    this.$list.replaceChildren(...booths.map((booth, i) => {
+      const li = document.createElement('li');
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'row';
+      row.dataset.index = i;
+      row.append(...boothParts(booth));
+      li.append(row);
+      return li;
+    }));
   }
 
   #emit(type, detail) {
     this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail }));
   }
-}
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-}
-
-function textBlock(name, location) {
-  const text = el('div', 'text');
-  text.append(el('span', 'name', name), el('span', 'where', location));
-  return text;
-}
-
-function salesforceRow({ number, name, location }) {
-  const li = el('li');
-  const tile = el('span', 'tile');
-  tile.append(el('span', 'num', number));
-  li.append(tile, textBlock(name, location));
-  return li;
-}
-
-function sponsorRow({ name, location, booth, color, logo }) {
-  const li = el('li');
-  const tile = el('span', 'tile');
-  const box = el('span', 'logo');
-  box.style.width = `${logo.w}px`;
-  box.style.height = `${logo.h}px`;
-  const img = el('img');
-  img.src = logo.src;
-  img.alt = `${name} logo`;
-  const c = logo.crop ?? { left: 0, top: 0, width: 100, height: 100 };
-  Object.assign(img.style, { left: `${c.left}%`, top: `${c.top}%`, width: `${c.width}%`, height: `${c.height}%` });
-  box.append(img);
-  tile.append(box);
-  const badge = el('span', 'badge', booth);
-  badge.style.background = color;
-  badge.setAttribute('aria-label', `Booth ${booth}`);
-  li.append(tile, textBlock(name, location), badge);
-  return li;
 }
 
 customElements.define('search-sheet', SearchSheet);

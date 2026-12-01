@@ -5,6 +5,7 @@ Mobile prototype of the venue map (flat floor plan) with a level switcher. The d
 - [Switch venue](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1777-52821): the default map screen
 - [Event menu](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1971-44448): the venue menu
 - [Sponsor booths](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1741-47198): the Explore The Map sheet
+- [POI - Mini sheet](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1978-2287): the selected-booth mini sheet
 - [Sheet to switch level](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1978-4638): the Venue Levels bottom sheet
 
 Open `index.html` through a local web server (ES modules don't load from `file://`):
@@ -34,6 +35,7 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 | `<levels-control>` | Levels control (floating pill on the right) |
 | `<levels-sheet>` | Venue Levels bottom sheet |
 | `<search-sheet>` | Explore The Map bottom sheet (Salesforce and sponsor booths) |
+| `<booth-sheet>` | POI mini sheet for the selected booth |
 | `<tab-bar>` | Navbar (static) |
 
 ## Behaviour
@@ -42,13 +44,14 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 - **Levels control:** shows the current level. The up or down chevron turns grey when there is no level in that direction. Tap it to open the Venue Levels sheet.
 - **Venue Levels sheet:** lists the levels, top first, with the current level in blue. Rows show the level name, or "Level {number}" when a level has no name. Tap a level to close the sheet and update the map, the level line in the header and the control. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
 - **Search:** the search button opens the Explore The Map sheet. Two filter tags switch between Salesforce Booths (the default, made-up booths with a number instead of a logo) and Sponsor Booths (logos, names and booth badges from Figma). Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
+- **Selecting a booth:** tapping a booth in the Explore The Map sheet closes it, opens the mini sheet with that booth, and selects the booth's level, so the map, header and Levels control update. The Levels control and search button move up above the mini sheet. Tap the mini sheet's title or flick its grabber up to go back to the list; close it with the X, Escape or a swipe down.
 - **Map zoom:** double tap zooms in by 50% and centers on the tapped point, unless the edge of the map prevents it. A two-finger double tap zooms out by the same step. Zoom runs from 100% to 200%. With a mouse, double-click zooms in and Shift or Alt + double-click zooms out. When zoomed in, drag to pan.
 
 ## Not in this prototype yet
 
 - Floor plans: only Javits Center - North, Level 4 has a map in Figma, so every other venue and level shows a placeholder. Add the image to the venue's `maps` in `data/venue.js` (keyed by level number) when it's ready.
 - All venues share the same levels for now.
-- Booth rows in the search sheet don't do anything yet, and the sheet has no search field.
+- The selected booth isn't highlighted on the map yet, and the Explore The Map sheet has no search field.
 - The Figma search screen has a scrim behind the sheet; it's left out to match the Venue Levels sheet.
 - The tab bar doesn't do anything yet.
 - The transition when switching levels is marked TBD in Figma; the map cross-fades for now.

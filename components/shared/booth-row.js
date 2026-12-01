@@ -1,0 +1,100 @@
+// Booth row content shared by the Explore The Map list (<search-sheet>) and the selected-booth
+// mini sheet (<booth-sheet>): a number tile or logo, the name and location, and the booth badge.
+//
+// boothParts(booth, { scale, tile }) returns the nodes to put in a flex row:
+//   scale   logo size multiplier (1 in the list, 44/32 in the mini sheet where the logo is 44px)
+//   tile    true: logos sit in a white 44px tile (list). false: the logo stands alone (mini sheet).
+
+export const boothRowStyles = `
+  .tile {
+    position: relative;
+    width: 44px; height: 44px;
+    flex: none;
+    overflow: hidden;
+    border-radius: var(--radius-medium);
+    display: grid; place-items: center;
+  }
+  .tile.white { background: var(--surface-base-primary-default); }
+  .tile .num {
+    color: var(--content-base-primary);
+    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    font-size: 18px;
+  }
+  .logo { position: relative; overflow: hidden; }
+  .logo img { position: absolute; max-width: none; }
+  .text {
+    flex: 1 0 0;
+    min-width: 0;
+    display: flex; flex-direction: column;
+    gap: var(--space-4);
+    color: var(--content-base-primary);
+    text-align: left;
+  }
+  .name, .where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+  .name {
+    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    font-size: 16px;
+  }
+  .where {
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-weight: var(--type-weight-regular);
+    font-size: 15px;
+    letter-spacing: -0.25px;
+  }
+  .badge {
+    box-sizing: border-box;
+    min-width: 40px; height: 24px;
+    flex: none;
+    padding: 3px 8px 4px;
+    display: grid; place-items: center;
+    border-radius: var(--radius-xx-large);
+    color: #000;
+    font: 600 13px/20px -apple-system, 'SF Compact Text', system-ui, sans-serif;   /* SF Compact Semibold in Figma */
+    letter-spacing: -0.25px;
+  }
+`;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+export function boothParts(booth, { scale = 1, tile = true } = {}) {
+  const { number, name, location, booth: code, color, logo } = booth;
+  const parts = [];
+
+  if (logo) {
+    const box = el('span', 'logo');
+    box.style.width = `${logo.w * scale}px`;
+    box.style.height = `${logo.h * scale}px`;
+    const img = el('img');
+    img.src = logo.src;
+    img.alt = `${name} logo`;
+    const c = logo.crop ?? { left: 0, top: 0, width: 100, height: 100 };
+    Object.assign(img.style, { left: `${c.left}%`, top: `${c.top}%`, width: `${c.width}%`, height: `${c.height}%` });
+    box.append(img);
+    const wrap = el('span', tile ? 'tile white' : 'tile');
+    wrap.append(box);
+    parts.push(wrap);
+  } else {
+    const wrap = el('span', 'tile white');
+    wrap.append(el('span', 'num', number));
+    parts.push(wrap);
+  }
+
+  const text = el('span', 'text');
+  text.append(el('span', 'name', name), el('span', 'where', location));
+  parts.push(text);
+
+  if (code) {
+    const badge = el('span', 'badge', code);
+    badge.style.background = color;
+    badge.setAttribute('aria-label', `Booth ${code}`);
+    parts.push(badge);
+  }
+  return parts;
+}
