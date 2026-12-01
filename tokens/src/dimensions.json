@@ -1,0 +1,94 @@
+{
+  "radius": {
+    "none": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Square corners."
+    },
+    "small": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "Small corners (4) for compact elements such as tags and badges."
+    },
+    "medium": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "Medium corners (8) for standard containers and controls."
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "x-large": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "Large corners (16) for big containers such as sheets."
+    },
+    "xx-large": {
+      "$type": "dimension",
+      "$value": "40px"
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": "999px",
+      "$description": "Fully rounded: pills, avatars and circular buttons."
+    }
+  },
+  "space": {
+    "0": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "0px. Use for auto layout gap and padding."
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "2px. Use for auto layout gap and padding."
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "4px. Use for auto layout gap and padding."
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "8px. Use for auto layout gap and padding."
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "12px. Use for auto layout gap and padding."
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "16px. Use for auto layout gap and padding."
+    },
+    "20": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "20px. Use for auto layout gap and padding."
+    },
+    "24": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "24px. Use for auto layout gap and padding."
+    },
+    "32": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "32px. Use for auto layout gap and padding."
+    },
+    "40": {
+      "$type": "dimension",
+      "$value": "40px",
+      "$description": "40px. Use for auto layout gap and padding."
+    },
+    "48": {
+      "$type": "dimension",
+      "$value": "48px",
+      "$description": "48px. Use for auto layout gap and padding."
+    }
+  }
+}

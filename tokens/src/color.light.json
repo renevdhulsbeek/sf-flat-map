@@ -1,0 +1,558 @@
+{
+  "background": {
+    "base": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Screen canvas: the bottom layer behind all content. Full-screen backgrounds only; use surface/* for cards and containers."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.cool.70}",
+        "$description": "Alternate screen canvas with more contrast against white containers. Full-screen backgrounds only; use surface/* for containers. Same value as surface/base/quaternary."
+      }
+    },
+    "overlay": {
+      "primary": {
+        "$type": "color",
+        "$value": "#032D600D",
+        "$description": "Scrim at 5% (blue/20). Subtle dimming over content. Not a container fill.",
+        "$extensions": {
+          "com.figma": {
+            "aliasOf": "{color.blue.20}",
+            "opacity": 0.05
+          }
+        }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#032D604D",
+        "$description": "Scrim at 30% (blue/20). Dims content behind sheets and dialogs. Not a container fill.",
+        "$extensions": {
+          "com.figma": {
+            "aliasOf": "{color.blue.20}",
+            "opacity": 0.3
+          }
+        }
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "#032D60E6",
+        "$description": "Scrim at 90% (blue/20). Near-opaque overlay for full-focus moments. Not a container fill.",
+        "$extensions": {
+          "com.figma": {
+            "aliasOf": "{color.blue.20}",
+            "opacity": 0.9
+          }
+        }
+      }
+    }
+  },
+  "surface": {
+    "base": {
+      "primary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.neutral.100}",
+          "$description": "Default container fill: cards, lists, sheets. Sits on background/*."
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.cool.90}",
+          "$description": "Pressed state of surface/base/primary/default (e.g. White buttons)."
+        }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.blue.95}",
+        "$description": "Light blue container fill to set a container apart from surface/base/primary."
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{color.cool.80}",
+        "$description": "Cool gray container fill for nested or recessed areas."
+      },
+      "quaternary": {
+        "$type": "color",
+        "$value": "{color.cool.70}",
+        "$description": "Strongest neutral container fill. Same value as background/base/secondary."
+      }
+    },
+    "accent": {
+      "primary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.electric-blue.50}",
+          "$description": "Fill for the main interactive element (primary button, selected control) at rest. Pair with content/accent/on-accent."
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.blue.20}",
+          "$description": "Fill for the main interactive element while pressed. Pair with content/accent/on-accent."
+        }
+      }
+    },
+    "brand": {
+      "hot-orange-primary": {
+        "$type": "color",
+        "$value": "{color.hot-orange.50}",
+        "$description": "Strong Hot Orange brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "hot-orange-secondary": {
+        "$type": "color",
+        "$value": "{color.hot-orange.95}",
+        "$description": "Soft Hot Orange brand tint for decorative areas. Pair with content/brand/on-hot-orange."
+      },
+      "orange-primary": {
+        "$type": "color",
+        "$value": "{color.orange.60}",
+        "$description": "Strong Orange brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "orange-secondary": {
+        "$type": "color",
+        "$value": "{color.orange.95}",
+        "$description": "Soft Orange brand tint for decorative areas. Pair with content/brand/on-orange."
+      },
+      "green-primary": {
+        "$type": "color",
+        "$value": "{color.green.65}",
+        "$description": "Strong Green brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "green-secondary": {
+        "$type": "color",
+        "$value": "{color.green.90}",
+        "$description": "Soft Green brand tint for decorative areas. Pair with content/brand/on-green."
+      },
+      "teal-primary": {
+        "$type": "color",
+        "$value": "{color.teal.60}",
+        "$description": "Strong Teal brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "teal-secondary": {
+        "$type": "color",
+        "$value": "{color.teal.95}",
+        "$description": "Soft Teal brand tint for decorative areas. Pair with content/brand/on-teal."
+      },
+      "cloud-blue-primary": {
+        "$type": "color",
+        "$value": "{color.cloud-blue.60}",
+        "$description": "Strong Cloud Blue brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "cloud-blue-secondary": {
+        "$type": "color",
+        "$value": "{color.cloud-blue.95}",
+        "$description": "Soft Cloud Blue brand tint for decorative areas. Pair with content/brand/on-cloud-blue."
+      },
+      "blue-primary": {
+        "$type": "color",
+        "$value": "{color.blue.20}",
+        "$description": "Strong navy brand fill for promotional or decorative areas. Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand. Note: blue orders differently from other hues (primary = darkest)."
+      },
+      "blue-secondary": {
+        "$type": "color",
+        "$value": "{color.blue.50}",
+        "$description": "Mid blue brand fill for promotional or decorative areas. Not for interactive elements. Pair with content/brand/on-brand."
+      },
+      "blue-tertiary": {
+        "$type": "color",
+        "$value": "{color.blue.95}",
+        "$description": "Soft blue brand tint. Pair with content/brand/on-blue."
+      },
+      "electric-blue-primary": {
+        "$type": "color",
+        "$value": "{color.electric-blue.50}",
+        "$description": "Strong Electric Blue brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "electric-blue-secondary": {
+        "$type": "color",
+        "$value": "#2654FF66",
+        "$description": "Electric blue at 40% opacity. Soft brand tint for decorative areas. Pair with content/brand/on-electric-blue.",
+        "$extensions": {
+          "com.figma": {
+            "aliasOf": "{color.electric-blue.50}",
+            "opacity": 0.4
+          }
+        }
+      },
+      "indigo-primary": {
+        "$type": "color",
+        "$value": "{color.indigo.50}",
+        "$description": "Strong Indigo brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "indigo-secondary": {
+        "$type": "color",
+        "$value": "{color.indigo.95}",
+        "$description": "Soft Indigo brand tint for decorative areas. Pair with content/brand/on-indigo."
+      },
+      "purple-primary": {
+        "$type": "color",
+        "$value": "{color.purple.40}",
+        "$description": "Strong Purple brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "purple-secondary": {
+        "$type": "color",
+        "$value": "{color.purple.95}",
+        "$description": "Soft Purple brand tint for decorative areas. Pair with content/brand/on-purple."
+      },
+      "violet-primary": {
+        "$type": "color",
+        "$value": "{color.violet.60}",
+        "$description": "Strong Violet brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "violet-secondary": {
+        "$type": "color",
+        "$value": "{color.violet.95}",
+        "$description": "Soft Violet brand tint for decorative areas. Pair with content/brand/on-violet."
+      },
+      "pink-primary": {
+        "$type": "color",
+        "$value": "{color.pink.40}",
+        "$description": "Strong Pink brand fill for promotional or decorative areas (badges, banners, illustrations). Not for interactive elements; use surface/accent/*. Pair with content/brand/on-brand."
+      },
+      "pink-secondary": {
+        "$type": "color",
+        "$value": "{color.pink.95}",
+        "$description": "Soft Pink brand tint for decorative areas. Pair with content/brand/on-pink."
+      },
+      "grey-primary": {
+        "$type": "color",
+        "$value": "{color.neutral.30}",
+        "$description": "Strong dark gray brand fill for decorative areas. Pair with content/brand/on-brand."
+      }
+    },
+    "positive": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.green.65}",
+        "$description": "Strong success fill (badges, indicators). Pair with content/positive/on-positive."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.green.90}",
+        "$description": "Soft success tint for message and banner backgrounds."
+      }
+    },
+    "warning": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.yellow.80}",
+        "$description": "Strong warning fill (badges, indicators). Pair with content/warning/on-warning."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.yellow.95}",
+        "$description": "Soft warning tint for message and banner backgrounds."
+      }
+    },
+    "negative": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.red.60}",
+        "$description": "Strong error fill (badges, indicators). Pair with content/negative/on-negative."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.red.95}",
+        "$description": "Soft error tint for message and banner backgrounds."
+      }
+    }
+  },
+  "content": {
+    "base": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.blue.20}",
+        "$description": "Default text and icon color (navy) for headings and body copy."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.neutral.10}",
+        "$description": "Neutral near-black text and icons, for content that should not carry the navy tint."
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{color.cool.70}",
+        "$description": "Low-emphasis text: placeholders, disabled labels, metadata. Low contrast on white; avoid for essential information."
+      }
+    },
+    "content": {
+      "emphasis": {
+        "secondary": {
+          "$type": "color",
+          "$value": "{color.cool.40}"
+        }
+      }
+    },
+    "inverse": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Text and icons on dark or image backgrounds."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.cool.80}",
+        "$description": "Lower-emphasis text and icons on dark or image backgrounds."
+      }
+    },
+    "accent": {
+      "primary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.electric-blue.50}",
+          "$description": "Interactive text and icons (links, text buttons) at rest."
+        },
+        "pressed": {
+          "$type": "color",
+          "$value": "{color.blue.20}",
+          "$description": "Interactive text and icons while pressed."
+        }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#2654FF66",
+        "$description": "Interactive text or icons at reduced emphasis: electric blue at 40% opacity.",
+        "$extensions": {
+          "com.figma": {
+            "aliasOf": "{color.electric-blue.50}",
+            "opacity": 0.4
+          }
+        }
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Text and icons on surface/accent/* fills."
+      }
+    },
+    "brand": {
+      "on-hot-orange": {
+        "$type": "color",
+        "$value": "{color.hot-orange.20}",
+        "$description": "Text and icons on surface/brand/hot-orange-secondary (soft tint)."
+      },
+      "on-orange": {
+        "$type": "color",
+        "$value": "{color.orange.30}",
+        "$description": "Text and icons on surface/brand/orange-secondary (soft tint)."
+      },
+      "on-green": {
+        "$type": "color",
+        "$value": "{color.green.20}",
+        "$description": "Text and icons on surface/brand/green-secondary (soft tint)."
+      },
+      "on-teal": {
+        "$type": "color",
+        "$value": "{color.teal.30}",
+        "$description": "Text and icons on surface/brand/teal-secondary (soft tint)."
+      },
+      "on-cloud-blue": {
+        "$type": "color",
+        "$value": "{color.cloud-blue.20}",
+        "$description": "Text and icons on surface/brand/cloud-blue-secondary (soft tint)."
+      },
+      "on-blue": {
+        "$type": "color",
+        "$value": "{color.blue.20}",
+        "$description": "Text and icons on surface/brand/blue-secondary (soft tint)."
+      },
+      "on-electric-blue": {
+        "$type": "color",
+        "$value": "{color.electric-blue.30}",
+        "$description": "Text and icons on surface/brand/electric-blue-secondary (soft tint)."
+      },
+      "on-indigo": {
+        "$type": "color",
+        "$value": "{color.indigo.20}",
+        "$description": "Text and icons on surface/brand/indigo-secondary (soft tint)."
+      },
+      "on-purple": {
+        "$type": "color",
+        "$value": "{color.purple.20}",
+        "$description": "Text and icons on surface/brand/purple-secondary (soft tint)."
+      },
+      "on-violet": {
+        "$type": "color",
+        "$value": "{color.violet.20}",
+        "$description": "Text and icons on surface/brand/violet-secondary (soft tint)."
+      },
+      "on-pink": {
+        "$type": "color",
+        "$value": "{color.pink.20}",
+        "$description": "Text and icons on surface/brand/pink-secondary (soft tint)."
+      },
+      "on-brand": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Text and icons on strong brand fills (surface/brand/*-primary, blue-secondary)."
+      }
+    },
+    "positive": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.green.65}",
+        "$description": "Success text and icons on neutral surfaces."
+      },
+      "on-positive": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Text and icons on surface/positive/primary."
+      }
+    },
+    "warning": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.yellow.80}",
+        "$description": "Warning text and icons on neutral surfaces. Yellow on white is low contrast; prefer for icons and indicators."
+      },
+      "on-warning": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Text and icons on surface/warning/primary. Check contrast: white on yellow is below 4.5:1."
+      }
+    },
+    "negative": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.red.60}",
+        "$description": "Error text and icons on neutral surfaces."
+      },
+      "on-negative": {
+        "$type": "color",
+        "$value": "{color.neutral.100}",
+        "$description": "Text and icons on surface/negative/primary."
+      }
+    }
+  },
+  "border": {
+    "base": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.cool.90}",
+        "$description": "Subtlest neutral border: dividers and light outlines."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.cool.80}",
+        "$description": "Neutral border, medium emphasis."
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{color.cool.70}",
+        "$description": "Strongest neutral border."
+      }
+    },
+    "accent": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.electric-blue.50}",
+        "$description": "Outline for selected or focused interactive elements."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.blue.20}",
+        "$description": "Dark navy accent outline for higher emphasis."
+      }
+    },
+    "positive": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.green.65}",
+        "$description": "Strong success outline."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.green.90}",
+        "$description": "Soft success outline."
+      }
+    },
+    "negative": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.red.60}",
+        "$description": "Strong error outline."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.red.95}",
+        "$description": "Soft error outline."
+      }
+    },
+    "warning": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.yellow.80}",
+        "$description": "Strong warning outline."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.yellow.95}",
+        "$description": "Soft warning outline."
+      }
+    }
+  },
+  "agenda": {
+    "sessions": {
+      "content": {
+        "$type": "color",
+        "$value": "{color.agenda.sessions.content}",
+        "$description": "Agenda category &quot;Sessions&quot;: text, icons and indicators. Use only to identify this category."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.agenda.sessions.surface}",
+        "$description": "Agenda category &quot;Sessions&quot;: background tint for items of this category. Use only to identify this category."
+      }
+    },
+    "demos": {
+      "content": {
+        "$type": "color",
+        "$value": "{color.agenda.demos.content}",
+        "$description": "Agenda category &quot;Demos&quot;: text, icons and indicators. Use only to identify this category."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.agenda.demos.surface}",
+        "$description": "Agenda category &quot;Demos&quot;: background tint for items of this category. Use only to identify this category."
+      }
+    },
+    "meetings": {
+      "content": {
+        "$type": "color",
+        "$value": "{color.agenda.meetings.content}",
+        "$description": "Agenda category &quot;Meetings&quot;: text, icons and indicators. Use only to identify this category."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.agenda.meetings.surface}",
+        "$description": "Agenda category &quot;Meetings&quot;: background tint for items of this category. Use only to identify this category."
+      }
+    },
+    "sponsors": {
+      "content": {
+        "$type": "color",
+        "$value": "{color.agenda.sponsors.content}",
+        "$description": "Agenda category &quot;Sponsors&quot;: text, icons and indicators. Use only to identify this category."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.agenda.sponsors.surface}",
+        "$description": "Agenda category &quot;Sponsors&quot;: background tint for items of this category. Use only to identify this category."
+      }
+    },
+    "activities": {
+      "content": {
+        "$type": "color",
+        "$value": "{color.agenda.activities.content}",
+        "$description": "Agenda category &quot;Activities&quot;: text, icons and indicators. Use only to identify this category."
+      }
+    },
+    "staff": {
+      "surface": {
+        "$type": "color",
+        "$value": "{color.agenda.staff.surface}",
+        "$description": "Agenda category &quot;Staff&quot;: background tint for items of this category. Use only to identify this category."
+      }
+    }
+  }
+}

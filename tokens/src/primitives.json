@@ -1,0 +1,601 @@
+{
+  "color": {
+    "neutral": {
+      "10": {
+        "$type": "color",
+        "$value": "#181818",
+        "$description": "Neutral 10 (#181818): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "30": {
+        "$type": "color",
+        "$value": "#444444",
+        "$description": "Neutral 30 (#444444): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "80": {
+        "$type": "color",
+        "$value": "#C9C9C9",
+        "$description": "Neutral 80 (#c9c9c9): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#F3F3F3",
+        "$description": "Neutral 95 (#f3f3f3): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "Neutral 100 (#ffffff): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "cool": {
+      "40": {
+        "$type": "color",
+        "$value": "#7C88A3"
+      },
+      "70": {
+        "$type": "color",
+        "$value": "#D3D9E5",
+        "$description": "Cool 70 (#c3cee0): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "80": {
+        "$type": "color",
+        "$value": "#E1E7F5",
+        "$description": "Cool 80 (#dfe6f5): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "90": {
+        "$type": "color",
+        "$value": "#EBF1FF",
+        "$description": "Cool 90 (#edf2fa): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "hot-orange": {
+      "20": {
+        "$type": "color",
+        "$value": "#4A2413",
+        "$description": "Hot Orange 20 (#4a2413): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "50": {
+        "$type": "color",
+        "$value": "#D83A00",
+        "$description": "Hot Orange 50 (#d83a00): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "65": {
+        "$type": "color",
+        "$value": "#FF784F",
+        "$description": "Hot Orange 65 (#ff784f): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#FEF1ED",
+        "$description": "Hot Orange 95 (#fef1ed): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "orange": {
+      "30": {
+        "$type": "color",
+        "$value": "#5F3E02",
+        "$description": "Orange 30 (#5f3e02): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "60": {
+        "$type": "color",
+        "$value": "#DD7A01",
+        "$description": "Orange 60 (#dd7a01): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "70": {
+        "$type": "color",
+        "$value": "#FE9339",
+        "$description": "Orange 70 (#fe9339): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#FFF1EA",
+        "$description": "Orange 95 (#fff1ea): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "yellow": {
+      "30": {
+        "$type": "color",
+        "$value": "#6F3400",
+        "$description": "Yellow 30 (#6f3400): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "70": {
+        "$type": "color",
+        "$value": "#E4A201",
+        "$description": "Yellow 70 (#e4a201): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "80": {
+        "$type": "color",
+        "$value": "#FCC003",
+        "$description": "Yellow 80 (#fcc003): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#FBF3E0",
+        "$description": "Yellow 95 (#fbf3e0): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "green": {
+      "20": {
+        "$type": "color",
+        "$value": "#1C3326",
+        "$description": "Green 20 (#1c3326): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "40": {
+        "$type": "color",
+        "$value": "#396547",
+        "$description": "Green 40 (#396547): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "65": {
+        "$type": "color",
+        "$value": "#41B658",
+        "$description": "Green 65 (#41b658): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "90": {
+        "$type": "color",
+        "$value": "#CDEFC4",
+        "$description": "Green 90 (#cdefc4): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "teal": {
+      "30": {
+        "$type": "color",
+        "$value": "#024D4C",
+        "$description": "Teal 30 (#024d4c): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "60": {
+        "$type": "color",
+        "$value": "#06A59A",
+        "$description": "Teal 60 (#06a59a): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "80": {
+        "$type": "color",
+        "$value": "#04E1CB",
+        "$description": "Teal 80 (#04e1cb): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#DEF9F3",
+        "$description": "Teal 95 (#def9f3): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "cloud-blue": {
+      "20": {
+        "$type": "color",
+        "$value": "#023248",
+        "$description": "Cloud Blue 20 (#023248): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "60": {
+        "$type": "color",
+        "$value": "#0D9DDA",
+        "$description": "Cloud Blue 60 (#0d9dda): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "80": {
+        "$type": "color",
+        "$value": "#90D0FE",
+        "$description": "Cloud Blue 80 (#90d0fe): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#EAF5FE",
+        "$description": "Cloud Blue 95 (#eaf5fe): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "blue": {
+      "20": {
+        "$type": "color",
+        "$value": "#032D60",
+        "$description": "Blue 20 (#032d60): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "40": {
+        "$type": "color",
+        "$value": "#0B5CAB",
+        "$description": "Blue 40 (#0b5cab): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "50": {
+        "$type": "color",
+        "$value": "#0175D4",
+        "$description": "Blue 50 (#0175d4): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#EBF1FF",
+        "$description": "Blue 95 (#e9edf9): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "electric-blue": {
+      "30": {
+        "$type": "color",
+        "$value": "#022AC0",
+        "$description": "Electric Blue 30 (#022ac0): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "50": {
+        "$type": "color",
+        "$value": "#2654FF",
+        "$description": "Our accent blue (#2654ff), kept on purpose. Note: Salesforce&#39;s own Electric Blue 50 (SLDS 2) is #066afe."
+      }
+    },
+    "indigo": {
+      "20": {
+        "$type": "color",
+        "$value": "#321D71",
+        "$description": "Indigo 20 (#321d71): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "50": {
+        "$type": "color",
+        "$value": "#5867E8",
+        "$description": "Indigo 50 (#5867e8): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "80": {
+        "$type": "color",
+        "$value": "#BEC7F6",
+        "$description": "Indigo 80 (#bec7f6): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#F1F3FB",
+        "$description": "Indigo 95 (#f1f3fb): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "purple": {
+      "20": {
+        "$type": "color",
+        "$value": "#401075",
+        "$description": "Purple 20 (#401075): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "40": {
+        "$type": "color",
+        "$value": "#7526E3",
+        "$description": "Purple 40 (#7526e3): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "70": {
+        "$type": "color",
+        "$value": "#C29EF1",
+        "$description": "Purple 70 (#c29ef1): light. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#F6F2FB",
+        "$description": "Purple 95 (#f6f2fb): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "violet": {
+      "20": {
+        "$type": "color",
+        "$value": "#481A54",
+        "$description": "Violet 20 (#481a54): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "30": {
+        "$type": "color",
+        "$value": "#730394",
+        "$description": "Violet 30 (#730394): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "60": {
+        "$type": "color",
+        "$value": "#D17DFE",
+        "$description": "Violet 60 (#d17dfe): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#F9F0FF",
+        "$description": "Violet 95 (#f9f0ff): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "pink": {
+      "20": {
+        "$type": "color",
+        "$value": "#61022A",
+        "$description": "Pink 20 (#61022a): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "40": {
+        "$type": "color",
+        "$value": "#B60554",
+        "$description": "Pink 40 (#b60554): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "60": {
+        "$type": "color",
+        "$value": "#FF538A",
+        "$description": "Pink 60 (#ff538a): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#FEF0F3",
+        "$description": "Pink 95 (#fef0f3): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "red": {
+      "20": {
+        "$type": "color",
+        "$value": "#640103",
+        "$description": "Red 20 (#640103): darkest. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "40": {
+        "$type": "color",
+        "$value": "#BA0517",
+        "$description": "Red 40 (#ba0517): dark. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "60": {
+        "$type": "color",
+        "$value": "#FE5C4C",
+        "$description": "Red 60 (#fe5c4c): mid tone. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      },
+      "95": {
+        "$type": "color",
+        "$value": "#FEF1EE",
+        "$description": "Red 95 (#fef1ee): very light tint. Higher number = lighter. Raw value: do not apply directly; use a semantic token from the Color collection."
+      }
+    },
+    "agenda": {
+      "sessions": {
+        "content": {
+          "$type": "color",
+          "$value": "#57A3FD",
+          "$description": "Accent color for text, icons and markers of sessions items in the agenda (#57a3fd). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "#EAF5FE",
+          "$description": "Tint behind sessions items in the agenda (#eaf5fe). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        }
+      },
+      "demos": {
+        "content": {
+          "$type": "color",
+          "$value": "#E3066A",
+          "$description": "Accent color for text, icons and markers of demos items in the agenda (#e3066a). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "#FEF0F3",
+          "$description": "Tint behind demos items in the agenda (#fef0f3). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        }
+      },
+      "meetings": {
+        "content": {
+          "$type": "color",
+          "$value": "#3BA755",
+          "$description": "Accent color for text, icons and markers of meetings items in the agenda (#3ba755). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "#D9F0EA",
+          "$description": "Tint behind meetings items in the agenda (#d9f0ea). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        }
+      },
+      "sponsors": {
+        "content": {
+          "$type": "color",
+          "$value": "#9050E9",
+          "$description": "Accent color for text, icons and markers of sponsors items in the agenda (#9050e9). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "#F6F2FB",
+          "$description": "Tint behind sponsors items in the agenda (#f6f2fb). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        }
+      },
+      "activities": {
+        "content": {
+          "$type": "color",
+          "$value": "#FF5D2D",
+          "$description": "Accent color for text, icons and markers of activities items in the agenda (#ff5d2d). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        }
+      },
+      "staff": {
+        "surface": {
+          "$type": "color",
+          "$value": "#FFF1EA",
+          "$description": "Tint behind staff items in the agenda (#fff1ea). Agenda-specific primitive. Raw value: do not apply directly; use a semantic token from the Color collection."
+        }
+      }
+    }
+  },
+  "type": {
+    "family": {
+      "avant-garde-for-salesforce": {
+        "$type": "fontFamily",
+        "$value": "Avant Garde For Salesforce",
+        "$description": "Font family primitive: Avant Garde For Salesforce. Used by: display/small, headline/large."
+      },
+      "salesforce-sans": {
+        "$type": "fontFamily",
+        "$value": "Salesforce Sans",
+        "$description": "Font family primitive: Salesforce Sans. Used by: headline/medium, headline/small, title/large, title/medium, title/small, body/large and 11 more styles."
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Font weight primitive (Regular). Used by: body/large, body/medium, body/small, caption/medium, caption/small.",
+        "$extensions": {
+          "com.figma": {
+            "fontStyle": "Regular"
+          }
+        }
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Font weight primitive (Demi). Used by: display/small, headline/large.",
+        "$extensions": {
+          "com.figma": {
+            "fontStyle": "Demi"
+          }
+        }
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "Font weight primitive (Bold). Used by: headline/medium, headline/small, title/large, title/medium, title/small, body/large-bold and 6 more styles.",
+        "$extensions": {
+          "com.figma": {
+            "fontStyle": "Bold"
+          }
+        }
+      }
+    },
+    "font-size": {
+      "10": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$description": "Font size 10. Used by: caption/small, caption/small-bold."
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "Font size 12. Used by: caption/medium, caption/medium-bold."
+      },
+      "14": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$description": "Font size 14. Used by: body/small, body/small-bold, action/medium."
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "Font size 16. Used by: title/small, body/medium, body/medium-bold, action/large, caption/small, caption/small-bold."
+      },
+      "18": {
+        "$type": "dimension",
+        "$value": "18px",
+        "$description": "Font size 18. Used by: title/medium, body/large, body/large-bold, caption/medium, caption/medium-bold."
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$description": "Font size 20. Used by: headline/small, title/large, body/small, body/small-bold, action/medium."
+      },
+      "22": {
+        "$type": "dimension",
+        "$value": "22px",
+        "$description": "Font size 22. Used by: title/small, body/medium, body/medium-bold, action/large."
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$description": "Font size 24. Used by: headline/medium, title/medium, body/large, body/large-bold."
+      },
+      "26": {
+        "$type": "dimension",
+        "$value": "26px",
+        "$description": "Font size 26. Used by: headline/small, title/large."
+      },
+      "28": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$description": "Font size 28. Used by: headline/large."
+      },
+      "30": {
+        "$type": "dimension",
+        "$value": "30px",
+        "$description": "Font size 30. Used by: headline/medium."
+      },
+      "34": {
+        "$type": "dimension",
+        "$value": "34px",
+        "$description": "Font size 34. Used by: display/small, headline/large."
+      },
+      "40": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$description": "Font size 40. Used by: display/small."
+      }
+    },
+    "line-height": {
+      "16": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "Line height 16. Used by: caption/small, caption/small-bold."
+      },
+      "18": {
+        "$type": "dimension",
+        "$value": "18px",
+        "$description": "Line height 18. Used by: caption/medium, caption/medium-bold."
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$description": "Line height 20. Used by: body/small, body/small-bold, action/medium."
+      },
+      "22": {
+        "$type": "dimension",
+        "$value": "22px",
+        "$description": "Line height 22. Used by: caption/small, caption/small-bold."
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$description": "Line height 24. Used by: title/small, body/medium, body/medium-bold, action/large, caption/medium, caption/medium-bold."
+      },
+      "26": {
+        "$type": "dimension",
+        "$value": "26px",
+        "$description": "Line height 26. Used by: headline/small, title/medium, body/small, body/small-bold, action/medium."
+      },
+      "28": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$description": "Line height 28. Used by: title/large, body/large, body/large-bold."
+      },
+      "30": {
+        "$type": "dimension",
+        "$value": "30px",
+        "$description": "Line height 30. Used by: headline/medium, title/small, body/medium, body/medium-bold, action/large."
+      },
+      "32": {
+        "$type": "dimension",
+        "$value": "32px",
+        "$description": "Line height 32. Used by: headline/large, headline/small, title/medium."
+      },
+      "34": {
+        "$type": "dimension",
+        "$value": "34px",
+        "$description": "Line height 34. Used by: title/large, body/large, body/large-bold."
+      },
+      "36": {
+        "$type": "dimension",
+        "$value": "36px",
+        "$description": "Line height 36. Used by: headline/medium."
+      },
+      "38": {
+        "$type": "dimension",
+        "$value": "38px",
+        "$description": "Line height 38. Used by: display/small, headline/large."
+      },
+      "44": {
+        "$type": "dimension",
+        "$value": "44px",
+        "$description": "Line height 44. Used by: display/small."
+      }
+    },
+    "tracking": {
+      "0": {
+        "$type": "dimension",
+        "$value": "0px",
+        "$description": "Letter spacing 0. Used by: body/large, body/large-bold, body/medium, body/medium-bold, body/small, body/small-bold and 4 more styles."
+      },
+      "neg-0-8": {
+        "$type": "dimension",
+        "$value": "-0.8px",
+        "$description": "Letter spacing -0.8. Used by: headline/medium."
+      },
+      "neg-0-4": {
+        "$type": "dimension",
+        "$value": "-0.4px",
+        "$description": "Letter spacing -0.4. Used by: headline/small, title/large."
+      },
+      "neg-0-2": {
+        "$type": "dimension",
+        "$value": "-0.2px",
+        "$description": "Letter spacing -0.2. Used by: display/small, headline/large, title/medium, title/small, action/large, action/medium."
+      }
+    },
+    "paragraph-spacing": {
+      "default": {
+        "$type": "number",
+        "$value": 8,
+        "$description": "Paragraph spacing 8. Not used by any text style yet."
+      }
+    }
+  }
+}

@@ -1,0 +1,527 @@
+{
+  "display": {
+    "small": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.avant-garde-for-salesforce}",
+        "$description": "Font family for the display/small text style. Largest text, Avant Garde: hero headlines and big numbers."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.semibold}",
+        "$description": "Font weight for the display/small text style. Largest text, Avant Garde: hero headlines and big numbers."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.34}",
+        "$description": "Font size for the display/small text style. Largest text, Avant Garde: hero headlines and big numbers. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.38}",
+        "$description": "Line height for the display/small text style. Largest text, Avant Garde: hero headlines and big numbers. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-2}",
+        "$description": "Letter spacing for the display/small text style. Largest text, Avant Garde: hero headlines and big numbers."
+      }
+    }
+  },
+  "headline": {
+    "large": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.avant-garde-for-salesforce}",
+        "$description": "Font family for the headline/large text style. Screen titles, Avant Garde."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.semibold}",
+        "$description": "Font weight for the headline/large text style. Screen titles, Avant Garde."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.28}",
+        "$description": "Font size for the headline/large text style. Screen titles, Avant Garde. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.32}",
+        "$description": "Line height for the headline/large text style. Screen titles, Avant Garde. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-2}",
+        "$description": "Letter spacing for the headline/large text style. Screen titles, Avant Garde."
+      }
+    },
+    "medium": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the headline/medium text style. Large section headlines."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the headline/medium text style. Large section headlines."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.24}",
+        "$description": "Font size for the headline/medium text style. Large section headlines. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.30}",
+        "$description": "Line height for the headline/medium text style. Large section headlines. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-8}",
+        "$description": "Letter spacing for the headline/medium text style. Large section headlines."
+      }
+    },
+    "small": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the headline/small text style. Section headlines."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the headline/small text style. Section headlines."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.20}",
+        "$description": "Font size for the headline/small text style. Section headlines. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.26}",
+        "$description": "Line height for the headline/small text style. Section headlines. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-4}",
+        "$description": "Letter spacing for the headline/small text style. Section headlines."
+      }
+    }
+  },
+  "title": {
+    "large": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the title/large text style. Prominent titles for cards, sheets and list sections."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the title/large text style. Prominent titles for cards, sheets and list sections."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.20}",
+        "$description": "Font size for the title/large text style. Prominent titles for cards, sheets and list sections. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.28}",
+        "$description": "Line height for the title/large text style. Prominent titles for cards, sheets and list sections. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-4}",
+        "$description": "Letter spacing for the title/large text style. Prominent titles for cards, sheets and list sections."
+      }
+    },
+    "medium": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the title/medium text style. Card and list item titles."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the title/medium text style. Card and list item titles."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.18}",
+        "$description": "Font size for the title/medium text style. Card and list item titles. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.26}",
+        "$description": "Line height for the title/medium text style. Card and list item titles. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-2}",
+        "$description": "Letter spacing for the title/medium text style. Card and list item titles."
+      }
+    },
+    "small": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the title/small text style. Small titles for compact cards and list items."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the title/small text style. Small titles for compact cards and list items."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.16}",
+        "$description": "Font size for the title/small text style. Small titles for compact cards and list items. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.24}",
+        "$description": "Line height for the title/small text style. Small titles for compact cards and list items. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-2}",
+        "$description": "Letter spacing for the title/small text style. Small titles for compact cards and list items."
+      }
+    }
+  },
+  "body": {
+    "large": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the body/large text style. Large reading text for short, prominent paragraphs."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.regular}",
+        "$description": "Font weight for the body/large text style. Large reading text for short, prominent paragraphs."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.18}",
+        "$description": "Font size for the body/large text style. Large reading text for short, prominent paragraphs. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.28}",
+        "$description": "Line height for the body/large text style. Large reading text for short, prominent paragraphs. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the body/large text style. Large reading text for short, prominent paragraphs."
+      }
+    },
+    "large-bold": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the body/large-bold text style. Emphasis within body/large text."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the body/large-bold text style. Emphasis within body/large text."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.18}",
+        "$description": "Font size for the body/large-bold text style. Emphasis within body/large text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.28}",
+        "$description": "Line height for the body/large-bold text style. Emphasis within body/large text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the body/large-bold text style. Emphasis within body/large text."
+      }
+    },
+    "medium": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the body/medium text style. Default reading text."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.regular}",
+        "$description": "Font weight for the body/medium text style. Default reading text."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.16}",
+        "$description": "Font size for the body/medium text style. Default reading text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.24}",
+        "$description": "Line height for the body/medium text style. Default reading text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the body/medium text style. Default reading text."
+      }
+    },
+    "medium-bold": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the body/medium-bold text style. Emphasis within body/medium text."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the body/medium-bold text style. Emphasis within body/medium text."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.16}",
+        "$description": "Font size for the body/medium-bold text style. Emphasis within body/medium text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.24}",
+        "$description": "Line height for the body/medium-bold text style. Emphasis within body/medium text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the body/medium-bold text style. Emphasis within body/medium text."
+      }
+    },
+    "small": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the body/small text style. Secondary reading text in compact areas."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.regular}",
+        "$description": "Font weight for the body/small text style. Secondary reading text in compact areas."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.14}",
+        "$description": "Font size for the body/small text style. Secondary reading text in compact areas. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.20}",
+        "$description": "Line height for the body/small text style. Secondary reading text in compact areas. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the body/small text style. Secondary reading text in compact areas."
+      }
+    },
+    "small-bold": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the body/small-bold text style. Emphasis within body/small text."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the body/small-bold text style. Emphasis within body/small text."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.14}",
+        "$description": "Font size for the body/small-bold text style. Emphasis within body/small text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.20}",
+        "$description": "Line height for the body/small-bold text style. Emphasis within body/small text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the body/small-bold text style. Emphasis within body/small text."
+      }
+    }
+  },
+  "action": {
+    "large": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the action/large text style. Labels for buttons, tabs and other tappable controls."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the action/large text style. Labels for buttons, tabs and other tappable controls."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.16}",
+        "$description": "Font size for the action/large text style. Labels for buttons, tabs and other tappable controls. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.24}",
+        "$description": "Line height for the action/large text style. Labels for buttons, tabs and other tappable controls. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-2}",
+        "$description": "Letter spacing for the action/large text style. Labels for buttons, tabs and other tappable controls."
+      }
+    },
+    "medium": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the action/medium text style. Labels for small buttons and compact controls."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the action/medium text style. Labels for small buttons and compact controls."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.14}",
+        "$description": "Font size for the action/medium text style. Labels for small buttons and compact controls. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.20}",
+        "$description": "Line height for the action/medium text style. Labels for small buttons and compact controls. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.neg-0-2}",
+        "$description": "Letter spacing for the action/medium text style. Labels for small buttons and compact controls."
+      }
+    }
+  },
+  "caption": {
+    "medium": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the caption/medium text style. Metadata, timestamps and helper text."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.regular}",
+        "$description": "Font weight for the caption/medium text style. Metadata, timestamps and helper text."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.12}",
+        "$description": "Font size for the caption/medium text style. Metadata, timestamps and helper text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.18}",
+        "$description": "Line height for the caption/medium text style. Metadata, timestamps and helper text. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the caption/medium text style. Metadata, timestamps and helper text."
+      }
+    },
+    "medium-bold": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the caption/medium-bold text style. Emphasized metadata and short labels."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the caption/medium-bold text style. Emphasized metadata and short labels."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.12}",
+        "$description": "Font size for the caption/medium-bold text style. Emphasized metadata and short labels. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.18}",
+        "$description": "Line height for the caption/medium-bold text style. Emphasized metadata and short labels. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the caption/medium-bold text style. Emphasized metadata and short labels."
+      }
+    },
+    "small": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the caption/small text style. Smallest text. Use sparingly, never for essential information."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.regular}",
+        "$description": "Font weight for the caption/small text style. Smallest text. Use sparingly, never for essential information."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.10}",
+        "$description": "Font size for the caption/small text style. Smallest text. Use sparingly, never for essential information. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.16}",
+        "$description": "Line height for the caption/small text style. Smallest text. Use sparingly, never for essential information. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the caption/small text style. Smallest text. Use sparingly, never for essential information."
+      }
+    },
+    "small-bold": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{type.family.salesforce-sans}",
+        "$description": "Font family for the caption/small-bold text style. Smallest emphasized text, e.g. tiny badges. Use sparingly."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{type.weight.bold}",
+        "$description": "Font weight for the caption/small-bold text style. Smallest emphasized text, e.g. tiny badges. Use sparingly."
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{type.font-size.10}",
+        "$description": "Font size for the caption/small-bold text style. Smallest emphasized text, e.g. tiny badges. Use sparingly. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "{type.line-height.16}",
+        "$description": "Line height for the caption/small-bold text style. Smallest emphasized text, e.g. tiny badges. Use sparingly. Scales up in the Extra Large (Accessibility) mode."
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "{type.tracking.0}",
+        "$description": "Letter spacing for the caption/small-bold text style. Smallest emphasized text, e.g. tiny badges. Use sparingly."
+      }
+    }
+  }
+}

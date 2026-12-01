@@ -1,0 +1,35 @@
+/* Brand fonts. Family names match the type.family tokens in tokens/src/primitives.json.
+   Salesforce Sans 400, 600 (Semibold: list labels, level badge) and 700; Avant Garde 600 (Demi).
+   Licensed fonts: the files are served by the deployed site, so check the license allows that. */
+
+@font-face {
+  font-family: 'Salesforce Sans';
+  src: url('Salesforce Sans/SalesforceSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Salesforce Sans';
+  src: url('Salesforce Sans/SalesforceSans-Semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Salesforce Sans';
+  src: url('Salesforce Sans/SalesforceSans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Avant Garde For Salesforce';
+  src: url('AvantGarde/AvantGardeForSalesforceW05-Dm.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

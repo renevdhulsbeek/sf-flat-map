@@ -1,0 +1,100 @@
+{
+  "elevation": {
+    "1": {
+      "1": {
+        "x": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "y": {
+          "$type": "dimension",
+          "$value": "2px"
+        },
+        "blur": {
+          "$type": "dimension",
+          "$value": "4px"
+        },
+        "spread": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "color": {
+          "$type": "color",
+          "$value": "#066AFE4D",
+          "$description": "Based on electric-blue/50 at 30% (drop shadow). Same opacity as the original button shadow."
+        }
+      },
+      "2": {
+        "x": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "y": {
+          "$type": "dimension",
+          "$value": "2px"
+        },
+        "blur": {
+          "$type": "dimension",
+          "$value": "16px"
+        },
+        "spread": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "color": {
+          "$type": "color",
+          "$value": "#032D600D",
+          "$description": "Based on blue/20 at 5% (inner shadow)."
+        }
+      }
+    },
+    "2": {
+      "1": {
+        "x": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "y": {
+          "$type": "dimension",
+          "$value": "1px"
+        },
+        "blur": {
+          "$type": "dimension",
+          "$value": "4px"
+        },
+        "spread": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "color": {
+          "$type": "color",
+          "$value": "#066AFE29",
+          "$description": "Based on electric-blue/50 at 16% (drop shadow)."
+        }
+      },
+      "2": {
+        "x": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "y": {
+          "$type": "dimension",
+          "$value": "4px"
+        },
+        "blur": {
+          "$type": "dimension",
+          "$value": "24px"
+        },
+        "spread": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "color": {
+          "$type": "color",
+          "$value": "#032D6029",
+          "$description": "Based on blue/20 at 16% (drop shadow)."
+        }
+      }
+    }
+  }
+}

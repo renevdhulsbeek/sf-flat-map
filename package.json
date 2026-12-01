@@ -1,0 +1,14 @@
+{
+  "name": "sf-flat-map",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Venue flat map prototype with a level switcher. Design tokens come from the Figma Library file.",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 5174",
+    "tokens": "node tokens/build.mjs"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.8.0"
+  }
+}
