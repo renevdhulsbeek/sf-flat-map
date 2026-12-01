@@ -63,6 +63,8 @@ function el(tag, className, text) {
   return node;
 }
 
+const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
 export function boothParts(booth, { scale = 1, tile = true } = {}) {
   const { number, name, location, booth: code, color, logo } = booth;
   const parts = [];
@@ -74,15 +76,19 @@ export function boothParts(booth, { scale = 1, tile = true } = {}) {
     const img = el('img');
     img.src = logo.src;
     img.alt = `${name} logo`;
+    // With a crop, place the image exactly as in Figma; without one, fit the whole image in the box.
     const c = logo.crop ?? { left: 0, top: 0, width: 100, height: 100 };
     Object.assign(img.style, { left: `${c.left}%`, top: `${c.top}%`, width: `${c.width}%`, height: `${c.height}%` });
+    if (!logo.crop) img.style.objectFit = 'contain';
     box.append(img);
     const wrap = el('span', tile ? 'tile white' : 'tile');
     wrap.append(box);
     parts.push(wrap);
   } else {
+    // Salesforce booths show their number. A sponsor without a logo shows its initials as a
+    // placeholder until a logo is added in data/event.json.
     const wrap = el('span', 'tile white');
-    wrap.append(el('span', 'num', number));
+    wrap.append(el('span', 'num', number ?? initials(name)));
     parts.push(wrap);
   }
 

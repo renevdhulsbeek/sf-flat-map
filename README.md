@@ -69,14 +69,16 @@ All content is in [`data/event.json`](data/event.json); the components only rend
 }
 ```
 
-Image paths are relative to `index.html`.
+Image paths are relative to `index.html`. A logo without `crop` is scaled to fit its box. A sponsor without `logo` shows its initials as a placeholder.
+
+Sponsor logos for Box, Google, Introw, Nutrient, Rillavoice, Titan and WithSecure are the companies' site icons; Cisco and TikTok come from [Simple Icons](https://simpleicons.org). Swap in official brand assets before using this outside a prototype.
 
 ## Behaviour
 
 - **Venue menu:** tap the venue name or the chevron next to it to open the menu with the venues at this location. The current venue has a blue location badge. Tap a venue to close the menu, replace the title and show that venue's map; the level and the rest of the screen stay the same. Close with Escape or a tap outside the menu.
 - **Levels control:** shows the current level. The up or down chevron turns grey when there is no level in that direction. Tap it to open the Venue Levels sheet.
 - **Venue Levels sheet:** lists the levels, top first, with the current level in blue. Rows show the level name, or "Level {number}" when a level has no name. Tap a level to close the sheet and update the map, the level line in the header and the control. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
-- **Search:** the search button opens the Explore The Map sheet. Two filter tags switch between Salesforce Booths (the default, made-up booths with a number instead of a logo) and Sponsor Booths (logos, names and booth badges from Figma). A horizontal flick on the list switches too: left for Sponsor Booths, right for Salesforce Booths. Every switch cross-fades the two lists. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
+- **Search:** the search button opens the Explore The Map sheet. Two filter tags switch between Salesforce Booths (the default, made-up booths with a number instead of a logo) and Sponsor Booths (logos, names and booth badges from Figma). The list scrolls underneath the header (title and filter tags), whose background is opaque. A horizontal flick on the list switches too: left for Sponsor Booths, right for Salesforce Booths. Every switch cross-fades the two lists. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
 - **Selecting a booth:** tapping a booth in the Explore The Map sheet closes it, opens the mini sheet with that booth, and selects the booth's level, so the map, header and Levels control update. The Levels control and search button move up above the mini sheet. Tap the mini sheet's title or flick its grabber up to go back to the list; close it with the X, Escape or a swipe down.
 - **Map zoom and pan:** the map starts at 100%, 16px from the left and right edges, and never gets smaller. Double tap zooms in by 75% and moves the tapped point to the center of the screen; a two-finger double tap zooms out by 75% (steps: 100, 175, 250, 300%). Pinch zooms gradually around the fingers and never rotates the map. Zoom goes up to 300%. When the map is wider than the screen, press-drag pans it, but its edges never come more than 16px inside the screen; a side that still fits stays centered. With a mouse: double-click zooms in, Shift or Alt + double-click zooms out, a trackpad pinch zooms, drag pans.
 

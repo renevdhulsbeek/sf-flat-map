@@ -42,9 +42,7 @@ template.innerHTML = `
     left: 0; right: 0; bottom: 0;
     top: calc(var(--inset-top, 54px) + 24px);            /* 78 in the Figma frame */
     box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    padding: 22px 22px 0;                                 /* 23 in Figma, minus the 1px border */
+    overflow: hidden;                                     /* clips the header and list to the rounded corners */
     border-radius: var(--radius-xx-large);
     background: linear-gradient(to bottom, rgba(245, 249, 255, 0.94), rgba(255, 255, 255, 0.94) 40%);   /* no token */
     border: 1px solid var(--surface-base-primary-default);
@@ -58,21 +56,24 @@ template.innerHTML = `
   :host([open]) .sheet { transform: translateY(var(--drag, 0px)); }
   .sheet.dragging { transition: none; }
   .handle {
-    position: absolute; left: 0; right: 0; top: 0;
+    position: absolute; left: 0; right: 0; top: 0;      /* inside the header, under the close button */
     height: 72px;
     touch-action: none;
     cursor: grab;
   }
   .grabber { position: absolute; left: 50%; top: 13px; transform: translateX(-50%); }
+  /* The header stays put and the list scrolls underneath it. Its background is opaque (the sheet's
+     gradient without the transparency) so the rows disappear behind it. */
   header {
-    position: relative;
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: var(--space-16);
-    margin-bottom: var(--space-24);
-    pointer-events: none;
+    padding: 22px 22px var(--space-24);                   /* 23 in Figma, minus the 1px border */
+    background: linear-gradient(to bottom, rgb(245, 249, 255), rgb(250, 252, 255));   /* no token */
   }
-  header > * { pointer-events: auto; }
   h2 {
     height: 44px;
     margin: 0;
@@ -87,13 +88,13 @@ template.innerHTML = `
   .close {
     all: unset;
     position: absolute;
-    right: 0; top: 0;
+    right: 22px; top: 22px;
+    z-index: 1;                                           /* above the swipe handle */
     width: 44px; height: 44px;
     display: grid; place-items: center;
     border-radius: 24px;
     color: #b0bccc;                                       /* no token */
     cursor: pointer;
-    pointer-events: auto;     /* after all: unset, which would inherit none from the header */
   }
   .close:focus-visible { outline: 2px solid var(--border-accent-primary); }
   .tabs { display: flex; gap: var(--space-8); }
@@ -123,13 +124,11 @@ template.innerHTML = `
   }
   .tab:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .panel {
-    position: relative;
-    flex: 1;
-    min-height: 0;
+    position: absolute; inset: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    margin: 0 -22px;
-    padding: 0 22px var(--space-48);
+    padding: var(--header-h, 146px) 22px calc(var(--space-48) + var(--inset-bottom, 0px));
+    box-sizing: border-box;
     touch-action: pan-y;                                  /* vertical scroll stays native; horizontal is ours */
     user-select: none;
     -webkit-user-select: none;
@@ -158,8 +157,8 @@ template.innerHTML = `
 ${boothRowStyles}</style>
 <div class="backdrop"></div>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
-  <div class="handle"><img class="grabber" src="${GRABBER}" width="41" height="4" alt=""></div>
   <header>
+    <div class="handle"><img class="grabber" src="${GRABBER}" width="41" height="4" alt=""></div>
     <h2 id="title">Explore The Map</h2>
     <button class="close" type="button" aria-label="Close">${xmark}</button>
     <div class="tabs" role="tablist" aria-label="Booths">
@@ -187,6 +186,10 @@ export class SearchSheet extends HTMLElement {
     this.$panel = $('.panel');
     this.$list = $('ul');
     this.$tabs = [...this.shadowRoot.querySelectorAll('.tab')];
+    // The list starts below the header and scrolls up underneath it.
+    new ResizeObserver(([entry]) => {
+      this.$sheet.style.setProperty('--header-h', `${entry.target.offsetHeight}px`);
+    }).observe($('header'));
     $('.close').addEventListener('click', () => this.#emit('close'));
     $('.backdrop').addEventListener('click', () => this.#emit('close'));
     this.$panel.addEventListener('click', e => {
@@ -286,8 +289,9 @@ export class SearchSheet extends HTMLElement {
     // one out while the other fades in.
     for (const l of this.$panel.querySelectorAll('ul.leaving')) l.remove();   // a switch mid-fade
     const scrolled = this.$panel.scrollTop;
+    const top = old.offsetTop - scrolled;
     old.classList.add('leaving');
-    old.style.top = `${-scrolled}px`;
+    old.style.top = `${top}px`;
     old.after(list);
     this.$panel.scrollTop = 0;
     const timing = { duration: FADE_MS, easing: 'ease-in-out' };
