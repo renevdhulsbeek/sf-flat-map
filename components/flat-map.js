@@ -1,20 +1,28 @@
 // <flat-map> — the floor plan of one level (Figma node 1777:53431).
 //
+// The element fills the screen; the map sits in it 16px from the left and right edges and
+// vertically centered. Zooming scales the map itself on screen (it can grow past the screen),
+// rather than zooming inside a fixed frame.
+//
 // Attributes:
 //   src     floor plan image. Without it, a placeholder says the map isn't available yet.
 //   label   accessible name, e.g. "Level 4 - Exhibition Halls map"
 //
-// Zoom (from the Figma annotation):
-//   - Double tap zooms in by 50% and centers the map on the tapped point, unless the edge of the
-//     map prevents it.
-//   - Double tap with two fingers zooms out by the same step.
-//   - 100% is the minimum, 200% the maximum (so the steps are 100 → 150 → 200).
-//   With a mouse: double-click zooms in, Shift or Alt + double-click zooms out.
-//   When zoomed in, drag to pan (not in the annotation; added so the zoomed map is usable).
+// Gestures:
+//   - Double tap: zoom in by 25% and move the tapped point to the center of the screen.
+//   - Two-finger double tap: zoom out by 25%.
+//   - Pinch: zoom in and out gradually around the fingers. The map never rotates.
+//   - Press-drag: pan, along an axis where the map is larger than the screen.
+//   - Zoom runs from 100% (the initial view, never smaller) to 300%.
+//   - The map never moves further than 16px from a screen edge: when it's wider than the screen
+//     minus the margins, its edges can't come inside the 16px margin; when it's narrower, it stays
+//     centered.
+//   Mouse and trackpad: double-click zooms in, Shift or Alt + double-click zooms out, a trackpad
+//   pinch (Ctrl + wheel) zooms gradually, drag pans.
 //
 // Changing `src` fades the new map in and resets the zoom.
 
-const MIN = 1, MAX = 2, STEP = 0.5;
+const MIN = 1, MAX = 3, STEP = 0.25, MARGIN = 16;
 const TAP_MS = 250, DOUBLE_MS = 320, SLOP = 10;
 
 const template = document.createElement('template');
@@ -22,29 +30,34 @@ template.innerHTML = `
 <style>
   :host {
     display: block;
-    aspect-ratio: 370 / 271;
+    position: absolute; inset: 0;
+    overflow: hidden;
+    pointer-events: none;
   }
   .map {
-    position: relative;
-    width: 100%; height: 100%;
+    position: absolute;
+    left: 0; top: 0;
+    width: calc(100% - ${2 * MARGIN}px);
+    aspect-ratio: 370 / 271;
     overflow: hidden;
     border-radius: var(--radius-large);
     background: #0e28b8;                                  /* no token: map background in the Figma file */
-    touch-action: none;
+    transform-origin: 0 0;
+    touch-action: none;                                   /* we handle pinch and pan; the page never zooms */
     user-select: none;
     -webkit-user-select: none;
+    pointer-events: auto;
     cursor: zoom-in;
+    will-change: transform;
   }
+  .map.animate { transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   .map.zoomed { cursor: grab; }
   .map.panning { cursor: grabbing; }
   .content {
     position: absolute; inset: 0;
-    transform-origin: 0 0;
-    transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease;
-    will-change: transform;
+    transition: opacity 200ms ease;
   }
   .content.fading { opacity: 0; }
-  .map.panning .content { transition: none; }
   /* The plan is a crop of a larger export; these numbers place it exactly as in Figma (image 5). */
   .crop {
     position: absolute;
@@ -72,17 +85,16 @@ template.innerHTML = `
     line-height: var(--body-medium-line-height);
   }
 </style>
-<div class="map" role="img">
-  <div class="content"></div>
-</div>`;
+<div class="map" role="img"><div class="content"></div></div>`;
 
 export class FlatMap extends HTMLElement {
   static observedAttributes = ['src', 'label'];
 
-  #s = 1; #tx = 0; #ty = 0;
-  #pointers = new Map();
-  #gesture = null;      // { start, maxPointers, moved, x, y, panFrom }
-  #lastTap = null;      // { time, fingers, x, y }
+  // View: scale and the map's top-left corner in the element's coordinates.
+  #s = 1; #x = 0; #y = 0;
+  #pointers = new Map();   // pointerId → { x, y }
+  #gesture = null;         // { start, maxPointers, moved, x, y, pan?, pinch? }
+  #lastTap = null;         // { time, fingers, x, y }
   #rendered = false;
   #fadeTimer;
 
@@ -91,12 +103,19 @@ export class FlatMap extends HTMLElement {
     this.attachShadow({ mode: 'open' }).append(document.importNode(template.content, true));
     this.$map = this.shadowRoot.querySelector('.map');
     this.$content = this.shadowRoot.querySelector('.content');
-    this.$map.addEventListener('pointerdown', e => this.#down(e));
-    this.$map.addEventListener('pointermove', e => this.#move(e));
-    this.$map.addEventListener('pointerup', e => this.#up(e));
-    this.$map.addEventListener('pointercancel', e => this.#up(e, true));
-    this.$map.addEventListener('dblclick', e => e.preventDefault());
+    const m = this.$map;
+    m.addEventListener('pointerdown', e => this.#down(e));
+    m.addEventListener('pointermove', e => this.#move(e));
+    m.addEventListener('pointerup', e => this.#up(e));
+    m.addEventListener('pointercancel', e => this.#up(e, true));
+    m.addEventListener('dblclick', e => e.preventDefault());
+    m.addEventListener('wheel', e => this.#wheel(e), { passive: false });
+    // Safari's own pinch-zoom of the page.
+    for (const type of ['gesturestart', 'gesturechange']) m.addEventListener(type, e => e.preventDefault());
+    new ResizeObserver(() => this.#place(this.#s, this.#x, this.#y)).observe(this);
   }
+
+  connectedCallback() { this.#reset(); }
 
   attributeChangedCallback(name, old, value) {
     if (name === 'label') { this.$map.setAttribute('aria-label', value ?? ''); return; }
@@ -106,6 +125,7 @@ export class FlatMap extends HTMLElement {
     clearTimeout(this.#fadeTimer);
     this.#fadeTimer = setTimeout(() => {
       this.#render(this.getAttribute('src'));
+      this.#reset(true);
       this.$content.classList.remove('fading');
     }, 200);
   }
@@ -113,85 +133,138 @@ export class FlatMap extends HTMLElement {
   get zoom() { return this.#s; }
 
   #render(src) {
-    this.#s = 1; this.#tx = 0; this.#ty = 0;
-    this.#apply();
     this.$content.innerHTML = src
       ? `<div class="crop"><img alt="" draggable="false"></div>`
       : `<div class="empty">Map for this level isn't available yet</div>`;
     if (src) this.$content.querySelector('img').src = src;
   }
 
-  #apply() {
-    this.$content.style.transform = `translate(${this.#tx}px, ${this.#ty}px) scale(${this.#s})`;
-    this.$map.classList.toggle('zoomed', this.#s > MIN);
+  // ---- geometry ------------------------------------------------------------------------------
+
+  // Map size at 100% and the element (screen) size.
+  #metrics() {
+    const W = this.clientWidth, H = this.clientHeight;
+    const w = W - 2 * MARGIN;
+    return { W, H, w, h: w * 271 / 370 };
   }
 
-  #clamp() {
-    const { width: w, height: h } = this.$map.getBoundingClientRect();
-    this.#tx = Math.min(0, Math.max(w - w * this.#s, this.#tx));
-    this.#ty = Math.min(0, Math.max(h - h * this.#s, this.#ty));
+  // Keep the map within the margins on one axis: centered when it fits, otherwise its edges
+  // can't come inside the 16px margin.
+  #clampAxis(pos, size, screen) {
+    const room = screen - 2 * MARGIN;
+    if (size <= room + 0.5) return (screen - size) / 2;
+    return Math.min(MARGIN, Math.max(screen - MARGIN - size, pos));
   }
 
-  // Zoom in: put the tapped point in the center. Zoom out: keep the point under the fingers.
-  #zoomTo(scale, x, y, center) {
-    scale = Math.min(MAX, Math.max(MIN, scale));
-    if (scale === this.#s) return;
-    const { width: w, height: h } = this.$map.getBoundingClientRect();
-    const cx = (x - this.#tx) / this.#s, cy = (y - this.#ty) / this.#s;   // point in map space
-    this.#s = scale;
-    this.#tx = (center ? w / 2 : x) - cx * scale;
-    this.#ty = (center ? h / 2 : y) - cy * scale;
-    this.#clamp();
-    this.#apply();
-    this.dispatchEvent(new CustomEvent('zoomchange', { bubbles: true, composed: true, detail: { zoom: scale } }));
+  #place(s, x, y, animate = false) {
+    const { W, H, w, h } = this.#metrics();
+    if (!W) return;
+    this.#s = Math.min(MAX, Math.max(MIN, s));
+    this.#x = this.#clampAxis(x, w * this.#s, W);
+    this.#y = this.#clampAxis(y, h * this.#s, H);
+    this.$map.classList.toggle('animate', animate);
+    this.$map.style.transform = `translate(${this.#x}px, ${this.#y}px) scale(${this.#s})`;
+    this.$map.classList.toggle('zoomed', this.#s > MIN + 0.001);
   }
+
+  #reset(animate = false) { this.#place(1, 0, 0, animate); }
+
+  // Map-space point (unscaled px from the map's top-left) under a screen point.
+  #toMap(p) { return { x: (p.x - this.#x) / this.#s, y: (p.y - this.#y) / this.#s }; }
+
+  #zoomStep(dir, p) {
+    const target = Math.round((this.#s + dir * STEP) / STEP) * STEP;   // snap to the 25% steps
+    const s = Math.min(MAX, Math.max(MIN, target));
+    if (s === this.#s) return;
+    const m = this.#toMap(p);
+    const { W, H } = this.#metrics();
+    // Zoom in: the tapped point moves to the screen center. Zoom out: it stays under the fingers.
+    const at = dir > 0 ? { x: W / 2, y: H / 2 } : p;
+    this.#place(s, at.x - m.x * s, at.y - m.y * s, true);
+    this.#emitZoom();
+  }
+
+  #emitZoom() {
+    this.dispatchEvent(new CustomEvent('zoomchange', { bubbles: true, composed: true, detail: { zoom: this.#s } }));
+  }
+
+  // ---- input ---------------------------------------------------------------------------------
 
   #local(e) {
-    const r = this.$map.getBoundingClientRect();
+    const r = this.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
+  #midpoint() {
+    const pts = [...this.#pointers.values()];
+    return {
+      x: pts.reduce((a, p) => a + p.x, 0) / pts.length,
+      y: pts.reduce((a, p) => a + p.y, 0) / pts.length,
+    };
+  }
+
+  #spread() {
+    const [a, b] = [...this.#pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
   #down(e) {
-    this.$map.setPointerCapture(e.pointerId);
+    try { this.$map.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     this.#pointers.set(e.pointerId, this.#local(e));
-    if (!this.#gesture) {
-      const p = this.#local(e);
-      this.#gesture = { start: e.timeStamp, maxPointers: 0, moved: false, x: p.x, y: p.y, panFrom: null };
-    }
+    const mid = this.#midpoint();
+    if (!this.#gesture) this.#gesture = { start: e.timeStamp, maxPointers: 0, moved: false, x: mid.x, y: mid.y };
     const g = this.#gesture;
     g.maxPointers = Math.max(g.maxPointers, this.#pointers.size);
-    // Mouse stand-in for the two-finger gesture.
-    if (e.pointerType === 'mouse' && (e.shiftKey || e.altKey)) g.maxPointers = 2;
-    // Midpoint of all fingers, used as the anchor for a two-finger tap.
-    const pts = [...this.#pointers.values()];
-    g.x = pts.reduce((a, p) => a + p.x, 0) / pts.length;
-    g.y = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+    if (e.pointerType === 'mouse' && (e.shiftKey || e.altKey)) g.maxPointers = 2;   // mouse stand-in for two fingers
+    g.x = mid.x; g.y = mid.y;
+    // Every change in the number of fingers restarts pan or pinch from the current view.
+    this.#startTracking();
+  }
+
+  #startTracking() {
+    const g = this.#gesture;
+    if (!g) return;
+    const mid = this.#midpoint();
+    g.pan = null; g.pinch = null;
+    if (this.#pointers.size >= 2) {
+      g.pinch = { spread: Math.max(1, this.#spread()), s: this.#s, anchor: this.#toMap(mid) };
+    } else if (this.#pointers.size === 1) {
+      g.pan = { x: mid.x, y: mid.y, mx: this.#x, my: this.#y };
+    }
   }
 
   #move(e) {
     const g = this.#gesture;
     if (!g || !this.#pointers.has(e.pointerId)) return;
     const p = this.#local(e);
-    const from = this.#pointers.get(e.pointerId);
-    if (!g.moved && Math.hypot(p.x - g.x, p.y - g.y) > SLOP && this.#pointers.size === 1) {
-      g.moved = true;
-      if (this.#s > MIN) { g.panFrom = { tx: this.#tx, ty: this.#ty, x: from.x, y: from.y }; this.$map.classList.add('panning'); }
+    this.#pointers.set(e.pointerId, p);
+    if (!g.moved) {
+      // A tap stays a tap until the fingers travel or spread more than SLOP.
+      const mid = this.#midpoint();
+      const travel = Math.hypot(mid.x - g.x, mid.y - g.y);
+      const stretch = g.pinch ? Math.abs(this.#spread() - g.pinch.spread) : 0;
+      if (travel > SLOP || stretch > SLOP) g.moved = true; else return;
     }
-    if (g.panFrom && this.#pointers.size === 1) {
-      this.#tx = g.panFrom.tx + (p.x - g.panFrom.x);
-      this.#ty = g.panFrom.ty + (p.y - g.panFrom.y);
-      this.#clamp();
-      this.#apply();
+
+    if (g.pinch && this.#pointers.size >= 2) {
+      // Scale with the distance between the fingers, keep the map point between them under them.
+      // Only distance counts, so twisting the fingers never rotates the map.
+      const mid = this.#midpoint();
+      const s = Math.min(MAX, Math.max(MIN, g.pinch.s * this.#spread() / g.pinch.spread));
+      this.#place(s, mid.x - g.pinch.anchor.x * s, mid.y - g.pinch.anchor.y * s);
+    } else if (g.pan) {
+      this.$map.classList.add('panning');
+      this.#place(this.#s, g.pan.mx + (p.x - g.pan.x), g.pan.my + (p.y - g.pan.y));
     }
-    if (Math.hypot(p.x - from.x, p.y - from.y) > SLOP) g.moved = true;
   }
 
   #up(e, cancelled = false) {
     this.#pointers.delete(e.pointerId);
-    if (this.#pointers.size) return;
     const g = this.#gesture;
+    if (this.#pointers.size) { this.#startTracking(); return; }
     this.#gesture = null;
     this.$map.classList.remove('panning');
+    if (g?.pinch || g?.moved) this.#emitZoom();
     if (!g || cancelled || g.moved || e.timeStamp - g.start > TAP_MS) { this.#lastTap = null; return; }
 
     const tap = { time: e.timeStamp, fingers: Math.min(g.maxPointers, 2), x: g.x, y: g.y };
@@ -200,8 +273,17 @@ export class FlatMap extends HTMLElement {
       Math.hypot(tap.x - prev.x, tap.y - prev.y) < 40;
     if (!isDouble) { this.#lastTap = tap; return; }
     this.#lastTap = null;
-    if (tap.fingers === 1) this.#zoomTo(this.#s + STEP, tap.x, tap.y, true);
-    else this.#zoomTo(this.#s - STEP, tap.x, tap.y, false);
+    this.#zoomStep(tap.fingers === 1 ? 1 : -1, tap);
+  }
+
+  // Trackpad pinch arrives as Ctrl + wheel. Plain scrolling is left alone.
+  #wheel(e) {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    const p = this.#local(e);
+    const m = this.#toMap(p);
+    const s = Math.min(MAX, Math.max(MIN, this.#s * Math.exp(-e.deltaY * 0.01)));
+    this.#place(s, p.x - m.x * s, p.y - m.y * s);
   }
 }
 
