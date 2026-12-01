@@ -12,7 +12,7 @@
 //   view   "salesforce" (default) or "sponsors"
 //
 // Events (bubble, composed):
-//   select  detail { booth }   a booth row was tapped (the page closes this sheet and opens <booth-sheet>)
+//   select  detail { booth, category }   a booth row was tapped (category: "salesforce" or "sponsors") (the page closes this sheet and opens <booth-sheet>)
 //   close   X button, Escape, tap outside the sheet, or swipe down
 //
 // The Figma screen puts a scrim behind this sheet; it's left out to match the Venue Levels sheet.
@@ -197,7 +197,7 @@ export class SearchSheet extends HTMLElement {
       const row = e.target.closest('ul:not(.leaving) .row');
       if (!row) return;
       const booths = this.view === 'sponsors' ? this.#sponsors : this.#salesforce;
-      this.#emit('select', { booth: booths[Number(row.dataset.index)] });
+      this.#emit('select', { booth: booths[Number(row.dataset.index)], category: this.view });
     });
     $('.tabs').addEventListener('click', e => {
       const tab = e.target.closest('.tab');

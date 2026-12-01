@@ -2,8 +2,10 @@
 // Shows one booth so attendees can orient themselves on the map.
 //
 // Properties:
-//   booth   { number?, name, location, booth?, color?, logo? }, the same shape as the
-//           Explore The Map lists (booths in data/event.json)
+//   booth     { number?, name, location, booth?, color?, logo? }, the same shape as the
+//             Explore The Map lists (booths in data/event.json)
+//   heading   sheet title: "Salesforce Booth" or "Sponsor Booth", set by the page from the
+//             list the booth was picked from
 //
 // Attributes:
 //   open    boolean; slides the sheet in or out
@@ -91,7 +93,7 @@ ${boothRowStyles}
 </style>
 <section class="sheet" role="region" aria-label="Selected booth">
   <div class="handle"><img class="grabber" src="${GRABBER}" width="41" height="4" alt=""></div>
-  <button class="title" type="button">Explore The Map</button>
+  <button class="title" type="button"></button>
   <button class="close" type="button" aria-label="Close">${xmark}</button>
   <div class="booth"></div>
 </section>`;
@@ -106,10 +108,13 @@ export class BoothSheet extends HTMLElement {
     this.$sheet = $('.sheet');
     this.$booth = $('.booth');
     $('.close').addEventListener('click', () => this.#emit('close'));
-    $('.title').addEventListener('click', () => this.#emit('expand'));
+    this.$title = $('.title');
+    this.$title.addEventListener('click', () => this.#emit('expand'));
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'), () => this.#emit('expand'));
   }
+
+  set heading(text) { this.$title.textContent = text ?? ''; }
 
   set booth(booth) {
     this.$booth.replaceChildren(...(booth ? boothParts(booth, { scale: 44 / 32, tile: false }) : []));

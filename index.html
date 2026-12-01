@@ -216,8 +216,9 @@
     screen.classList.remove('booth-open');
   }
   explore.addEventListener('select', e => {
-    const { booth } = e.detail;
+    const { booth, category } = e.detail;
     explore.removeAttribute('open');
+    boothSheet.heading = category === 'sponsors' ? 'Sponsor Booth' : 'Salesforce Booth';
     boothSheet.booth = booth;
     boothSheet.setAttribute('open', '');
     screen.classList.add('booth-open');
