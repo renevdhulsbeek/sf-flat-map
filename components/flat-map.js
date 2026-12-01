@@ -9,8 +9,8 @@
 //   label   accessible name, e.g. "Level 4 - Exhibition Halls map"
 //
 // Gestures:
-//   - Double tap: zoom in by 25% and move the tapped point to the center of the screen.
-//   - Two-finger double tap: zoom out by 25%.
+//   - Double tap: zoom in by 50% and move the tapped point to the center of the screen.
+//   - Two-finger double tap: zoom out by 50%.
 //   - Pinch: zoom in and out gradually around the fingers. The map never rotates.
 //   - Press-drag: pan, along an axis where the map is larger than the screen.
 //   - Zoom runs from 100% (the initial view, never smaller) to 300%.
@@ -22,7 +22,7 @@
 //
 // Changing `src` fades the new map in and resets the zoom.
 
-const MIN = 1, MAX = 3, STEP = 0.25, MARGIN = 16;
+const MIN = 1, MAX = 3, STEP = 0.5, MARGIN = 16;
 const TAP_MS = 250, DOUBLE_MS = 320, SLOP = 10;
 
 const template = document.createElement('template');
@@ -173,7 +173,7 @@ export class FlatMap extends HTMLElement {
   #toMap(p) { return { x: (p.x - this.#x) / this.#s, y: (p.y - this.#y) / this.#s }; }
 
   #zoomStep(dir, p) {
-    const target = Math.round((this.#s + dir * STEP) / STEP) * STEP;   // snap to the 25% steps
+    const target = Math.round((this.#s + dir * STEP) / STEP) * STEP;   // snap to the 50% steps
     const s = Math.min(MAX, Math.max(MIN, target));
     if (s === this.#s) return;
     const m = this.#toMap(p);
