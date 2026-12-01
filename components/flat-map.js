@@ -83,6 +83,8 @@ export class FlatMap extends HTMLElement {
   #pointers = new Map();
   #gesture = null;      // { start, maxPointers, moved, x, y, panFrom }
   #lastTap = null;      // { time, fingers, x, y }
+  #rendered = false;
+  #fadeTimer;
 
   constructor() {
     super();
@@ -98,9 +100,14 @@ export class FlatMap extends HTMLElement {
 
   attributeChangedCallback(name, old, value) {
     if (name === 'label') { this.$map.setAttribute('aria-label', value ?? ''); return; }
-    if (old === null) { this.#render(value); return; }
+    if (!this.#rendered) { this.#rendered = true; this.#render(value); return; }
+    // Fade out, then show whatever `src` is by then (it may change again during the fade).
     this.$content.classList.add('fading');
-    setTimeout(() => { this.#render(value); this.$content.classList.remove('fading'); }, 200);
+    clearTimeout(this.#fadeTimer);
+    this.#fadeTimer = setTimeout(() => {
+      this.#render(this.getAttribute('src'));
+      this.$content.classList.remove('fading');
+    }, 200);
   }
 
   get zoom() { return this.#s; }

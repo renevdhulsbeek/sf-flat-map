@@ -13,6 +13,7 @@
 //   close                        X button, Escape, tap outside the sheet, or swipe down
 
 import { xmark } from './shared/icons.js';
+import { attachSheetDrag } from './shared/sheet-drag.js';
 
 const GRABBER = new URL('../assets/sheet-grabber.svg', import.meta.url).href;
 
@@ -129,7 +130,6 @@ export class LevelsSheet extends HTMLElement {
   static observedAttributes = ['selected', 'open'];
 
   #levels = [];
-  #drag = null;
 
   constructor() {
     super();
@@ -145,29 +145,7 @@ export class LevelsSheet extends HTMLElement {
       if (btn) this.#emit('select', { number: Number(btn.dataset.number) });
     });
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
-
-    const handle = $('.handle');
-    handle.addEventListener('pointerdown', e => {
-      handle.setPointerCapture(e.pointerId);
-      this.#drag = { y: e.clientY, dy: 0, t: e.timeStamp };
-      this.$sheet.classList.add('dragging');
-    });
-    handle.addEventListener('pointermove', e => {
-      if (!this.#drag) return;
-      this.#drag.dy = Math.max(0, e.clientY - this.#drag.y);
-      this.$sheet.style.setProperty('--drag', `${this.#drag.dy}px`);
-    });
-    const end = e => {
-      if (!this.#drag) return;
-      const { dy, t } = this.#drag;
-      this.#drag = null;
-      this.$sheet.classList.remove('dragging');
-      this.$sheet.style.removeProperty('--drag');
-      const fast = dy / Math.max(1, e.timeStamp - t) > 0.5;
-      if (dy > 80 || (fast && dy > 20)) this.#emit('close');
-    };
-    handle.addEventListener('pointerup', end);
-    handle.addEventListener('pointercancel', end);
+    attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
   }
 
   set levels(list) { this.#levels = list ?? []; this.#renderList(); }

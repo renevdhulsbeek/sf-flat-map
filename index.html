@@ -115,19 +115,22 @@
     <venue-menu id="venues"></venue-menu>
     <flat-map id="map"></flat-map>
     <levels-control id="levels"></levels-control>
-    <button class="search" type="button" aria-label="Search the map">
+    <button class="search" id="search" type="button" aria-label="Search the map" aria-haspopup="dialog">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.25"/><path d="m13.25 13.25 5 5"/></svg>
     </button>
     <tab-bar></tab-bar>
     <levels-sheet id="sheet"></levels-sheet>
+    <search-sheet id="explore"></search-sheet>
   </main>
 
 <script type="module">
   import { location } from './data/venue.js';
+  import { salesforceBooths, sponsorBooths } from './data/booths.js';
 
   const $ = id => document.getElementById(id);
   const header = $('header'), menu = $('venues'), map = $('map'), control = $('levels'), sheet = $('sheet');
-  await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet']
+  const searchButton = $('search'), explore = $('explore');
+  await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet']
     .map(n => customElements.whenDefined(n)));
 
   const state = { venue: location.defaultVenue, level: location.defaultLevel };
@@ -177,6 +180,12 @@
     state.level = e.detail.number;
     render();
   });
+
+  // Explore The Map sheet: opens from the search button.
+  explore.salesforce = salesforceBooths;
+  explore.sponsors = sponsorBooths;
+  searchButton.addEventListener('click', () => explore.setAttribute('open', ''));
+  explore.addEventListener('close', () => { explore.removeAttribute('open'); searchButton.focus({ focusVisible: false }); });
 </script>
 </body>
 </html>
