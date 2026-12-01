@@ -41,27 +41,27 @@
       },
       {
         "number": 2,
+        "name": "Commerce Cloud Corner",
+        "location": "Level 3 - Meeting Room 305",
+        "level": 3
+      },
+      {
+        "number": 3,
         "name": "Data Cloud Studio",
         "location": "Level 4 - Exhibition Hall",
         "level": 4
       },
       {
-        "number": 3,
-        "name": "Slack Lounge",
-        "location": "Level 4 - Exhibition Hall",
-        "level": 4
-      },
-      {
         "number": 4,
-        "name": "Tableau Viz Lab",
+        "name": "MuleSoft Integration Hub",
         "location": "Level 4 - Exhibition Hall",
         "level": 4
       },
       {
         "number": 5,
-        "name": "MuleSoft Integration Hub",
-        "location": "Level 4 - Exhibition Hall",
-        "level": 4
+        "name": "Security & Trust Booth",
+        "location": "Level 2 - Room 214",
+        "level": 2
       },
       {
         "number": 6,
@@ -71,15 +71,15 @@
       },
       {
         "number": 7,
-        "name": "Commerce Cloud Corner",
-        "location": "Level 3 - Meeting Room 305",
-        "level": 3
+        "name": "Slack Lounge",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4
       },
       {
         "number": 8,
-        "name": "Security & Trust Booth",
-        "location": "Level 2 - Room 214",
-        "level": 2
+        "name": "Tableau Viz Lab",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4
       }
     ],
     "sponsors": [
@@ -91,6 +91,30 @@
         "color": "#6bc367",
         "logo": {
           "src": "assets/sponsors/bandwidth.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "name": "Box",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "105",
+        "color": "#8ecaf2",
+        "logo": {
+          "src": "assets/sponsors/box.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "name": "Cisco",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "102",
+        "color": "#8ecaf2",
+        "logo": {
+          "src": "assets/sponsors/cisco.svg",
           "w": 32,
           "h": 32
         }
@@ -114,6 +138,42 @@
         }
       },
       {
+        "name": "Google",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "103",
+        "color": "#8ecaf2",
+        "logo": {
+          "src": "assets/sponsors/google.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "name": "Grax",
+        "location": "Level 4 - Room 409",
+        "level": 4,
+        "booth": "201",
+        "color": "#a67de7",
+        "logo": {
+          "src": "assets/sponsors/grax.png",
+          "w": 28,
+          "h": 28
+        }
+      },
+      {
+        "name": "Introw",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "205",
+        "color": "#6bc367",
+        "logo": {
+          "src": "assets/sponsors/introw.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
         "name": "Knak",
         "location": "Level 4 - Room 409",
         "level": 4,
@@ -121,6 +181,36 @@
         "color": "#6bc367",
         "logo": {
           "src": "assets/sponsors/knak.png",
+          "w": 32,
+          "h": 32,
+          "crop": {
+            "left": -7.14,
+            "top": -7.14,
+            "width": 114.29,
+            "height": 114.29
+          }
+        }
+      },
+      {
+        "name": "Nutrient",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "206",
+        "color": "#6bc367",
+        "logo": {
+          "src": "assets/sponsors/nutrient.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "name": "Outreach",
+        "location": "Level 4 - Room 409",
+        "level": 4,
+        "booth": "201",
+        "color": "#a67de7",
+        "logo": {
+          "src": "assets/sponsors/outreach.png",
           "w": 32,
           "h": 32,
           "crop": {
@@ -150,91 +240,13 @@
         }
       },
       {
-        "name": "Outreach",
-        "location": "Level 4 - Room 409",
-        "level": 4,
-        "booth": "201",
-        "color": "#a67de7",
-        "logo": {
-          "src": "assets/sponsors/outreach.png",
-          "w": 32,
-          "h": 32,
-          "crop": {
-            "left": -7.14,
-            "top": -7.14,
-            "width": 114.29,
-            "height": 114.29
-          }
-        }
-      },
-      {
-        "name": "Grax",
-        "location": "Level 4 - Room 409",
-        "level": 4,
-        "booth": "201",
-        "color": "#a67de7",
-        "logo": {
-          "src": "assets/sponsors/grax.png",
-          "w": 28,
-          "h": 28
-        }
-      },
-      {
-        "name": "Box",
+        "name": "Rillavoice",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "105",
-        "color": "#8ecaf2",
-        "logo": {
-          "src": "assets/sponsors/box.png",
-          "w": 32,
-          "h": 32
-        }
-      },
-      {
-        "name": "Cisco",
-        "location": "Level 4 - Exhibition Hall",
-        "level": 4,
-        "booth": "102",
-        "color": "#8ecaf2",
-        "logo": {
-          "src": "assets/sponsors/cisco.svg",
-          "w": 32,
-          "h": 32
-        }
-      },
-      {
-        "name": "Google",
-        "location": "Level 4 - Exhibition Hall",
-        "level": 4,
-        "booth": "103",
-        "color": "#8ecaf2",
-        "logo": {
-          "src": "assets/sponsors/google.png",
-          "w": 32,
-          "h": 32
-        }
-      },
-      {
-        "name": "Introw",
-        "location": "Level 4 - Exhibition Hall",
-        "level": 4,
-        "booth": "205",
+        "booth": "207",
         "color": "#6bc367",
         "logo": {
-          "src": "assets/sponsors/introw.png",
-          "w": 32,
-          "h": 32
-        }
-      },
-      {
-        "name": "Nutrient",
-        "location": "Level 4 - Exhibition Hall",
-        "level": 4,
-        "booth": "206",
-        "color": "#6bc367",
-        "logo": {
-          "src": "assets/sponsors/nutrient.png",
+          "src": "assets/sponsors/rillavoice.png",
           "w": 32,
           "h": 32
         }
@@ -247,18 +259,6 @@
         "color": "#8ecaf2",
         "logo": {
           "src": "assets/sponsors/tiktok.svg",
-          "w": 32,
-          "h": 32
-        }
-      },
-      {
-        "name": "Rillavoice",
-        "location": "Level 4 - Exhibition Hall",
-        "level": 4,
-        "booth": "207",
-        "color": "#6bc367",
-        "logo": {
-          "src": "assets/sponsors/rillavoice.png",
           "w": 32,
           "h": 32
         }
