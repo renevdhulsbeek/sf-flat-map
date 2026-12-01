@@ -38,7 +38,7 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 
 - **Venue menu:** tap the venue name or the chevron next to it to open the menu with the venues at this location. The current venue has a blue location badge. Tap a venue to close the menu, replace the title and show that venue's map; the level and the rest of the screen stay the same. Close with Escape or a tap outside the menu.
 - **Levels control:** shows the current level. The up or down chevron turns grey when there is no level in that direction. Tap it to open the Venue Levels sheet.
-- **Venue Levels sheet:** lists the levels, top first, with the current level in blue. Rows show the level name, or "Level {number}" when a level has no name. Tap a level to close the sheet and update the map, the level line in the header and the control. While the sheet is open, a scrim (#032D60 at 16%) dims the whole screen. Close with the X, Escape, a tap on the scrim or a swipe down on the grabber; the scrim fades out with the sheet.
+- **Venue Levels sheet:** lists the levels, top first, with the current level in blue. Rows show the level name, or "Level {number}" when a level has no name. Tap a level to close the sheet and update the map, the level line in the header and the control. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
 - **Map zoom:** double tap zooms in by 50% and centers on the tapped point, unless the edge of the map prevents it. A two-finger double tap zooms out by the same step. Zoom runs from 100% to 200%. With a mouse, double-click zooms in and Shift or Alt + double-click zooms out. When zoomed in, drag to pan.
 
 ## Not in this prototype yet
