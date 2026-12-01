@@ -1,6 +1,7 @@
 // <search-sheet> — the "Explore The Map" bottom sheet (Figma node 1741:47363).
 // Two filter tags at the top switch between a list of Salesforce booths and a list of sponsor
-// booths.
+// booths. A horizontal flick on the list also switches: flick left for Sponsor Booths, right for
+// Salesforce Booths. Every switch cross-fades the two lists.
 //
 // Properties:
 //   salesforce   [{ number, name, location, level }]   shown with the number in the tile
@@ -22,6 +23,9 @@ import { boothRowStyles, boothParts } from './shared/booth-row.js';
 
 const GRABBER = new URL('../assets/sheet-grabber.svg', import.meta.url).href;
 const VIEWS = { salesforce: 'Salesforce Booths', sponsors: 'Sponsor Booths' };
+const ORDER = Object.keys(VIEWS);
+const FADE_MS = 220;
+const FLICK = { distance: 50, quick: 25, speed: 0.4, ratio: 1.5 };   // px, px, px/ms, |dx| : |dy|
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -119,14 +123,23 @@ template.innerHTML = `
   }
   .tab:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .panel {
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     margin: 0 -22px;
     padding: 0 22px var(--space-48);
+    touch-action: pan-y;                                  /* vertical scroll stays native; horizontal is ours */
+    user-select: none;
+    -webkit-user-select: none;
   }
   ul { list-style: none; margin: 0; padding: 0; }
+  ul.leaving {                                            /* the old list, held in place while it fades out */
+    position: absolute;
+    left: 22px; right: 22px;
+    pointer-events: none;
+  }
   li {
     border-top: 1px solid rgba(206, 222, 245, 0.8);       /* no token */
   }
@@ -162,6 +175,9 @@ export class SearchSheet extends HTMLElement {
 
   #salesforce = [];
   #sponsors = [];
+  #shown = null;        // view currently in the list, to know when to cross-fade
+  #flick = null;        // { id, x, y, t }
+  #swallowClick = false;
 
   constructor() {
     super();
@@ -173,8 +189,9 @@ export class SearchSheet extends HTMLElement {
     this.$tabs = [...this.shadowRoot.querySelectorAll('.tab')];
     $('.close').addEventListener('click', () => this.#emit('close'));
     $('.backdrop').addEventListener('click', () => this.#emit('close'));
-    this.$list.addEventListener('click', e => {
-      const row = e.target.closest('.row');
+    this.$panel.addEventListener('click', e => {
+      if (this.#swallowClick) { this.#swallowClick = false; e.stopPropagation(); return; }
+      const row = e.target.closest('ul:not(.leaving) .row');
       if (!row) return;
       const booths = this.view === 'sponsors' ? this.#sponsors : this.#salesforce;
       this.#emit('select', { booth: booths[Number(row.dataset.index)] });
@@ -192,6 +209,33 @@ export class SearchSheet extends HTMLElement {
     });
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
+    this.#attachFlick();
+  }
+
+  // Horizontal flick on the list switches views. Vertical scrolling cancels the pointer
+  // (touch-action: pan-y), so a scroll never counts as a flick.
+  #attachFlick() {
+    const panel = this.$panel;
+    panel.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      this.#flick = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+      this.#swallowClick = false;
+    });
+    panel.addEventListener('pointercancel', () => { this.#flick = null; });
+    panel.addEventListener('pointerup', e => {
+      const f = this.#flick;
+      this.#flick = null;
+      if (!f || f.id !== e.pointerId) return;
+      const dx = e.clientX - f.x, dy = e.clientY - f.y;
+      const ax = Math.abs(dx);
+      const speed = ax / Math.max(1, e.timeStamp - f.t);
+      const horizontal = ax > FLICK.ratio * Math.abs(dy);
+      if (!horizontal || !(ax > FLICK.distance || (ax > FLICK.quick && speed > FLICK.speed))) return;
+      this.#swallowClick = true;                  // the release must not also open a booth
+      setTimeout(() => { this.#swallowClick = false; }, 0);
+      const i = ORDER.indexOf(this.view) + (dx < 0 ? 1 : -1);
+      if (i >= 0 && i < ORDER.length) this.view = ORDER[i];
+    });
   }
 
   set salesforce(list) { this.#salesforce = list ?? []; this.#render(); }
@@ -203,7 +247,7 @@ export class SearchSheet extends HTMLElement {
   connectedCallback() { this.$sheet.toggleAttribute('inert', !this.hasAttribute('open')); this.#render(); }
 
   attributeChangedCallback(name) {
-    if (name === 'view') { this.#render(); this.$panel.scrollTop = 0; }
+    if (name === 'view') this.#render();
     if (name === 'open') {
       const open = this.hasAttribute('open');
       this.$sheet.toggleAttribute('inert', !open);
@@ -220,7 +264,8 @@ export class SearchSheet extends HTMLElement {
     }
     this.$panel.setAttribute('aria-labelledby', `tab-${view}`);
     const booths = view === 'sponsors' ? this.#sponsors : this.#salesforce;
-    this.$list.replaceChildren(...booths.map((booth, i) => {
+    const list = document.createElement('ul');
+    list.append(...booths.map((booth, i) => {
       const li = document.createElement('li');
       const row = document.createElement('button');
       row.type = 'button';
@@ -230,6 +275,25 @@ export class SearchSheet extends HTMLElement {
       li.append(row);
       return li;
     }));
+
+    const old = this.$list;
+    const fade = this.#shown !== null && this.#shown !== view && this.isConnected;
+    this.#shown = view;
+    this.$list = list;
+    if (!fade) { old.replaceWith(list); return; }
+
+    // Cross-fade: hold the old list where it is on screen, put the new one at the top, and fade
+    // one out while the other fades in.
+    for (const l of this.$panel.querySelectorAll('ul.leaving')) l.remove();   // a switch mid-fade
+    const scrolled = this.$panel.scrollTop;
+    old.classList.add('leaving');
+    old.style.top = `${-scrolled}px`;
+    old.after(list);
+    this.$panel.scrollTop = 0;
+    const timing = { duration: FADE_MS, easing: 'ease-in-out' };
+    list.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+    old.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, fill: 'forwards' }).finished
+      .then(() => old.remove(), () => old.remove());
   }
 
   #emit(type, detail) {
