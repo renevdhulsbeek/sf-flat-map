@@ -2,10 +2,11 @@
 //
 // Attributes:
 //   venue   venue name, e.g. "Javits Center - North"
-//   level   level line, e.g. "Level 4 - Exhibition Halls"
+//   level      level line, e.g. "Level 4 - Exhibition Halls"
+//   expanded   boolean; the venue menu is open (sets aria-expanded on the venue button)
 //
 // Events (bubble, composed):
-//   venueclick   the chevron next to the venue name (switching venues isn't in this prototype)
+//   venueclick   the venue name or the chevron next to it was tapped → open the venue menu
 
 import { chevronDown } from './shared/icons.js';
 
@@ -38,8 +39,8 @@ template.innerHTML = `
     cursor: pointer;
   }
   .venue:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
-  h1 {
-    margin: 0;
+  h1 { margin: 0; }
+  .name {
     white-space: nowrap;
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
@@ -65,27 +66,31 @@ template.innerHTML = `
   }
 </style>
 <header class="card">
-  <button class="venue" type="button" aria-label="Switch venue">
-    <h1></h1><span class="chev">${chevronDown}</span>
-  </button>
+  <h1><button class="venue" type="button" aria-haspopup="menu" aria-expanded="false">
+    <span class="name"></span><span class="chev">${chevronDown}</span>
+  </button></h1>
   <p aria-live="polite"></p>
 </header>`;
 
 export class VenueHeader extends HTMLElement {
-  static observedAttributes = ['venue', 'level'];
+  static observedAttributes = ['venue', 'level', 'expanded'];
 
   constructor() {
     super();
     this.attachShadow({ mode: 'open' }).append(document.importNode(template.content, true));
-    this.$venue = this.shadowRoot.querySelector('h1');
+    this.$venue = this.shadowRoot.querySelector('.name');
     this.$level = this.shadowRoot.querySelector('p');
-    this.shadowRoot.querySelector('.venue').addEventListener('click', () =>
+    this.$button = this.shadowRoot.querySelector('.venue');
+    this.$button.addEventListener('click', () =>
       this.dispatchEvent(new CustomEvent('venueclick', { bubbles: true, composed: true })));
   }
 
   attributeChangedCallback(name, _, value) {
-    (name === 'venue' ? this.$venue : this.$level).textContent = value ?? '';
+    if (name === 'expanded') this.$button.setAttribute('aria-expanded', String(value !== null));
+    else (name === 'venue' ? this.$venue : this.$level).textContent = value ?? '';
   }
+
+  focus() { this.$button.focus(); }
 }
 
 customElements.define('venue-header', VenueHeader);

@@ -112,6 +112,7 @@
     </div>
 
     <venue-header id="header"></venue-header>
+    <venue-menu id="venues"></venue-menu>
     <flat-map id="map"></flat-map>
     <levels-control id="levels"></levels-control>
     <button class="search" type="button" aria-label="Search the map">
@@ -122,39 +123,59 @@
   </main>
 
 <script type="module">
-  import { venue } from './data/venue.js';
+  import { location } from './data/venue.js';
 
   const $ = id => document.getElementById(id);
-  const header = $('header'), map = $('map'), control = $('levels'), sheet = $('sheet');
-  await Promise.all(['venue-header', 'flat-map', 'levels-control', 'levels-sheet'].map(n => customElements.whenDefined(n)));
+  const header = $('header'), menu = $('venues'), map = $('map'), control = $('levels'), sheet = $('sheet');
+  await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet']
+    .map(n => customElements.whenDefined(n)));
 
+  const state = { venue: location.defaultVenue, level: location.defaultLevel };
   const levelName = l => l.name ? `Level ${l.number} - ${l.name}` : `Level ${l.number}`;
 
-  function showLevel(number) {
-    const i = venue.levels.findIndex(l => l.number === number);
-    const level = venue.levels[i];
+  function render() {
+    const venue = location.venues.find(v => v.id === state.venue);
+    const i = location.levels.findIndex(l => l.number === state.level);
+    const level = location.levels[i];
     header.setAttribute('venue', venue.name);
     header.setAttribute('level', levelName(level));
+    menu.setAttribute('selected', venue.id);
     control.setAttribute('level', level.number);
     control.toggleAttribute('has-above', i > 0);
-    control.toggleAttribute('has-below', i < venue.levels.length - 1);
+    control.toggleAttribute('has-below', i < location.levels.length - 1);
     sheet.setAttribute('selected', level.number);
-    if (level.map) map.setAttribute('src', level.map); else map.removeAttribute('src');
-    map.setAttribute('label', `${levelName(level)} map`);
+    const src = venue.maps[level.number];
+    if (src) map.setAttribute('src', src); else map.removeAttribute('src');
+    map.setAttribute('label', `${venue.name}, ${levelName(level)} map`);
   }
 
+  menu.venues = location.venues;
+  sheet.levels = location.levels;
+  render();
+
+  // Venue menu: opens from the chevron next to the venue name.
+  const openMenu = () => { menu.setAttribute('open', ''); header.setAttribute('expanded', ''); };
+  const closeMenu = () => { menu.removeAttribute('open'); header.removeAttribute('expanded'); header.focus(); };
+  header.addEventListener('venueclick', () => menu.hasAttribute('open') ? closeMenu() : openMenu());
+  menu.addEventListener('close', closeMenu);
+  menu.addEventListener('select', e => {
+    // Replace the title and update the map; the level and everything else stay the same.
+    closeMenu();
+    state.venue = e.detail.id;
+    render();
+  });
+
+  // Levels sheet: opens from the Levels control.
   const openSheet = () => sheet.setAttribute('open', '');
   const closeSheet = () => { sheet.removeAttribute('open'); control.focus(); };
-
-  sheet.levels = venue.levels;
-  showLevel(venue.defaultLevel);
 
   control.addEventListener('click', openSheet);
   sheet.addEventListener('close', closeSheet);
   sheet.addEventListener('select', e => {
     // Figma: "Select other level will close the sheet and update the map and UI. Transition TBD."
     closeSheet();
-    showLevel(e.detail.number);
+    state.level = e.detail.number;
+    render();
   });
 </script>
 </body>
