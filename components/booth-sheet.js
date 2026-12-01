@@ -84,8 +84,10 @@ template.innerHTML = `
     display: flex; align-items: center;
     gap: var(--space-12);
   }
-  .where { line-height: 1.4; }
 ${boothRowStyles}
+  /* Mini sheet overrides, after the shared row styles so they win. */
+  .name { font-size: 18px; line-height: normal; }       /* larger than in the list */
+  .where { font-size: 16px; line-height: 1.4; }         /* larger than in the list; line height from Figma */
 </style>
 <section class="sheet" role="region" aria-label="Selected booth">
   <div class="handle"><img class="grabber" src="${GRABBER}" width="41" height="4" alt=""></div>
