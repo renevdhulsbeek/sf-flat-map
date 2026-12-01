@@ -83,7 +83,7 @@ export class LevelsControl extends HTMLElement {
     this.$button.setAttribute('aria-label', `Level ${level}. Change level`);
   }
 
-  focus() { this.$button.focus(); }
+  focus(options) { this.$button.focus(options); }
 }
 
 customElements.define('levels-control', LevelsControl);

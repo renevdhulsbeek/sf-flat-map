@@ -90,7 +90,7 @@ export class VenueHeader extends HTMLElement {
     else (name === 'venue' ? this.$venue : this.$level).textContent = value ?? '';
   }
 
-  focus() { this.$button.focus(); }
+  focus(options) { this.$button.focus(options); }
 }
 
 customElements.define('venue-header', VenueHeader);

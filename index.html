@@ -155,7 +155,7 @@
 
   // Venue menu: opens from the chevron next to the venue name.
   const openMenu = () => { menu.setAttribute('open', ''); header.setAttribute('expanded', ''); };
-  const closeMenu = () => { menu.removeAttribute('open'); header.removeAttribute('expanded'); header.focus(); };
+  const closeMenu = () => { menu.removeAttribute('open'); header.removeAttribute('expanded'); header.focus({ focusVisible: false }); };
   header.addEventListener('venueclick', () => menu.hasAttribute('open') ? closeMenu() : openMenu());
   menu.addEventListener('close', closeMenu);
   menu.addEventListener('select', e => {
@@ -167,7 +167,7 @@
 
   // Levels sheet: opens from the Levels control.
   const openSheet = () => sheet.setAttribute('open', '');
-  const closeSheet = () => { sheet.removeAttribute('open'); control.focus(); };
+  const closeSheet = () => { sheet.removeAttribute('open'); control.focus({ focusVisible: false }); };
 
   control.addEventListener('click', openSheet);
   sheet.addEventListener('close', closeSheet);

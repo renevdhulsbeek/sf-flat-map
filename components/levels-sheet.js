@@ -10,7 +10,9 @@
 //
 // Events (bubble, composed):
 //   select   detail { number }   a row was tapped. The page updates the map and closes the sheet.
-//   close                        X button, Escape, tap outside the sheet, or swipe down
+//   close                        X button, Escape, tap on the scrim, or swipe down
+//
+// While open, a scrim (#032d60 at 16%) covers the whole screen behind the sheet.
 
 import { xmark } from './shared/icons.js';
 
@@ -21,11 +23,18 @@ template.innerHTML = `
 <style>
   :host {
     position: absolute; inset: 0;
-    z-index: 10;
+    z-index: 30;                                          /* above the status bar, so the scrim covers it too */
     pointer-events: none;
   }
   :host([open]) { pointer-events: auto; }
-  .backdrop { position: absolute; inset: 0; }           /* no scrim in the design; catches outside taps */
+  /* Scrim: dims the whole screen while the sheet is open and catches taps outside the sheet. */
+  .backdrop {
+    position: absolute; inset: 0;
+    background: rgba(3, 45, 96, 0.16);                    /* no token: blue/20 (#032d60) at 16% */
+    opacity: 0;
+    transition: opacity 280ms ease;
+  }
+  :host([open]) .backdrop { opacity: 1; }
   .sheet {
     position: absolute;
     left: 0; right: 0; bottom: 0;
