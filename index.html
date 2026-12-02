@@ -197,6 +197,8 @@
   sheet.addEventListener('select', e => {
     // Figma: "Select other level will close the sheet and update the map and UI. Transition TBD."
     closeSheet();
+    // An open booth mini sheet no longer matches the map on another level, so close it.
+    if (e.detail.number !== state.level) closeBooth();
     state.level = e.detail.number;
     render();
   });
