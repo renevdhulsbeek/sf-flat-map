@@ -149,11 +149,15 @@ export class FlatMap extends HTMLElement {
     return { W, H, w, h: w * 271 / 370 };
   }
 
-  // Keep the map within the margins on one axis: centered when it fits, otherwise its edges
-  // can't come inside the 16px margin.
-  #clampAxis(pos, size, screen) {
+  // Keep the map within the margins on one axis. When it's larger than the screen, its edges
+  // can't come inside the 16px margin. When it fits: centered, or with `free`, it can move
+  // anywhere between the 16px margins.
+  #clampAxis(pos, size, screen, free = false) {
     const room = screen - 2 * MARGIN;
-    if (size <= room + 0.5) return (screen - size) / 2;
+    if (size <= room + 0.5) {
+      if (!free) return (screen - size) / 2;
+      return Math.min(screen - MARGIN - size, Math.max(MARGIN, pos));
+    }
     return Math.min(MARGIN, Math.max(screen - MARGIN - size, pos));
   }
 
@@ -161,8 +165,11 @@ export class FlatMap extends HTMLElement {
     const { W, H, w, h } = this.#metrics();
     if (!W) return;
     this.#s = Math.min(MAX, Math.max(MIN, s));
+    // Once the map is wider than the screen, it can also move up and down, even while it's
+    // still shorter than the screen.
+    const wide = w * this.#s > W - 2 * MARGIN + 0.5;
     this.#x = this.#clampAxis(x, w * this.#s, W);
-    this.#y = this.#clampAxis(y, h * this.#s, H);
+    this.#y = this.#clampAxis(y, h * this.#s, H, wide);
     this.$map.classList.toggle('animate', animate);
     this.$map.style.transform = `translate(${this.#x}px, ${this.#y}px) scale(${this.#s})`;
     this.$map.classList.toggle('zoomed', this.#s > MIN + 0.001);
