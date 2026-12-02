@@ -28,13 +28,39 @@
     position: relative;
     width: 402px;
     height: 874px;
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - 64px);                     /* leaves room for the bezel */
     overflow: hidden;
-    border-radius: var(--radius-xx-large);
+    border-radius: 55px;                                 /* iPhone display corner radius */
     background: #f1f6fd;                                 /* no token: screen fill in Figma */
-    box-shadow: 0 8px 40px rgba(3, 45, 96, 0.18);
+    /* iPhone look on desktop: black bezel, a thin titanium edge, then the drop shadow. */
+    box-shadow:
+      0 0 0 12px #000,
+      0 0 0 13.5px #3a3a3c,
+      0 0 0 15px #1c1c1e,
+      0 24px 60px 8px rgba(3, 45, 96, 0.28);
   }
-  @media (max-width: 500px) {
+  /* Dynamic Island: sits on top of everything, like the real cut-out. */
+  .dynamic-island {
+    position: absolute;
+    top: 11px; left: 50%;
+    width: 126px; height: 37px;
+    transform: translateX(-50%);
+    border-radius: 20px;
+    background: #000;
+    z-index: 1000;
+    pointer-events: none;
+  }
+  .dynamic-island::after {                               /* front camera lens */
+    content: '';
+    position: absolute;
+    right: 13px; top: 50%;
+    width: 11px; height: 11px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2b3a55 0, #10141c 45%, #050608 70%);
+  }
+  /* Phone: a touch screen (any orientation) or a very narrow window. The iPhone frame is desktop-only. */
+  @media (max-width: 500px), (hover: none) and (pointer: coarse) {
     .screen {
       --inset-top: env(safe-area-inset-top, 0px);
       --inset-bottom: env(safe-area-inset-bottom, 0px);
@@ -55,7 +81,7 @@
     pointer-events: none;
   }
   .status-bar .icons { display: flex; gap: 7px; align-items: center; }
-  @media (max-width: 500px) { .status-bar { display: none; } }
+  @media (max-width: 500px), (hover: none) and (pointer: coarse) { .status-bar, .dynamic-island { display: none; } }
 
   venue-header {
     position: absolute;
@@ -109,6 +135,7 @@
     });
   </script>
   <main class="screen">
+    <div class="dynamic-island" aria-hidden="true"></div>
     <div class="status-bar" aria-hidden="true">
       <span>8:15</span>
       <span class="icons">
