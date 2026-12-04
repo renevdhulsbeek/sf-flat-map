@@ -87,7 +87,7 @@
         "name": "Bandwidth",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "201",
+        "booth": "206",
         "color": "#6bc367",
         "logo": {
           "src": "assets/sponsors/bandwidth.png",
@@ -123,7 +123,7 @@
         "name": "Flosum",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "202",
+        "booth": "207",
         "color": "#6bc367",
         "logo": {
           "src": "assets/sponsors/flosum.png",
@@ -153,7 +153,7 @@
         "name": "Grax",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "201",
+        "booth": "304",
         "color": "#a67de7",
         "logo": {
           "src": "assets/sponsors/grax.png",
@@ -162,22 +162,17 @@
         }
       },
       {
-        "name": "Introw",
+        "name": "JUNE",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "205",
-        "color": "#6bc367",
-        "logo": {
-          "src": "assets/sponsors/introw.png",
-          "w": 32,
-          "h": 32
-        }
+        "booth": "101",
+        "color": "#8ecaf2"
       },
       {
         "name": "Knak",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "203",
+        "booth": "204",
         "color": "#6bc367",
         "logo": {
           "src": "assets/sponsors/knak.png",
@@ -192,10 +187,41 @@
         }
       },
       {
+        "name": "Kosmos",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "302",
+        "color": "#a67de7"
+      },
+      {
+        "name": "Leaptree.AI",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "306",
+        "color": "#a67de7",
+        "logo": {
+          "src": "assets/sponsors/leaptree.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "name": "NTT Data",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "201",
+        "color": "#6bc367",
+        "logo": {
+          "src": "assets/sponsors/nttdata.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
         "name": "Nutrient",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "206",
+        "booth": "203",
         "color": "#6bc367",
         "logo": {
           "src": "assets/sponsors/nutrient.png",
@@ -204,10 +230,22 @@
         }
       },
       {
+        "name": "OpenText",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "202",
+        "color": "#6bc367",
+        "logo": {
+          "src": "assets/sponsors/opentext.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
         "name": "Outreach",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "201",
+        "booth": "305",
         "color": "#a67de7",
         "logo": {
           "src": "assets/sponsors/outreach.png",
@@ -225,7 +263,7 @@
         "name": "PandaDoc",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "204",
+        "booth": "205",
         "color": "#6bc367",
         "logo": {
           "src": "assets/sponsors/pandadoc.png",
@@ -240,13 +278,49 @@
         }
       },
       {
+        "name": "PeerNova",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "310",
+        "color": "#a67de7",
+        "logo": {
+          "src": "assets/sponsors/peernova.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
         "name": "Rillavoice",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "207",
-        "color": "#6bc367",
+        "booth": "309",
+        "color": "#a67de7",
         "logo": {
           "src": "assets/sponsors/rillavoice.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "name": "Riva",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "308",
+        "color": "#a67de7",
+        "logo": {
+          "src": "assets/sponsors/riva.png",
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "name": "SharinPix",
+        "location": "Level 4 - Exhibition Hall",
+        "level": 4,
+        "booth": "311",
+        "color": "#a67de7",
+        "logo": {
+          "src": "assets/sponsors/sharinpix.png",
           "w": 32,
           "h": 32
         }
@@ -267,7 +341,7 @@
         "name": "Titan",
         "location": "Level 4 - Exhibition Hall",
         "level": 4,
-        "booth": "302",
+        "booth": "307",
         "color": "#a67de7",
         "logo": {
           "src": "assets/sponsors/titan.png",

@@ -71,7 +71,9 @@ All content is in [`data/event.json`](data/event.json); the components only rend
 
 Image paths are relative to `index.html`. A logo without `crop` is scaled to fit its box. A sponsor without `logo` shows its initials as a placeholder.
 
-Sponsor logos for Box, Google, Introw, Nutrient, Rillavoice, Titan and WithSecure are the companies' site icons; Cisco and TikTok come from [Simple Icons](https://simpleicons.org). Swap in official brand assets before using this outside a prototype.
+Sponsor logos for Box, Google, Leaptree.AI, NTT Data, Nutrient, OpenText, PeerNova, Rillavoice, Riva, SharinPix, Titan and WithSecure are the companies' site icons; Cisco and TikTok come from [Simple Icons](https://simpleicons.org). Swap in official brand assets before using this outside a prototype.
+
+Sponsor booth numbers follow the sponsor legend at the bottom of `assets/map-level-4.png`. The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), green `#6bc367` for Groundbreaker (2xx) and purple `#a67de7` for Navigator (3xx). JUNE and Kosmos don't have a logo yet, so they show initials.
 
 ## Behaviour
 
