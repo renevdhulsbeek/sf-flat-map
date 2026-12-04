@@ -219,15 +219,24 @@
   const openSheet = () => sheet.setAttribute('open', '');
   const closeSheet = () => { sheet.removeAttribute('open'); control.focus({ focusVisible: false }); };
 
-  control.addEventListener('click', openSheet);
+  const goToLevel = number => {
+    // An open booth mini sheet no longer matches the map on another level, so close it.
+    if (number !== state.level) closeBooth();
+    state.level = number;
+    render();
+  };
+
+  control.addEventListener('open', openSheet);
+  // The chevrons switch one level at a time without opening the sheet. Levels are listed top floor first.
+  control.addEventListener('step', e => {
+    const i = site.levels.findIndex(l => l.number === state.level) + (e.detail.direction === 'up' ? -1 : 1);
+    if (site.levels[i]) goToLevel(site.levels[i].number);
+  });
   sheet.addEventListener('close', closeSheet);
   sheet.addEventListener('select', e => {
     // Figma: "Select other level will close the sheet and update the map and UI. Transition TBD."
     closeSheet();
-    // An open booth mini sheet no longer matches the map on another level, so close it.
-    if (e.detail.number !== state.level) closeBooth();
-    state.level = e.detail.number;
-    render();
+    goToLevel(e.detail.number);
   });
 
   // Explore The Map sheet: opens from the search button.
