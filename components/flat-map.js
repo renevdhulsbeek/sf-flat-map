@@ -6,7 +6,7 @@
 //
 // Attributes:
 //   src     floor plan image. Without it, a placeholder says the map isn't available yet.
-//   label   accessible name, e.g. "Level 4 - Exhibition Halls map"
+//   label   accessible name, e.g. "Level 4 - Exhibition Hall map"
 //
 // Gestures:
 //   - Double tap: zoom in by 75% and move the tapped point to the center of the screen.

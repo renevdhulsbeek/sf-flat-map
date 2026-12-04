@@ -48,7 +48,7 @@ All content is in [`data/event.json`](data/event.json); the components only rend
     "defaultVenue": "javits-north",        // venue id shown on load
     "defaultLevel": 4,                     // level number shown on load
     "levels": [                            // top level first
-      { "number": 4, "name": "Exhibition Halls" }      // name optional: falls back to "Level {number}"
+      { "number": 4, "name": "Exhibition Hall" }      // name optional: falls back to "Level {number}"
     ],
     "venues": [
       { "id": "javits-north", "name": "Javits Center - North",
