@@ -1,0 +1,74 @@
+{
+  "intro": {
+    "hash": "038df851f145",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:53.284Z"
+  },
+  "header": {
+    "hash": "0d4a81db230c",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:54.016Z"
+  },
+  "venues": {
+    "hash": "1342d8a45f9c",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:54.808Z"
+  },
+  "levels-control": {
+    "hash": "8ee74df0b6e4",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:55.442Z"
+  },
+  "levels-sheet": {
+    "hash": "7400cb2d68bd",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:56.138Z"
+  },
+  "zoom": {
+    "hash": "01927d841c54",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:57.084Z"
+  },
+  "search": {
+    "hash": "8885364181aa",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:57.897Z"
+  },
+  "sponsors": {
+    "hash": "8f5fca9fe5cc",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:58.791Z"
+  },
+  "select": {
+    "hash": "72f0dced48bd",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:41:59.570Z"
+  },
+  "pin-zoom": {
+    "hash": "12157a4a4477",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:42:00.024Z"
+  },
+  "back": {
+    "hash": "b826064ee4b1",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:42:00.410Z"
+  },
+  "outro": {
+    "hash": "e3977b672bcd",
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "generated": "2026-12-08T10:42:00.967Z"
+  }
+}

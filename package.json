@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 5174",
-    "tokens": "node tokens/build.mjs"
+    "tokens": "node tokens/build.mjs",
+    "voice-over": "node --env-file-if-exists=.env tools/voice-over.mjs"
   },
   "devDependencies": {
     "style-dictionary": "^5.8.0"

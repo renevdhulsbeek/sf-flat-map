@@ -1,7 +1,7 @@
 // <flat-map> — the floor plan of one level (Figma node 1777:53431).
 //
 // The element fills the screen; the map sits in it 16px from the left and right edges and
-// vertically centered. Zooming scales the map itself on screen (it can grow past the screen),
+// 25px above the vertical center. Zooming scales the map itself on screen (it can grow past the screen),
 // rather than zooming inside a fixed frame.
 //
 // Attributes:
@@ -28,6 +28,8 @@
 // Changing `src` fades the new map in and resets the zoom.
 
 const MIN = 1, MAX = 3, STEP = 0.75, MARGIN = 16;
+// While the map fits the screen it sits this many px above the vertical center (negative = up).
+const RAISE = -25;
 // The plan is a crop of a larger export: the crop box in the map, and the image in the crop box,
 // both in % (left, top, width, height). The CSS below uses the same numbers.
 const CROP = [4.37, 4.4, 91.44, 95.67], IMAGE = [-4.45, -68.89, 109.37, 309.44];
@@ -174,6 +176,36 @@ export class FlatMap extends HTMLElement {
 
   get zoom() { return this.#s; }
 
+  // ---- for the guided tour: the gestures, driven from code (points are client px) -----------
+
+  // Client point of a point in the floor plan image (its own px), or null without a map.
+  clientPoint(ix, iy) {
+    const img = this.$content.querySelector('.crop img');
+    if (!img?.naturalWidth) return null;
+    const r = img.getBoundingClientRect();
+    return { x: r.left + ix / img.naturalWidth * r.width, y: r.top + iy / img.naturalHeight * r.height };
+  }
+  // What a double tap (dir 1) or two-finger double tap (dir -1) at this point does.
+  zoomStep(dir, x, y) { this.#zoomStep(dir, this.#local({ clientX: x, clientY: y })); }
+  // One frame of a pinch: zoom to `scale` keeping the map point under (x, y) where it is.
+  zoomAround(scale, x, y) {
+    const p = this.#local({ clientX: x, clientY: y }), m = this.#toMap(p);
+    const s = Math.min(MAX, Math.max(MIN, scale));
+    this.#place(s, p.x - m.x * s, p.y - m.y * s);
+  }
+  // One frame of a drag: move the map by (dx, dy) px, within the same limits as a finger.
+  panBy(dx, dy) { this.#place(this.#s, this.#x + dx, this.#y + dy); }
+  resetView() { this.#reset(true); this.#emitZoom(); }
+  get pinElement() { return this.$content.querySelector('.pin:not([hidden])'); }
+  // Play the pin's entrance again, e.g. when the narration talks about it.
+  jumpPin() {
+    const pin = this.pinElement;
+    if (!pin) return;
+    pin.classList.remove('jump');
+    void pin.offsetWidth;
+    pin.classList.add('jump');
+  }
+
   #render(src) {
     this.$content.innerHTML = src
       ? `<div class="crop"><img alt="" draggable="false"></div>
@@ -225,12 +257,12 @@ export class FlatMap extends HTMLElement {
   }
 
   // Keep the map within the margins on one axis. When it's larger than the screen, its edges
-  // can't come inside the 16px margin. When it fits: centered, or with `free`, it can move
-  // anywhere between the 16px margins.
-  #clampAxis(pos, size, screen, free = false) {
+  // can't come inside the 16px margin. When it fits: centered (moved by `shift` px, but not past
+  // a margin), or with `free`, it can move anywhere between the 16px margins.
+  #clampAxis(pos, size, screen, free = false, shift = 0) {
     const room = screen - 2 * MARGIN;
     if (size <= room + 0.5) {
-      if (!free) return (screen - size) / 2;
+      if (!free) return Math.min(screen - MARGIN - size, Math.max(MARGIN, (screen - size) / 2 + shift));
       return Math.min(screen - MARGIN - size, Math.max(MARGIN, pos));
     }
     return Math.min(MARGIN, Math.max(screen - MARGIN - size, pos));
@@ -244,7 +276,7 @@ export class FlatMap extends HTMLElement {
     // still shorter than the screen.
     const wide = w * this.#s > W - 2 * MARGIN + 0.5;
     this.#x = this.#clampAxis(x, w * this.#s, W);
-    this.#y = this.#clampAxis(y, h * this.#s, H, wide);
+    this.#y = this.#clampAxis(y, h * this.#s, H, wide, RAISE);
     this.$map.classList.toggle('animate', animate);
     this.$map.style.transform = `translate(${this.#x}px, ${this.#y}px) scale(${this.#s})`;
     this.$map.classList.toggle('zoomed', this.#s > MIN + 0.001);

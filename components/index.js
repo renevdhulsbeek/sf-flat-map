@@ -6,3 +6,5 @@ import './levels-sheet.js';
 import './search-sheet.js';
 import './booth-sheet.js';
 import './tab-bar.js';
+import './tour-player.js';
+import './tour-cursor.js';

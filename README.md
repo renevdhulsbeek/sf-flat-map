@@ -21,7 +21,10 @@ On a desktop browser the screen shows in a 402 × 874 frame (iPhone 16 Pro Max).
 ```
 index.html     The map screen: wires the components to the venue data
 components/    Web Components, one per Figma component
-data/          event.json: all content (venues, levels, floor plans, booths)
+data/          event.json: all content (venues, levels, floor plans, booths); tour.json: the guided tour
+tour/          runner.js: plays the guided tour; recorder.js: records it as a video (?record)
+tools/         voice-over.mjs: generates the tour's voice-over with ElevenLabs
+docs/          voice-over-script.md: the tour's narration as a readable script
 assets/        Floor plan, sponsor logos and icons exported from Figma
 tokens/        Design tokens from the Figma Library (copied from the Time range slider repo)
 fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
@@ -37,6 +40,8 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 | `<search-sheet>` | Explore The Map bottom sheet (Salesforce and sponsor booths) |
 | `<booth-sheet>` | POI mini sheet for the selected booth |
 | `<tab-bar>` | Navbar (static) |
+| `<tour-player>` | Mini player (plays the guided tour) |
+| `<tour-cursor>` | Touch indicator for the guided tour (not in Figma) |
 
 ## Data
 
@@ -76,6 +81,43 @@ Image paths are relative to `index.html`. A logo without `crop` is scaled to fit
 
 The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the floor plan's area colors for the rest: green `#44c65a` for Groundbreaker (201–207) and purple `#ae7bee` for Navigator (302–311). Groundbreakers and Navigators get their area's booth numbers in the order of `data/sponsors.json` (alphabetical); that's a placeholder until the real booth assignments are known. Innovator booth numbers follow the sponsor legend at the bottom of `assets/map-level-4.png`. JUNE doesn't have a logo yet, so it shows initials.
 
+## Guided tour
+
+The mini player at the very top of the screen ([Mini player](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=2399-1923)) plays a guided tour of the prototype: a cursor taps through the real interface, step by step, in step with a voice-over of the narration in [`docs/voice-over-script.md`](docs/voice-over-script.md).
+
+- **Player:** the button plays and pauses; the track fills as the tour goes. Play at the start (or after the end) resets the screen first: default venue and level, nothing open, 100% zoom. Touching the prototype while the tour plays pauses it; the button resumes. Pausing pauses the voice-over too.
+- **Sync:** each step plays its clip from `assets/tour/`, and the tour's clock follows the clip, so the cursor waits if the audio loads slowly. After a clip ends, the step runs on to its `duration`. If the browser can't play the audio, the tour runs silently on its own clock.
+- **Cursor:** a 30px translucent dark circle with a white ring, like the touches iOS shows in screen recordings, so it reads on the blue map and on the white sheets. A tap presses it in and sends out a ripple; a pinch or two-finger double tap shows a second circle.
+- **Timeline:** [`data/tour.json`](data/tour.json) has one entry per sentence group of the script: its `text`, its `audio` and `duration` (written by the voice-over tool below) and the `actions` the cursor performs. An action starts on a spoken word: `"word": "pinch"`, with `nth` when the word is said more than once in the step and `delay` for seconds after it. The word times come from `assets/tour/timings.json`; a cursor that has to travel leaves 0.6s early so it arrives, or taps, on the word. `at` (seconds into the step) is used when an action has no word, or the word isn't found. Targets are names such as `venue`, `level-down`, `tab:sponsors`, `sponsor:Kosmos` or `map@437,930` (a point in the floor plan image); `index.html` maps the names to elements. The action types are listed in [`tour/runner.js`](tour/runner.js). Taps click the real buttons; zoom, pinch and pan use small methods on `<flat-map>` that do what the gestures do.
+
+### Generating the voice-over
+
+[`tools/voice-over.mjs`](tools/voice-over.mjs) turns each step's `text` in `data/tour.json` into an MP3 with [ElevenLabs](https://elevenlabs.io), one clip per step. Run it on your own machine with your own ElevenLabs key:
+
+1. Create a `.env` file in the project root (it's git-ignored, never commit it):
+   ```sh
+   ELEVENLABS_API_KEY=your-key
+   ELEVENLABS_VOICE_ID=the-voice-id
+   # ELEVENLABS_MODEL=eleven_multilingual_v2   (the default)
+   ```
+2. Check what it will do, without calling ElevenLabs: `npm run voice-over -- --dry-run`
+3. Generate: `npm run voice-over`
+
+It writes `assets/tour/<step id>.mp3`, the time each word is spoken in `assets/tour/timings.json`, and each step's `audio` and `duration` (the clip plus a 0.6s pause) in `data/tour.json`. Each request includes the text before and after the step, so the clips keep one tone and pace. Running it again only regenerates steps whose text, voice or model changed (`assets/tour/manifest.json` remembers); `--force` redoes all of them and `--only intro,header` redoes just those. The whole script is about 2,200 characters.
+
+After editing a step's `text`, run it again and check that the step's action words are still in the text. When a word is missing, the tour warns in the console and falls back to `at`.
+
+### Recording the tour as a video
+
+To share the tour as a video file, open the prototype with `?record` at the end of the address (`http://127.0.0.1:5174/?record`) in Chrome or Brave. A **Record tour** button appears top right, outside the phone.
+
+1. Make the window tall enough to show the whole phone plus the browser's sharing bar: about 1000px of page.
+2. Press **Record tour**. The browser asks to share this tab: tick **Share tab audio** and press Share. Recording starts a second later, once the sharing bar has appeared. If the phone doesn't fit, it says how much taller to make the window.
+3. Keep the tab visible, don't resize the window and don't touch the prototype (touching it pauses the tour). The tour plays from the start, about 2.5 minutes.
+4. When it ends, `venue-map-tour.mp4` downloads: the phone with its bezel and the voice-over, at your screen's resolution. Pressing the button again stops early.
+
+[`tour/recorder.js`](tour/recorder.js) does this with the browser's own screen capture, cropped to the phone. Two things keep the MP4 playable in QuickTime, Keynote and Safari: the captured phone is redrawn into a canvas of a fixed size and that canvas is recorded (Chromium's MP4 recorder writes captured tab video that Apple's decoder rejects), and the phone stays full size while recording, so the recorded area never changes size. Other browsers record the whole tab, as WebM if they can't make MP4.
+
 ## Behaviour
 
 - **Venue menu:** tap the venue name or the chevron next to it to open the menu with the venues at this location. The current venue has a blue location badge. Tap a venue to close the menu, replace the title and show that venue's map; the level and the rest of the screen stay the same. Close with Escape or a tap outside the menu.
@@ -83,7 +125,7 @@ The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the
 - **Venue Levels sheet:** lists the levels, top first, with the current level in blue. Rows show the level name, or "Level {number}" when a level has no name. Tap a level to close the sheet and update the map, the level line in the header and the control. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
 - **Search:** the search button opens the Explore The Map sheet. Two filter tags switch between Salesforce Booths (the default, made-up booths with a number instead of a logo) and Sponsor Booths (logos, names and booth badges from Figma). The list scrolls underneath the header (title and filter tags), whose background is opaque. A horizontal flick on the list switches too: left for Sponsor Booths, right for Salesforce Booths. Every switch cross-fades the two lists. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
 - **Selecting a booth:** tapping a booth in the Explore The Map sheet closes it, opens the mini sheet with that booth (titled "Salesforce Booth" or "Sponsor Booth", after the list it came from), and selects the booth's level, so the map, header and Levels control update. The Levels control and search button move up above the mini sheet. A sponsor booth also gets a location pin on the map, centered over the booth's number on the floor plan with its tip 8px above it; for the logo tiles (booths 101–105) it's centered over the tile, 8px above its top edge. The point is looked up by booth number in the venue's `boothPositions` (the top-center of the number or tile). The pin enters with a jump: it pops out of the booth, rises 20px, lands and rebounds a little (with reduced motion it just appears). It keeps its size and that 8px gap at every zoom and goes away when the mini sheet closes. Salesforce booths don't get a pin yet. Tap the mini sheet's title or flick its grabber up to go back to the list; close it with the X, Escape or a swipe down.
-- **Map zoom and pan:** the map starts at 100%, 16px from the left and right edges, and never gets smaller. Double tap zooms in by 75% and moves the tapped point to the center of the screen; a two-finger double tap zooms out by 75% (steps: 100, 175, 250, 300%). Pinch zooms gradually around the fingers and never rotates the map. Zoom goes up to 300%. When the map is wider than the screen, press-drag pans it, but its edges never come more than 16px inside the screen; a side that still fits stays centered. With a mouse: double-click zooms in, Shift or Alt + double-click zooms out, a trackpad pinch zooms, drag pans.
+- **Map zoom and pan:** the map starts at 100%, 16px from the left and right edges and 25px above the vertical center (`RAISE` in `components/flat-map.js`), and never gets smaller. Double tap zooms in by 75% and moves the tapped point to the center of the screen; a two-finger double tap zooms out by 75% (steps: 100, 175, 250, 300%). Pinch zooms gradually around the fingers and never rotates the map. Zoom goes up to 300%. When the map is wider than the screen, press-drag pans it, but its edges never come more than 16px inside the screen; a side that still fits stays centered. With a mouse: double-click zooms in, Shift or Alt + double-click zooms out, a trackpad pinch zooms, drag pans.
 
 ## Not in this prototype yet
 
@@ -93,7 +135,7 @@ The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the
 - The Figma search screen has a scrim behind the sheet; it's left out to match the Venue Levels sheet.
 - The tab bar doesn't do anything yet.
 - The transition when switching levels is marked TBD in Figma; the map cross-fades for now.
-- The SF Symbols (chevrons, location arrow, magnifying glass, X) are drawn as simple SVG stand-ins.
+- The SF Symbols (chevrons, location arrow, magnifying glass, X, play, pause) are drawn as simple SVG stand-ins.
 
 ## Fonts
 
