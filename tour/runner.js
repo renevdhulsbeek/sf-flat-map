@@ -27,7 +27,8 @@ const GLIDES = new Set(['point', 'tap', 'doubletap', 'twofingertap', 'pinch', 'd
 const LEAD = 0.6;
 const token = w => w.toLowerCase().replace(/[^a-z0-9-]/g, '');
 
-export class Tour {
+// Fires `end` when the last step has played.
+export class Tour extends EventTarget {
   #steps; #cursor; #player; #screen; #app; #timings;
   #t = 0;               // ms played
   #total = 0;
@@ -42,6 +43,7 @@ export class Tour {
   #run = 0;             // bumped on stop, so a running chain knows it's stale
 
   constructor({ steps, timings = {}, cursor, player, screen, app }) {
+    super();
     this.#steps = steps;
     this.#timings = timings;
     this.#cursor = cursor;
@@ -87,6 +89,12 @@ export class Tour {
     this.#audio.pause();
     this.#player.removeAttribute('playing');
     this.#player.setAttribute('progress', 0);
+  }
+
+  // Stop and put the screen back the way the tour starts.
+  rewind() {
+    this.stop();
+    this.#app.reset();
   }
 
   #start() {
@@ -171,6 +179,7 @@ export class Tour {
     this.#state = 'ended';
     this.#player.removeAttribute('playing');
     this.#player.setAttribute('progress', 1);
+    this.dispatchEvent(new Event('end'));
   }
 
   #enqueue({ action, move }) {

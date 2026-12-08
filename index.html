@@ -69,6 +69,25 @@
     }
   }
 
+  /* ?record only: the Record tour button, outside the phone so it stays out of the video. */
+  .record {
+    position: fixed; top: 16px; right: 16px; z-index: 2000;
+    padding: 8px 14px 8px 30px;
+    border: 0; border-radius: 999px;
+    background: #161616; color: #fff;
+    font: 600 14px/20px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .record::before {                                      /* red dot */
+    content: ''; position: absolute; left: 12px; top: 50%;
+    width: 10px; height: 10px; margin-top: -5px;
+    border-radius: 50%; background: #ff3b30;
+  }
+  .record[data-busy]::before { animation: record-blink 1s steps(2, start) infinite; }
+  @keyframes record-blink { to { visibility: hidden; } }
+  .record-frame { position: fixed; pointer-events: none; }
+  .recording .screen { max-height: none; }               /* one size for the whole video */
+
   .status-bar {
     position: absolute; left: 0; right: 0; top: 0;
     height: 54px;
@@ -342,6 +361,12 @@
       },
     },
   });
+
+  // ?record: a button to record the tour as a video (see tour/recorder.js).
+  if (new URLSearchParams(location.search).has('record')) {
+    const { setupRecorder } = await import('./tour/recorder.js');
+    setupRecorder({ tour, screen });
+  }
 </script>
 </body>
 </html>

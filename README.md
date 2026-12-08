@@ -22,7 +22,7 @@ On a desktop browser the screen shows in a 402 × 874 frame (iPhone 16 Pro Max).
 index.html     The map screen: wires the components to the venue data
 components/    Web Components, one per Figma component
 data/          event.json: all content (venues, levels, floor plans, booths); tour.json: the guided tour
-tour/          runner.js: plays the guided tour
+tour/          runner.js: plays the guided tour; recorder.js: records it as a video (?record)
 tools/         voice-over.mjs: generates the tour's voice-over with ElevenLabs
 docs/          voice-over-script.md: the tour's narration as a readable script
 assets/        Floor plan, sponsor logos and icons exported from Figma
@@ -106,6 +106,17 @@ The mini player at the very top of the screen ([Mini player](https://www.figma.c
 It writes `assets/tour/<step id>.mp3`, the time each word is spoken in `assets/tour/timings.json`, and each step's `audio` and `duration` (the clip plus a 0.6s pause) in `data/tour.json`. Each request includes the text before and after the step, so the clips keep one tone and pace. Running it again only regenerates steps whose text, voice or model changed (`assets/tour/manifest.json` remembers); `--force` redoes all of them and `--only intro,header` redoes just those. The whole script is about 2,200 characters.
 
 After editing a step's `text`, run it again and check that the step's action words are still in the text. When a word is missing, the tour warns in the console and falls back to `at`.
+
+### Recording the tour as a video
+
+To share the tour as a video file, open the prototype with `?record` at the end of the address (`http://127.0.0.1:5174/?record`) in Chrome or Brave. A **Record tour** button appears top right, outside the phone.
+
+1. Make the window tall enough to show the whole phone plus the browser's sharing bar: about 1000px of page.
+2. Press **Record tour**. The browser asks to share this tab: tick **Share tab audio** and press Share. Recording starts a second later, once the sharing bar has appeared. If the phone doesn't fit, it says how much taller to make the window.
+3. Keep the tab visible, don't resize the window and don't touch the prototype (touching it pauses the tour). The tour plays from the start, about 2.5 minutes.
+4. When it ends, `venue-map-tour.mp4` downloads: the phone with its bezel and the voice-over, at your screen's resolution. Pressing the button again stops early.
+
+[`tour/recorder.js`](tour/recorder.js) does this with the browser's own screen capture, cropped to the phone. Two things keep the MP4 playable in QuickTime, Keynote and Safari: the captured phone is redrawn into a canvas of a fixed size and that canvas is recorded (Chromium's MP4 recorder writes captured tab video that Apple's decoder rejects), and the phone stays full size while recording, so the recorded area never changes size. Other browsers record the whole tab, as WebM if they can't make MP4.
 
 ## Behaviour
 
