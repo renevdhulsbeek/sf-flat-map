@@ -180,7 +180,8 @@
   await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
     .map(n => customElements.whenDefined(n)));
 
-  const state = { venue: site.defaultVenue, level: site.defaultLevel };
+  // booth: booth number of the sponsor in the mini sheet, pinned on the map; null when none is.
+  const state = { venue: site.defaultVenue, level: site.defaultLevel, booth: null };
   const levelName = l => l.name ? `Level ${l.number} - ${l.name}` : `Level ${l.number}`;
 
   function render() {
@@ -197,6 +198,9 @@
     const src = venue.maps[level.number];
     if (src) map.setAttribute('src', src); else map.removeAttribute('src');
     map.setAttribute('label', `${venue.name}, ${levelName(level)} map`);
+    // The selected sponsor's booth gets a pin, when this venue's map for this level places it.
+    const at = state.booth && venue.boothPositions?.[level.number]?.[state.booth];
+    if (at) map.setAttribute('pin', at.join(' ')); else map.removeAttribute('pin');
   }
 
   menu.venues = site.venues;
@@ -219,15 +223,24 @@
   const openSheet = () => sheet.setAttribute('open', '');
   const closeSheet = () => { sheet.removeAttribute('open'); control.focus({ focusVisible: false }); };
 
-  control.addEventListener('click', openSheet);
+  const goToLevel = number => {
+    // An open booth mini sheet no longer matches the map on another level, so close it.
+    if (number !== state.level) closeBooth();
+    state.level = number;
+    render();
+  };
+
+  control.addEventListener('open', openSheet);
+  // The chevrons switch one level at a time without opening the sheet. Levels are listed top floor first.
+  control.addEventListener('step', e => {
+    const i = site.levels.findIndex(l => l.number === state.level) + (e.detail.direction === 'up' ? -1 : 1);
+    if (site.levels[i]) goToLevel(site.levels[i].number);
+  });
   sheet.addEventListener('close', closeSheet);
   sheet.addEventListener('select', e => {
     // Figma: "Select other level will close the sheet and update the map and UI. Transition TBD."
     closeSheet();
-    // An open booth mini sheet no longer matches the map on another level, so close it.
-    if (e.detail.number !== state.level) closeBooth();
-    state.level = e.detail.number;
-    render();
+    goToLevel(e.detail.number);
   });
 
   // Explore The Map sheet: opens from the search button.
@@ -239,10 +252,12 @@
   explore.addEventListener('close', closeExplore);
 
   // Booth mini sheet: tapping a booth closes Explore The Map, opens the mini sheet and selects
-  // the booth's level on the map. The floating controls move up above the mini sheet.
+  // the booth's level on the map. A sponsor's booth also gets a pin on the map, until the mini
+  // sheet closes. The floating controls move up above the mini sheet.
   function closeBooth() {
     boothSheet.removeAttribute('open');
     screen.classList.remove('booth-open');
+    if (state.booth) { state.booth = null; render(); }
   }
   explore.addEventListener('select', e => {
     const { booth, category } = e.detail;
@@ -251,7 +266,9 @@
     boothSheet.booth = booth;
     boothSheet.setAttribute('open', '');
     screen.classList.add('booth-open');
-    if (booth.level !== state.level) { state.level = booth.level; render(); }
+    state.level = booth.level;
+    state.booth = category === 'sponsors' ? booth.booth : null;
+    render();
   });
   boothSheet.addEventListener('close', () => { closeBooth(); searchButton.focus({ focusVisible: false }); });
   boothSheet.addEventListener('expand', openExplore);

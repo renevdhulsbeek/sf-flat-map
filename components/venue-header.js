@@ -2,7 +2,7 @@
 //
 // Attributes:
 //   venue   venue name, e.g. "Javits Center - North"
-//   level      level line, e.g. "Level 4 - Exhibition Halls"
+//   level      level line, e.g. "Level 4 - Exhibition Hall"
 //   expanded   boolean; the venue menu is open (sets aria-expanded on the venue button)
 //
 // Events (bubble, composed):

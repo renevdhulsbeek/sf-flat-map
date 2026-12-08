@@ -48,11 +48,12 @@ All content is in [`data/event.json`](data/event.json); the components only rend
     "defaultVenue": "javits-north",        // venue id shown on load
     "defaultLevel": 4,                     // level number shown on load
     "levels": [                            // top level first
-      { "number": 4, "name": "Exhibition Halls" }      // name optional: falls back to "Level {number}"
+      { "number": 4, "name": "Exhibition Hall" }      // name optional: falls back to "Level {number}"
     ],
     "venues": [
       { "id": "javits-north", "name": "Javits Center - North",
-        "maps": { "4": "assets/map-level-4.png" } }   // floor plan per level number; missing = placeholder
+        "maps": { "4": "assets/map-level-4.png" },    // floor plan per level number; missing = placeholder
+        "boothPositions": { "4": { "201": [468, 740] } } }  // per level: booth number → point in the floor plan image, in its own px
     ]
   },
   "booths": {
@@ -71,22 +72,24 @@ All content is in [`data/event.json`](data/event.json); the components only rend
 
 Image paths are relative to `index.html`. A logo without `crop` is scaled to fit its box. A sponsor without `logo` shows its initials as a placeholder.
 
-Sponsor logos for Box, Google, Introw, Nutrient, Rillavoice, Titan and WithSecure are the companies' site icons; Cisco and TikTok come from [Simple Icons](https://simpleicons.org). Swap in official brand assets before using this outside a prototype.
+[`data/sponsors.json`](data/sponsors.json) is the event's exhibitor export (names, tiers, descriptions, logo URLs; no booth numbers). The Groundbreaker and Navigator sponsors use its names and the logos from its `logoUrl`s, resized to 256px. Box and Google logos are the companies' site icons; Cisco and TikTok come from [Simple Icons](https://simpleicons.org). Swap in official brand assets before using this outside a prototype.
+
+The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the floor plan's area colors for the rest: green `#44c65a` for Groundbreaker (201–207) and purple `#ae7bee` for Navigator (302–311). Groundbreakers and Navigators get their area's booth numbers in the order of `data/sponsors.json` (alphabetical); that's a placeholder until the real booth assignments are known. Innovator booth numbers follow the sponsor legend at the bottom of `assets/map-level-4.png`. JUNE doesn't have a logo yet, so it shows initials.
 
 ## Behaviour
 
 - **Venue menu:** tap the venue name or the chevron next to it to open the menu with the venues at this location. The current venue has a blue location badge. Tap a venue to close the menu, replace the title and show that venue's map; the level and the rest of the screen stay the same. Close with Escape or a tap outside the menu.
-- **Levels control:** shows the current level. The up or down chevron turns grey when there is no level in that direction. Tap it to open the Venue Levels sheet.
+- **Levels control:** shows the current level. Tap the up or down chevron to switch one level without opening a sheet; a chevron turns grey and stops responding when there is no level in that direction. Tap the level number to open the Venue Levels sheet.
 - **Venue Levels sheet:** lists the levels, top first, with the current level in blue. Rows show the level name, or "Level {number}" when a level has no name. Tap a level to close the sheet and update the map, the level line in the header and the control. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
 - **Search:** the search button opens the Explore The Map sheet. Two filter tags switch between Salesforce Booths (the default, made-up booths with a number instead of a logo) and Sponsor Booths (logos, names and booth badges from Figma). The list scrolls underneath the header (title and filter tags), whose background is opaque. A horizontal flick on the list switches too: left for Sponsor Booths, right for Salesforce Booths. Every switch cross-fades the two lists. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
-- **Selecting a booth:** tapping a booth in the Explore The Map sheet closes it, opens the mini sheet with that booth (titled "Salesforce Booth" or "Sponsor Booth", after the list it came from), and selects the booth's level, so the map, header and Levels control update. The Levels control and search button move up above the mini sheet. Tap the mini sheet's title or flick its grabber up to go back to the list; close it with the X, Escape or a swipe down.
+- **Selecting a booth:** tapping a booth in the Explore The Map sheet closes it, opens the mini sheet with that booth (titled "Salesforce Booth" or "Sponsor Booth", after the list it came from), and selects the booth's level, so the map, header and Levels control update. The Levels control and search button move up above the mini sheet. A sponsor booth also gets a location pin on the map, centered over the booth's number on the floor plan with its tip 8px above it; for the logo tiles (booths 101–105) it's centered over the tile, 8px above its top edge. The point is looked up by booth number in the venue's `boothPositions` (the top-center of the number or tile). The pin enters with a jump: it pops out of the booth, rises 20px, lands and rebounds a little (with reduced motion it just appears). It keeps its size and that 8px gap at every zoom and goes away when the mini sheet closes. Salesforce booths don't get a pin yet. Tap the mini sheet's title or flick its grabber up to go back to the list; close it with the X, Escape or a swipe down.
 - **Map zoom and pan:** the map starts at 100%, 16px from the left and right edges, and never gets smaller. Double tap zooms in by 75% and moves the tapped point to the center of the screen; a two-finger double tap zooms out by 75% (steps: 100, 175, 250, 300%). Pinch zooms gradually around the fingers and never rotates the map. Zoom goes up to 300%. When the map is wider than the screen, press-drag pans it, but its edges never come more than 16px inside the screen; a side that still fits stays centered. With a mouse: double-click zooms in, Shift or Alt + double-click zooms out, a trackpad pinch zooms, drag pans.
 
 ## Not in this prototype yet
 
 - Floor plans: only Javits Center - North, Level 4 has a map in Figma, so every other venue and level shows a placeholder. Add the image to the venue's `maps` in `data/event.json` (keyed by level number) when it's ready.
 - All venues share the same levels for now.
-- The selected booth isn't highlighted on the map yet, and the Explore The Map sheet has no search field.
+- Salesforce booths have no position on the map, so they don't get a pin; the Explore The Map sheet has no search field.
 - The Figma search screen has a scrim behind the sheet; it's left out to match the Venue Levels sheet.
 - The tab bar doesn't do anything yet.
 - The transition when switching levels is marked TBD in Figma; the map cross-fades for now.
