@@ -1,7 +1,7 @@
 // <flat-map> — the floor plan of one level (Figma node 1777:53431).
 //
 // The element fills the screen; the map sits in it 16px from the left and right edges and
-// vertically centered. Zooming scales the map itself on screen (it can grow past the screen),
+// 25px above the vertical center. Zooming scales the map itself on screen (it can grow past the screen),
 // rather than zooming inside a fixed frame.
 //
 // Attributes:
@@ -28,6 +28,8 @@
 // Changing `src` fades the new map in and resets the zoom.
 
 const MIN = 1, MAX = 3, STEP = 0.75, MARGIN = 16;
+// While the map fits the screen it sits this many px above the vertical center (negative = up).
+const RAISE = -25;
 // The plan is a crop of a larger export: the crop box in the map, and the image in the crop box,
 // both in % (left, top, width, height). The CSS below uses the same numbers.
 const CROP = [4.37, 4.4, 91.44, 95.67], IMAGE = [-4.45, -68.89, 109.37, 309.44];
@@ -225,12 +227,12 @@ export class FlatMap extends HTMLElement {
   }
 
   // Keep the map within the margins on one axis. When it's larger than the screen, its edges
-  // can't come inside the 16px margin. When it fits: centered, or with `free`, it can move
-  // anywhere between the 16px margins.
-  #clampAxis(pos, size, screen, free = false) {
+  // can't come inside the 16px margin. When it fits: centered (moved by `shift` px, but not past
+  // a margin), or with `free`, it can move anywhere between the 16px margins.
+  #clampAxis(pos, size, screen, free = false, shift = 0) {
     const room = screen - 2 * MARGIN;
     if (size <= room + 0.5) {
-      if (!free) return (screen - size) / 2;
+      if (!free) return Math.min(screen - MARGIN - size, Math.max(MARGIN, (screen - size) / 2 + shift));
       return Math.min(screen - MARGIN - size, Math.max(MARGIN, pos));
     }
     return Math.min(MARGIN, Math.max(screen - MARGIN - size, pos));
@@ -244,7 +246,7 @@ export class FlatMap extends HTMLElement {
     // still shorter than the screen.
     const wide = w * this.#s > W - 2 * MARGIN + 0.5;
     this.#x = this.#clampAxis(x, w * this.#s, W);
-    this.#y = this.#clampAxis(y, h * this.#s, H, wide);
+    this.#y = this.#clampAxis(y, h * this.#s, H, wide, RAISE);
     this.$map.classList.toggle('animate', animate);
     this.$map.style.transform = `translate(${this.#x}px, ${this.#y}px) scale(${this.#s})`;
     this.$map.classList.toggle('zoomed', this.#s > MIN + 0.001);
