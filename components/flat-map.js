@@ -176,6 +176,36 @@ export class FlatMap extends HTMLElement {
 
   get zoom() { return this.#s; }
 
+  // ---- for the guided tour: the gestures, driven from code (points are client px) -----------
+
+  // Client point of a point in the floor plan image (its own px), or null without a map.
+  clientPoint(ix, iy) {
+    const img = this.$content.querySelector('.crop img');
+    if (!img?.naturalWidth) return null;
+    const r = img.getBoundingClientRect();
+    return { x: r.left + ix / img.naturalWidth * r.width, y: r.top + iy / img.naturalHeight * r.height };
+  }
+  // What a double tap (dir 1) or two-finger double tap (dir -1) at this point does.
+  zoomStep(dir, x, y) { this.#zoomStep(dir, this.#local({ clientX: x, clientY: y })); }
+  // One frame of a pinch: zoom to `scale` keeping the map point under (x, y) where it is.
+  zoomAround(scale, x, y) {
+    const p = this.#local({ clientX: x, clientY: y }), m = this.#toMap(p);
+    const s = Math.min(MAX, Math.max(MIN, scale));
+    this.#place(s, p.x - m.x * s, p.y - m.y * s);
+  }
+  // One frame of a drag: move the map by (dx, dy) px, within the same limits as a finger.
+  panBy(dx, dy) { this.#place(this.#s, this.#x + dx, this.#y + dy); }
+  resetView() { this.#reset(true); this.#emitZoom(); }
+  get pinElement() { return this.$content.querySelector('.pin:not([hidden])'); }
+  // Play the pin's entrance again, e.g. when the narration talks about it.
+  jumpPin() {
+    const pin = this.pinElement;
+    if (!pin) return;
+    pin.classList.remove('jump');
+    void pin.offsetWidth;
+    pin.classList.add('jump');
+  }
+
   #render(src) {
     this.$content.innerHTML = src
       ? `<div class="crop"><img alt="" draggable="false"></div>

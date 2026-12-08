@@ -21,7 +21,9 @@ On a desktop browser the screen shows in a 402 × 874 frame (iPhone 16 Pro Max).
 ```
 index.html     The map screen: wires the components to the venue data
 components/    Web Components, one per Figma component
-data/          event.json: all content (venues, levels, floor plans, booths)
+data/          event.json: all content (venues, levels, floor plans, booths); tour.json: the guided tour
+tour/          runner.js: plays the guided tour
+docs/          voice-over-script.md: the tour's narration as a readable script
 assets/        Floor plan, sponsor logos and icons exported from Figma
 tokens/        Design tokens from the Figma Library (copied from the Time range slider repo)
 fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
@@ -37,6 +39,8 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 | `<search-sheet>` | Explore The Map bottom sheet (Salesforce and sponsor booths) |
 | `<booth-sheet>` | POI mini sheet for the selected booth |
 | `<tab-bar>` | Navbar (static) |
+| `<tour-player>` | Mini player (plays the guided tour) |
+| `<tour-cursor>` | Touch indicator for the guided tour (not in Figma) |
 
 ## Data
 
@@ -76,6 +80,14 @@ Image paths are relative to `index.html`. A logo without `crop` is scaled to fit
 
 The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the floor plan's area colors for the rest: green `#44c65a` for Groundbreaker (201–207) and purple `#ae7bee` for Navigator (302–311). Groundbreakers and Navigators get their area's booth numbers in the order of `data/sponsors.json` (alphabetical); that's a placeholder until the real booth assignments are known. Innovator booth numbers follow the sponsor legend at the bottom of `assets/map-level-4.png`. JUNE doesn't have a logo yet, so it shows initials.
 
+## Guided tour
+
+The mini player at the very top of the screen ([Mini player](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=2399-1923)) plays a guided tour of the prototype: a cursor taps through the real interface, step by step, following the narration in [`docs/voice-over-script.md`](docs/voice-over-script.md). There's no audio yet; each step lasts a placeholder time.
+
+- **Player:** the button plays and pauses; the track fills as the tour goes. Play at the start (or after the end) resets the screen first: default venue and level, nothing open, 100% zoom. Touching the prototype while the tour plays pauses it; the button resumes.
+- **Cursor:** a 30px translucent dark circle with a white ring, like the touches iOS shows in screen recordings, so it reads on the blue map and on the white sheets. A tap presses it in and sends out a ripple; a pinch or two-finger double tap shows a second circle.
+- **Timeline:** [`data/tour.json`](data/tour.json) has one entry per sentence group of the script: its `text`, a placeholder `duration` in seconds and the `actions` the cursor performs, each `at` seconds into the step. Targets are names such as `venue`, `level-down`, `tab:sponsors`, `sponsor:Kosmos` or `map@437,930` (a point in the floor plan image); `index.html` maps the names to elements. The action types are listed in [`tour/runner.js`](tour/runner.js). Taps click the real buttons; zoom, pinch and pan use small methods on `<flat-map>` that do what the gestures do.
+
 ## Behaviour
 
 - **Venue menu:** tap the venue name or the chevron next to it to open the menu with the venues at this location. The current venue has a blue location badge. Tap a venue to close the menu, replace the title and show that venue's map; the level and the rest of the screen stay the same. Close with Escape or a tap outside the menu.
@@ -93,7 +105,8 @@ The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the
 - The Figma search screen has a scrim behind the sheet; it's left out to match the Venue Levels sheet.
 - The tab bar doesn't do anything yet.
 - The transition when switching levels is marked TBD in Figma; the map cross-fades for now.
-- The SF Symbols (chevrons, location arrow, magnifying glass, X) are drawn as simple SVG stand-ins.
+- The SF Symbols (chevrons, location arrow, magnifying glass, X, play, pause) are drawn as simple SVG stand-ins.
+- The guided tour has no voice-over yet: step lengths are placeholders until the ElevenLabs audio exists.
 
 ## Fonts
 

@@ -26,7 +26,7 @@ template.innerHTML = `
   .backdrop { position: absolute; inset: 0; }           /* no scrim in the design; catches outside taps */
   .menu {
     position: absolute;
-    top: calc(var(--inset-top, 54px) + 24px);             /* 78 in the Figma frame */
+    top: calc(var(--inset-top, 54px) + 54px);             /* 78 in the Figma frame, + 30 for the tour's mini player */
     left: 50%;
     width: min(332px, calc(100% - 70px));
     box-sizing: border-box;
