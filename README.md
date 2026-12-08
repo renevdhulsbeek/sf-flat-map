@@ -71,9 +71,9 @@ All content is in [`data/event.json`](data/event.json); the components only rend
 
 Image paths are relative to `index.html`. A logo without `crop` is scaled to fit its box. A sponsor without `logo` shows its initials as a placeholder.
 
-Sponsor logos for Box, Google, Leaptree.AI, NTT Data, Nutrient, OpenText, PeerNova, Rillavoice, Riva, SharinPix, Titan and WithSecure are the companies' site icons; Cisco and TikTok come from [Simple Icons](https://simpleicons.org). Swap in official brand assets before using this outside a prototype.
+[`data/sponsors.json`](data/sponsors.json) is the event's exhibitor export (names, tiers, descriptions, logo URLs; no booth numbers). The Groundbreaker and Navigator sponsors use its names and the logos from its `logoUrl`s, resized to 256px. Box and Google logos are the companies' site icons; Cisco and TikTok come from [Simple Icons](https://simpleicons.org). Swap in official brand assets before using this outside a prototype.
 
-Sponsor booth numbers follow the sponsor legend at the bottom of `assets/map-level-4.png`. The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), green `#6bc367` for Groundbreaker (2xx) and purple `#a67de7` for Navigator (3xx). JUNE and Kosmos don't have a logo yet, so they show initials.
+The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the floor plan's area colors for the rest: green `#44c65a` for Groundbreaker (201–207) and purple `#ae7bee` for Navigator (302–311). Groundbreakers and Navigators get their area's booth numbers in the order of `data/sponsors.json` (alphabetical); that's a placeholder until the real booth assignments are known. Innovator booth numbers follow the sponsor legend at the bottom of `assets/map-level-4.png`. JUNE doesn't have a logo yet, so it shows initials.
 
 ## Behaviour
 
