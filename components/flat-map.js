@@ -9,8 +9,8 @@
 //   label   accessible name, e.g. "Level 4 - Exhibition Hall map"
 //   pin     "x y": a point in the floor plan image's own pixels, e.g. "470 770". Shows the
 //           location pin (Figma node 2218:1504) with its tip 16px above that point. It stays
-//           the same size and distance on screen at every zoom. When the pin appears or moves
-//           to another point, it jumps once (not with reduced motion).
+//           the same size and distance on screen at every zoom. The pin enters with a jump when
+//           it appears or moves to another point (it just appears with reduced motion).
 //
 // Gestures:
 //   - Double tap: zoom in by 75% and move the tapped point to the center of the screen.
@@ -35,9 +35,9 @@ const CROP = [4.37, 4.4, 91.44, 95.67], IMAGE = [-4.45, -68.89, 109.37, 309.44];
 const PIN_TIP = { x: 28, y: 52.63 };
 // The pin floats this many screen px above the booth point, at every zoom.
 const PIN_LIFT = 16;
-// The jump when the pin appears: height in screen px, and a delay so the Explore The Map sheet
-// has moved out of the way first.
-const JUMP = { height: 20, ms: 560, delay: 250 };
+// The pin enters with a jump: height in screen px, duration, and a delay so the Explore The Map
+// sheet has mostly slid away first. The pin stays invisible until the jump starts.
+const JUMP = { height: 20, ms: 600, delay: 200 };
 const TAP_MS = 250, DOUBLE_MS = 320, SLOP = 10;
 
 const template = document.createElement('template');
@@ -100,15 +100,18 @@ template.innerHTML = `
   }
   .pin[hidden] { display: none; }
   .map.animate .pin { transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-  /* One jump: up with ease-out, back down with ease-in, then a small rebound on landing.
-     translate works in map space, so the height is divided by the zoom (--zoom). */
+  /* The entrance is the jump: the pin pops out of the booth point (fading and growing in) on its
+     way up, comes back down, and rebounds a little on landing. Until the jump starts it's
+     invisible (fill: both keeps the 0% frame during the delay). translate and scale work in map
+     space around the booth point, so the height is divided by the zoom (--zoom). */
   .pin.jump { animation: pin-jump ${JUMP.ms}ms ${JUMP.delay}ms both; }
   @keyframes pin-jump {
-    0%   { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-    45%  { translate: 0 calc(-${JUMP.height}px / var(--zoom, 1)); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
-    80%  { translate: 0 0; animation-timing-function: ease-out; }
-    90%  { translate: 0 calc(-3px / var(--zoom, 1)); animation-timing-function: ease-in; }
-    100% { translate: 0 0; }
+    0%   { translate: 0 0; scale: 0.6; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    15%  { opacity: 1; }
+    40%  { translate: 0 calc(-${JUMP.height}px / var(--zoom, 1)); scale: 1; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+    75%  { translate: 0 0; animation-timing-function: ease-out; }
+    87%  { translate: 0 calc(-3px / var(--zoom, 1)); animation-timing-function: ease-in; }
+    100% { translate: 0 0; scale: 1; opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) { .pin.jump { animation: none; } }
   .empty {
