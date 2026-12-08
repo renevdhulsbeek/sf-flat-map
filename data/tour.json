@@ -1,10 +1,11 @@
 {
-  "about": "Guided tour timeline. text: the narration (docs/voice-over-script.md). duration: placeholder seconds until the voice-over exists. actions: see tour/runner.js; at = seconds into the step.",
+  "about": "Guided tour timeline. text: the narration (docs/voice-over-script.md). audio and duration: written by npm run voice-over. actions: see tour/runner.js; word (+ nth, delay) = start on that spoken word, at = seconds into the step.",
   "steps": [
     {
       "id": "intro",
       "text": "This is a prototype of the new venue map. It's built to help attendees answer two questions: where am I, and how do I get to what I'm looking for?",
-      "duration": 9,
+      "audio": "assets/tour/intro.mp3",
+      "duration": 9.52,
       "actions": [
         { "at": 1.2, "do": "show" }
       ]
@@ -12,121 +13,132 @@
     {
       "id": "header",
       "text": "At the top, you always see where you are: the venue, Javits Center North, and the level you're looking at, Level 4, the Exhibition Hall. Below that is the floor plan of that level.",
-      "duration": 12,
+      "audio": "assets/tour/header.mp3",
+      "duration": 12.77,
       "actions": [
-        { "at": 0.8, "do": "point", "target": "venue" },
-        { "at": 5.4, "do": "point", "target": "level-line" },
-        { "at": 9.2, "do": "point", "target": "map@650,1000" }
+        { "word": "venue", "do": "point", "target": "venue" },
+        { "word": "level", "do": "point", "target": "level-line" },
+        { "word": "floor", "do": "point", "target": "map@650,1000" }
       ]
     },
     {
       "id": "venues",
       "text": "Events often span more than one building. Tapping the venue name opens a menu with every venue at this location, and the one you're in is marked. Picking another venue swaps the map but keeps you on the same level.",
-      "duration": 15,
+      "audio": "assets/tour/venues.mp3",
+      "duration": 13.79,
       "actions": [
-        { "at": 2.0, "do": "tap", "target": "venue" },
-        { "at": 5.6, "do": "point", "target": "venue:javits-north", "offset": [-110, 0] },
-        { "at": 8.8, "do": "tap", "target": "venue:javits-south" },
-        { "at": 12.2, "do": "tap", "target": "venue" },
-        { "at": 13.4, "do": "tap", "target": "venue:javits-north" }
+        { "word": "venue", "do": "tap", "target": "venue" },
+        { "word": "marked", "do": "point", "target": "venue:javits-north", "offset": [-110, 0] },
+        { "word": "picking", "do": "tap", "target": "venue:javits-south" },
+        { "word": "same", "do": "tap", "target": "venue" },
+        { "word": "level", "delay": 0.9, "do": "tap", "target": "venue:javits-north" }
       ]
     },
     {
       "id": "levels-control",
       "text": "On the right is the levels control. The arrows move you up or down one floor at a time, without leaving the map. When there's no floor further in that direction, the arrow greys out.",
-      "duration": 12,
+      "audio": "assets/tour/levels-control.mp3",
+      "duration": 11.33,
       "actions": [
-        { "at": 0.6, "do": "point", "target": "level-number" },
-        { "at": 3.4, "do": "tap", "target": "level-down" },
-        { "at": 5.2, "do": "tap", "target": "level-down" },
-        { "at": 7.6, "do": "point", "target": "level-down", "offset": [-34, 0] }
+        { "word": "levels", "do": "point", "target": "level-number" },
+        { "word": "down", "do": "tap", "target": "level-down" },
+        { "word": "time", "do": "tap", "target": "level-down" },
+        { "word": "greys", "do": "point", "target": "level-down", "offset": [-34, 0] }
       ]
     },
     {
       "id": "levels-sheet",
       "text": "If you'd rather see every floor at once, tap the level number. This sheet lists all the levels, top floor first, each with its name. Now you know the meeting rooms are on Level 3. Tap a level and the map takes you there.",
-      "duration": 16,
+      "audio": "assets/tour/levels-sheet.mp3",
+      "duration": 13.23,
       "actions": [
-        { "at": 1.8, "do": "tap", "target": "level-number" },
-        { "at": 5.0, "do": "point", "target": "level-row:4", "offset": [40, 0] },
-        { "at": 9.2, "do": "point", "target": "level-row:3", "offset": [40, 0] },
-        { "at": 12.4, "do": "tap", "target": "level-row:4", "offset": [40, 0] }
+        { "word": "number", "do": "tap", "target": "level-number" },
+        { "word": "top", "do": "point", "target": "level-row:4", "offset": [40, 0] },
+        { "word": "meeting", "do": "point", "target": "level-row:3", "offset": [40, 0] },
+        { "word": "tap", "nth": 2, "do": "tap", "target": "level-row:4", "offset": [40, 0] }
       ]
     },
     {
       "id": "zoom",
       "text": "The map works the way you'd expect on a phone. Double tap to zoom in on a spot, pinch to zoom gradually, and drag to look around. A two-finger double tap zooms back out. The map always stays in view, so you can't lose it off the edge of the screen.",
-      "duration": 18,
+      "audio": "assets/tour/zoom.mp3",
+      "duration": 16.16,
       "actions": [
-        { "at": 2.6, "do": "doubletap", "target": "map@437,930" },
-        { "at": 5.0, "do": "pinch", "target": "map@437,930", "to": 2.4 },
-        { "at": 7.8, "do": "drag", "target": "map@437,930", "dx": 110, "dy": 50 },
-        { "at": 10.4, "do": "twofingertap", "target": "map@437,930" },
-        { "at": 13.6, "do": "drag", "target": "map@437,930", "dx": -260, "dy": 0, "ms": 900 }
+        { "word": "double", "do": "doubletap", "target": "map@437,930" },
+        { "word": "pinch", "do": "pinch", "target": "map@437,930", "to": 2.4 },
+        { "word": "drag", "do": "drag", "target": "map@437,930", "dx": 110, "dy": 50 },
+        { "word": "double", "nth": 2, "do": "twofingertap", "target": "map@437,930" },
+        { "word": "stays", "do": "drag", "target": "map@437,930", "dx": -260, "dy": 0, "ms": 900 }
       ]
     },
     {
       "id": "search",
       "text": "The real payoff is finding a booth. The search button opens Explore The Map. There are two lists here: Salesforce Booths and Sponsor Booths. You can tap between them, or just flick the list sideways.",
-      "duration": 13,
+      "audio": "assets/tour/search.mp3",
+      "duration": 16.39,
       "actions": [
         { "at": 0.2, "do": "twofingertap", "target": "map@500,950" },
-        { "at": 2.8, "do": "tap", "target": "search" },
-        { "at": 6.6, "do": "point", "target": "tab:salesforce" },
-        { "at": 8.0, "do": "point", "target": "tab:sponsors" },
-        { "at": 10.4, "do": "flick", "target": "panel", "dx": -150, "then": "showSponsors", "offset": [75, 0] }
+        { "word": "search", "do": "tap", "target": "search" },
+        { "word": "salesforce", "do": "point", "target": "tab:salesforce" },
+        { "word": "sponsor", "do": "point", "target": "tab:sponsors" },
+        { "word": "flick", "do": "flick", "target": "panel", "dx": -150, "then": "showSponsors", "offset": [75, 0] }
       ]
     },
     {
       "id": "sponsors",
       "text": "Every sponsor shows its logo, its location and a booth number. The colour of the number matches the area on the floor plan: blue for Innovators, green for Groundbreakers, purple for Navigators. So before you've even opened the map, you know roughly where to head.",
-      "duration": 16,
+      "audio": "assets/tour/sponsors.mp3",
+      "duration": 17.18,
       "actions": [
-        { "at": 0.6, "do": "point", "target": "logo:Box" },
-        { "at": 1.8, "do": "point", "target": "where:Box" },
-        { "at": 3.2, "do": "point", "target": "badge:Box" },
-        { "at": 7.4, "do": "point", "target": "badge:Cisco" },
-        { "at": 8.8, "do": "point", "target": "badge:Flosum" },
-        { "at": 10.2, "do": "point", "target": "badge:Grax" }
+        { "word": "logo", "do": "point", "target": "logo:Box" },
+        { "word": "location", "do": "point", "target": "where:Box" },
+        { "word": "number", "do": "point", "target": "badge:Box" },
+        { "word": "blue", "do": "point", "target": "badge:Cisco" },
+        { "word": "green", "do": "point", "target": "badge:Flosum" },
+        { "word": "purple", "do": "point", "target": "badge:Grax" }
       ]
     },
     {
       "id": "select",
       "text": "Tap a sponsor and two things happen. A small sheet at the bottom shows the booth you picked. And the map drops a pin right on it, with a little jump so your eye goes straight there. If the booth is on another floor, the map switches to that level for you.",
-      "duration": 18,
+      "audio": "assets/tour/select.mp3",
+      "duration": 15.09,
       "actions": [
-        { "at": 0.4, "do": "tap", "target": "sponsor:Kosmos" },
-        { "at": 3.0, "do": "point", "target": "booth" },
-        { "at": 6.2, "do": "point", "target": "pin", "offset": [36, 10] },
-        { "at": 7.0, "do": "call", "fn": "jumpPin" }
+        { "word": "tap", "delay": 0.3, "do": "tap", "target": "sponsor:Kosmos" },
+        { "word": "sheet", "do": "point", "target": "booth" },
+        { "word": "drops", "do": "point", "target": "pin", "offset": [36, 10] },
+        { "word": "jump", "do": "call", "fn": "jumpPin" }
       ]
     },
     {
       "id": "pin-zoom",
       "text": "The pin stays the same size as you zoom, so it never covers more of the map than it needs to.",
-      "duration": 7,
+      "audio": "assets/tour/pin-zoom.mp3",
+      "duration": 6.17,
       "actions": [
-        { "at": 0.8, "do": "doubletap", "target": "map@271,880" },
-        { "at": 2.6, "do": "doubletap", "target": "map@271,880" }
+        { "word": "same", "do": "doubletap", "target": "map@271,880" },
+        { "word": "zoom", "do": "doubletap", "target": "map@271,880" }
       ]
     },
     {
       "id": "back",
       "text": "Need to look up the next booth? Tap the sheet's title to go back to the list, and pick another.",
-      "duration": 7,
+      "audio": "assets/tour/back.mp3",
+      "duration": 5.85,
       "actions": [
-        { "at": 2.4, "do": "tap", "target": "booth-title" }
+        { "word": "title", "do": "tap", "target": "booth-title" }
       ]
     },
     {
       "id": "outro",
       "text": "That's the idea: always know where you are, move between buildings and floors in a tap, and find any sponsor booth in a couple of taps.",
-      "duration": 10,
+      "audio": "assets/tour/outro.mp3",
+      "duration": 8.77,
       "actions": [
-        { "at": 0.6, "do": "tap", "target": "explore-close" },
-        { "at": 2.2, "do": "twofingertap", "target": "map@500,950" },
-        { "at": 3.6, "do": "twofingertap", "target": "map@500,950" },
-        { "at": 8.4, "do": "hide" }
+        { "at": 0.4, "do": "tap", "target": "explore-close" },
+        { "word": "know", "do": "twofingertap", "target": "map@500,950" },
+        { "word": "floors", "do": "twofingertap", "target": "map@500,950" },
+        { "word": "taps", "delay": 1, "do": "hide" }
       ]
     }
   ]

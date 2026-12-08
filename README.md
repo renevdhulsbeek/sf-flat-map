@@ -23,6 +23,7 @@ index.html     The map screen: wires the components to the venue data
 components/    Web Components, one per Figma component
 data/          event.json: all content (venues, levels, floor plans, booths); tour.json: the guided tour
 tour/          runner.js: plays the guided tour
+tools/         voice-over.mjs: generates the tour's voice-over with ElevenLabs
 docs/          voice-over-script.md: the tour's narration as a readable script
 assets/        Floor plan, sponsor logos and icons exported from Figma
 tokens/        Design tokens from the Figma Library (copied from the Time range slider repo)
@@ -82,11 +83,29 @@ The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the
 
 ## Guided tour
 
-The mini player at the very top of the screen ([Mini player](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=2399-1923)) plays a guided tour of the prototype: a cursor taps through the real interface, step by step, following the narration in [`docs/voice-over-script.md`](docs/voice-over-script.md). There's no audio yet; each step lasts a placeholder time.
+The mini player at the very top of the screen ([Mini player](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=2399-1923)) plays a guided tour of the prototype: a cursor taps through the real interface, step by step, in step with a voice-over of the narration in [`docs/voice-over-script.md`](docs/voice-over-script.md).
 
-- **Player:** the button plays and pauses; the track fills as the tour goes. Play at the start (or after the end) resets the screen first: default venue and level, nothing open, 100% zoom. Touching the prototype while the tour plays pauses it; the button resumes.
+- **Player:** the button plays and pauses; the track fills as the tour goes. Play at the start (or after the end) resets the screen first: default venue and level, nothing open, 100% zoom. Touching the prototype while the tour plays pauses it; the button resumes. Pausing pauses the voice-over too.
+- **Sync:** each step plays its clip from `assets/tour/`, and the tour's clock follows the clip, so the cursor waits if the audio loads slowly. After a clip ends, the step runs on to its `duration`. If the browser can't play the audio, the tour runs silently on its own clock.
 - **Cursor:** a 30px translucent dark circle with a white ring, like the touches iOS shows in screen recordings, so it reads on the blue map and on the white sheets. A tap presses it in and sends out a ripple; a pinch or two-finger double tap shows a second circle.
-- **Timeline:** [`data/tour.json`](data/tour.json) has one entry per sentence group of the script: its `text`, a placeholder `duration` in seconds and the `actions` the cursor performs, each `at` seconds into the step. Targets are names such as `venue`, `level-down`, `tab:sponsors`, `sponsor:Kosmos` or `map@437,930` (a point in the floor plan image); `index.html` maps the names to elements. The action types are listed in [`tour/runner.js`](tour/runner.js). Taps click the real buttons; zoom, pinch and pan use small methods on `<flat-map>` that do what the gestures do.
+- **Timeline:** [`data/tour.json`](data/tour.json) has one entry per sentence group of the script: its `text`, its `audio` and `duration` (written by the voice-over tool below) and the `actions` the cursor performs. An action starts on a spoken word: `"word": "pinch"`, with `nth` when the word is said more than once in the step and `delay` for seconds after it. The word times come from `assets/tour/timings.json`; a cursor that has to travel leaves 0.6s early so it arrives, or taps, on the word. `at` (seconds into the step) is used when an action has no word, or the word isn't found. Targets are names such as `venue`, `level-down`, `tab:sponsors`, `sponsor:Kosmos` or `map@437,930` (a point in the floor plan image); `index.html` maps the names to elements. The action types are listed in [`tour/runner.js`](tour/runner.js). Taps click the real buttons; zoom, pinch and pan use small methods on `<flat-map>` that do what the gestures do.
+
+### Generating the voice-over
+
+[`tools/voice-over.mjs`](tools/voice-over.mjs) turns each step's `text` in `data/tour.json` into an MP3 with [ElevenLabs](https://elevenlabs.io), one clip per step. Run it on your own machine with your own ElevenLabs key:
+
+1. Create a `.env` file in the project root (it's git-ignored, never commit it):
+   ```sh
+   ELEVENLABS_API_KEY=your-key
+   ELEVENLABS_VOICE_ID=the-voice-id
+   # ELEVENLABS_MODEL=eleven_multilingual_v2   (the default)
+   ```
+2. Check what it will do, without calling ElevenLabs: `npm run voice-over -- --dry-run`
+3. Generate: `npm run voice-over`
+
+It writes `assets/tour/<step id>.mp3`, the time each word is spoken in `assets/tour/timings.json`, and each step's `audio` and `duration` (the clip plus a 0.6s pause) in `data/tour.json`. Each request includes the text before and after the step, so the clips keep one tone and pace. Running it again only regenerates steps whose text, voice or model changed (`assets/tour/manifest.json` remembers); `--force` redoes all of them and `--only intro,header` redoes just those. The whole script is about 2,200 characters.
+
+After editing a step's `text`, run it again and check that the step's action words are still in the text. When a word is missing, the tour warns in the console and falls back to `at`.
 
 ## Behaviour
 
@@ -106,7 +125,6 @@ The mini player at the very top of the screen ([Mini player](https://www.figma.c
 - The tab bar doesn't do anything yet.
 - The transition when switching levels is marked TBD in Figma; the map cross-fades for now.
 - The SF Symbols (chevrons, location arrow, magnifying glass, X, play, pause) are drawn as simple SVG stand-ins.
-- The guided tour has no voice-over yet: step lengths are placeholders until the ElevenLabs audio exists.
 
 ## Fonts
 

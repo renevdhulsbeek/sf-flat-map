@@ -288,6 +288,8 @@
   // the real interface. The tour finds what to tap by the names below.
   const { Tour } = await import('./tour/runner.js');
   const tourData = await (await fetch('data/tour.json')).json();
+  // Word times from the voice-over, so actions land on what's said. Without them the tour uses `at`.
+  const timings = await fetch('assets/tour/timings.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
   const inside = (el, selector) => el.shadowRoot.querySelector(selector);
   const sponsorRow = name => [...explore.shadowRoot.querySelectorAll('ul:not(.leaving) .row')]
     .find(row => row.querySelector('.name')?.textContent === name);
@@ -313,6 +315,7 @@
   };
   const tour = new Tour({
     steps: tourData.steps,
+    timings,
     cursor: $('cursor'),
     player: $('tour'),
     screen,
