@@ -7,6 +7,9 @@
 // Attributes:
 //   src     floor plan image. Without it, a placeholder says the map isn't available yet.
 //   label   accessible name, e.g. "Level 4 - Exhibition Hall map"
+//   pin     "x y": a point in the floor plan image's own pixels, e.g. "470 770". Shows the
+//           location pin (Figma node 2218:1504) with its tip 16px above that point. It stays
+//           the same size and distance on screen at every zoom.
 //
 // Gestures:
 //   - Double tap: zoom in by 75% and move the tapped point to the center of the screen.
@@ -24,6 +27,13 @@
 // Changing `src` fades the new map in and resets the zoom.
 
 const MIN = 1, MAX = 3, STEP = 0.75, MARGIN = 16;
+// The plan is a crop of a larger export: the crop box in the map, and the image in the crop box,
+// both in % (left, top, width, height). The CSS below uses the same numbers.
+const CROP = [4.37, 4.4, 91.44, 95.67], IMAGE = [-4.45, -68.89, 109.37, 309.44];
+// assets/pin.svg is 56 × 62.63 including its shadow; the tip of the pin is at (28, 52.63).
+const PIN_TIP = { x: 28, y: 52.63 };
+// The pin floats this many screen px above the booth point, at every zoom.
+const PIN_LIFT = 16;
 const TAP_MS = 250, DOUBLE_MS = 320, SLOP = 10;
 
 const template = document.createElement('template');
@@ -74,6 +84,18 @@ template.innerHTML = `
     pointer-events: none;
     -webkit-user-drag: none;
   }
+  /* Left and top are the booth point; the margin puts the tip PIN_LIFT px above it. scale(1 / zoom)
+     around the booth point keeps the pin its Figma size and the lift at PIN_LIFT screen px. */
+  .pin {
+    position: absolute;
+    width: 56px; height: 62.63px;
+    margin: -${PIN_TIP.y + PIN_LIFT}px 0 0 -${PIN_TIP.x}px;
+    transform-origin: ${PIN_TIP.x}px ${PIN_TIP.y + PIN_LIFT}px;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .pin[hidden] { display: none; }
+  .map.animate .pin { transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   .empty {
     position: absolute; inset: 0;
     display: grid;
@@ -89,7 +111,7 @@ template.innerHTML = `
 <div class="map" role="img"><div class="content"></div></div>`;
 
 export class FlatMap extends HTMLElement {
-  static observedAttributes = ['src', 'label'];
+  static observedAttributes = ['src', 'label', 'pin'];
 
   // View: scale and the map's top-left corner in the element's coordinates.
   #s = 1; #x = 0; #y = 0;
@@ -120,6 +142,7 @@ export class FlatMap extends HTMLElement {
 
   attributeChangedCallback(name, old, value) {
     if (name === 'label') { this.$map.setAttribute('aria-label', value ?? ''); return; }
+    if (name === 'pin') { this.#placePin(); return; }
     if (!this.#rendered) { this.#rendered = true; this.#render(value); return; }
     // Fade out, then show whatever `src` is by then (it may change again during the fade).
     this.$content.classList.add('fading');
@@ -135,9 +158,29 @@ export class FlatMap extends HTMLElement {
 
   #render(src) {
     this.$content.innerHTML = src
-      ? `<div class="crop"><img alt="" draggable="false"></div>`
+      ? `<div class="crop"><img alt="" draggable="false"></div>
+         <img class="pin" src="assets/pin.svg" alt="" draggable="false" hidden>`
       : `<div class="empty">Map for this level isn't available yet</div>`;
-    if (src) this.$content.querySelector('img').src = src;
+    if (!src) return;
+    const img = this.$content.querySelector('.crop img');
+    // The pin needs the image's own size to find the point, so place it once the image is in.
+    img.addEventListener('load', () => this.#placePin());
+    img.src = src;
+  }
+
+  // Put the pin over the `pin` point, converted from image pixels to % of the map.
+  #placePin() {
+    const pin = this.$content.querySelector('.pin');
+    if (!pin) return;
+    const img = this.$content.querySelector('.crop img');
+    const point = (this.getAttribute('pin') ?? '').trim().split(/[\s,]+/).map(Number);
+    const ok = point.length === 2 && point.every(Number.isFinite) && img.naturalWidth;
+    pin.hidden = !ok;
+    if (!ok) return;
+    const along = (v, size, i) => CROP[i] + CROP[i + 2] * (IMAGE[i] + IMAGE[i + 2] * v / size) / 100;
+    pin.style.left = `${along(point[0], img.naturalWidth, 0)}%`;
+    pin.style.top = `${along(point[1], img.naturalHeight, 1)}%`;
+    pin.style.transform = `scale(${1 / this.#s})`;
   }
 
   // ---- geometry ------------------------------------------------------------------------------
@@ -173,6 +216,8 @@ export class FlatMap extends HTMLElement {
     this.$map.classList.toggle('animate', animate);
     this.$map.style.transform = `translate(${this.#x}px, ${this.#y}px) scale(${this.#s})`;
     this.$map.classList.toggle('zoomed', this.#s > MIN + 0.001);
+    const pin = this.$content.querySelector('.pin');
+    if (pin) pin.style.transform = `scale(${1 / this.#s})`;
   }
 
   #reset(animate = false) { this.#place(1, 0, 0, animate); }

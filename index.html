@@ -180,7 +180,8 @@
   await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
     .map(n => customElements.whenDefined(n)));
 
-  const state = { venue: site.defaultVenue, level: site.defaultLevel };
+  // booth: booth number of the sponsor in the mini sheet, pinned on the map; null when none is.
+  const state = { venue: site.defaultVenue, level: site.defaultLevel, booth: null };
   const levelName = l => l.name ? `Level ${l.number} - ${l.name}` : `Level ${l.number}`;
 
   function render() {
@@ -197,6 +198,9 @@
     const src = venue.maps[level.number];
     if (src) map.setAttribute('src', src); else map.removeAttribute('src');
     map.setAttribute('label', `${venue.name}, ${levelName(level)} map`);
+    // The selected sponsor's booth gets a pin, when this venue's map for this level places it.
+    const at = state.booth && venue.boothPositions?.[level.number]?.[state.booth];
+    if (at) map.setAttribute('pin', at.join(' ')); else map.removeAttribute('pin');
   }
 
   menu.venues = site.venues;
@@ -248,10 +252,12 @@
   explore.addEventListener('close', closeExplore);
 
   // Booth mini sheet: tapping a booth closes Explore The Map, opens the mini sheet and selects
-  // the booth's level on the map. The floating controls move up above the mini sheet.
+  // the booth's level on the map. A sponsor's booth also gets a pin on the map, until the mini
+  // sheet closes. The floating controls move up above the mini sheet.
   function closeBooth() {
     boothSheet.removeAttribute('open');
     screen.classList.remove('booth-open');
+    if (state.booth) { state.booth = null; render(); }
   }
   explore.addEventListener('select', e => {
     const { booth, category } = e.detail;
@@ -260,7 +266,9 @@
     boothSheet.booth = booth;
     boothSheet.setAttribute('open', '');
     screen.classList.add('booth-open');
-    if (booth.level !== state.level) { state.level = booth.level; render(); }
+    state.level = booth.level;
+    state.booth = category === 'sponsors' ? booth.booth : null;
+    render();
   });
   boothSheet.addEventListener('close', () => { closeBooth(); searchButton.focus({ focusVisible: false }); });
   boothSheet.addEventListener('expand', openExplore);
