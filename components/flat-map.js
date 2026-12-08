@@ -8,7 +8,7 @@
 //   src     floor plan image. Without it, a placeholder says the map isn't available yet.
 //   label   accessible name, e.g. "Level 4 - Exhibition Hall map"
 //   pin     "x y": a point in the floor plan image's own pixels, e.g. "470 770". Shows the
-//           location pin (Figma node 2218:1504) with its tip 16px above that point. It stays
+//           location pin (Figma node 2218:1504) with its tip 8px above that point. It stays
 //           the same size and distance on screen at every zoom. The pin enters with a jump when
 //           it appears or moves to another point (it just appears with reduced motion).
 //
@@ -33,8 +33,8 @@ const MIN = 1, MAX = 3, STEP = 0.75, MARGIN = 16;
 const CROP = [4.37, 4.4, 91.44, 95.67], IMAGE = [-4.45, -68.89, 109.37, 309.44];
 // assets/pin.svg is 56 × 62.63 including its shadow; the tip of the pin is at (28, 52.63).
 const PIN_TIP = { x: 28, y: 52.63 };
-// The pin floats this many screen px above the booth point, at every zoom.
-const PIN_LIFT = 16;
+// The pin's tip floats this many screen px above the booth point, at every zoom.
+const PIN_LIFT = 8;
 // The pin enters with a jump: height in screen px, duration, and a delay so the Explore The Map
 // sheet has mostly slid away first. The pin stays invisible until the jump starts.
 const JUMP = { height: 20, ms: 600, delay: 200 };
