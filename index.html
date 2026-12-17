@@ -121,7 +121,9 @@
     left: 16px; right: 16px;
     z-index: 2;
   }
-  /* <flat-map> fills the screen and places the map itself (16px side margins, vertically centered). */
+  /* <flat-map> fills the screen and places the map itself (16px side margins, vertically centered).
+     On Interactive Maps, <interactive-map> takes its place. */
+  .screen[data-map="interactive"] flat-map { display: none; }
   levels-control {
     position: absolute;
     right: 16px;
@@ -163,6 +165,7 @@
     <venue-header id="header"></venue-header>
     <map-type-menu id="map-types"></map-type-menu>
     <flat-map id="map"></flat-map>
+    <interactive-map id="streets" hidden></interactive-map>
     <levels-control id="levels"></levels-control>
     <tab-bar></tab-bar>
     <levels-sheet id="sheet"></levels-sheet>
@@ -189,9 +192,9 @@
   const { location: site, booths } = data;
 
   const $ = id => document.getElementById(id);
-  const header = $('header'), pois = $('pois'), map = $('map'), control = $('levels'), sheet = $('sheet');
+  const header = $('header'), pois = $('pois'), map = $('map'), streets = $('streets'), control = $('levels'), sheet = $('sheet');
   const explore = $('explore'), boothSheet = $('booth'), screen = document.querySelector('.screen');
-  await Promise.all(['venue-header', 'explore-sheet', 'map-type-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
+  await Promise.all(['venue-header', 'explore-sheet', 'map-type-menu', 'flat-map', 'interactive-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
     .map(n => customElements.whenDefined(n)));
 
   // booth: booth number of the sponsor in the mini sheet, pinned on the map; null when none is.
@@ -203,6 +206,7 @@
     const i = site.levels.findIndex(l => l.number === state.level);
     const level = site.levels[i];
     header.setAttribute('venue', venue.name);
+    streets.setAttribute('venue', venue.name);
     pois.setAttribute('selected', venue.id);
     control.setAttribute('level', level.number);
     control.toggleAttribute('has-above', i > 0);
@@ -264,8 +268,24 @@
     goToLevel(e.detail.number);
   });
 
-  // Map type popover: opens from the map button in the header. Switching map types isn't built yet.
+  // Map type popover: opens from the map button in the header. Interactive Maps shows the venue on
+  // a street map (<interactive-map>); Venue Maps shows the floor plan. The header's pill turns into
+  // a search field on Interactive Maps; the map button, levels control and tab bar stay.
   const mapTypes = $('map-types');
+  const setMapType = type => {
+    const interactive = type === 'interactive';
+    if (interactive) closeBooth();
+    screen.dataset.map = type;
+    streets.hidden = !interactive;
+    if (interactive) streets.centre();
+    header.setAttribute('mode', interactive ? 'search' : 'venue');
+    mapTypes.setAttribute('selected', type);
+  };
+  mapTypes.addEventListener('select', e => {
+    mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
+    setMapType(e.detail.type);
+    header.mapButton.focus({ focusVisible: false });
+  });
   header.addEventListener('mapclick', () => { mapTypes.setAttribute('open', ''); header.setAttribute('map-expanded', ''); });
   mapTypes.addEventListener('close', () => {
     mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
@@ -353,6 +373,7 @@
       reset() {
         pois.removeAttribute('open'); pois.removeAttribute('behind'); header.removeAttribute('expanded');
         mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
+        setMapType('venue');
         sheet.removeAttribute('open');
         explore.removeAttribute('open'); explore.view = 'salesforce';
         inside(explore, '.panel').scrollTop = 0;

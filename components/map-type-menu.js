@@ -1,13 +1,14 @@
 // <map-type-menu> — the "Switch map type" popover (Figma node 3380:85266). Opens from the map
 // button in the venue header and grows out of it, covering the button's top-right corner.
-// Lists Interactive Maps and Venue Maps; Venue Maps (this prototype) is the current one, in blue.
-// Switching isn't built yet: tapping an item only closes the popover.
+// Lists Interactive Maps and Venue Maps; the current one is blue.
 //
 // Attributes:
-//   open   boolean; shows or hides the popover
+//   open       boolean; shows or hides the popover
+//   selected   "interactive" or "venue" (default): the current map type
 //
 // Events (bubble, composed):
-//   close   an item, Escape or a tap outside the popover
+//   select   detail { type }   an item was tapped (the page switches the map and closes the popover)
+//   close                      Escape or a tap outside the popover
 
 import { mapSymbol } from './shared/icons.js';
 
@@ -15,7 +16,7 @@ const divider = new URL('../assets/popover-divider.svg', import.meta.url).href;
 
 const TYPES = [
   { id: 'interactive', label: 'Interactive Maps' },
-  { id: 'venue', label: 'Venue Maps', current: true },
+  { id: 'venue', label: 'Venue Maps' },
 ];
 
 const template = document.createElement('template');
@@ -83,13 +84,13 @@ template.innerHTML = `
 <div class="backdrop"></div>
 <ul class="popover" role="menu" aria-label="Map type">
   ${TYPES.map((t, i) => `${i ? `<li role="separator"><img class="divider" src="${divider}" width="212" height="1" alt=""></li>` : ''}
-  <li role="none"><button type="button" role="menuitemradio" data-type="${t.id}" aria-checked="${!!t.current}">
+  <li role="none"><button type="button" role="menuitemradio" data-type="${t.id}" aria-checked="${t.id === 'venue'}">
     <span class="icon">${mapSymbol}</span><span class="label">${t.label}</span>
   </button></li>`).join('')}
 </ul>`;
 
 export class MapTypeMenu extends HTMLElement {
-  static observedAttributes = ['open'];
+  static observedAttributes = ['open', 'selected'];
 
   constructor() {
     super();
@@ -97,7 +98,10 @@ export class MapTypeMenu extends HTMLElement {
     this.$popover = this.shadowRoot.querySelector('.popover');
     const close = () => this.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
     this.shadowRoot.querySelector('.backdrop').addEventListener('click', close);
-    this.$popover.addEventListener('click', e => { if (e.target.closest('button')) close(); });
+    this.$popover.addEventListener('click', e => {
+      const item = e.target.closest('button[data-type]');
+      if (item) this.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true, detail: { type: item.dataset.type } }));
+    });
     this.addEventListener('keydown', e => {
       if (e.key === 'Escape') close();
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -111,7 +115,14 @@ export class MapTypeMenu extends HTMLElement {
 
   connectedCallback() { this.$popover.toggleAttribute('inert', !this.hasAttribute('open')); }
 
-  attributeChangedCallback() {
+  attributeChangedCallback(name) {
+    if (name === 'selected') {
+      const selected = this.getAttribute('selected') || 'venue';
+      for (const item of this.$popover.querySelectorAll('button[data-type]')) {
+        item.setAttribute('aria-checked', String(item.dataset.type === selected));
+      }
+      return;
+    }
     const open = this.hasAttribute('open');
     this.$popover.toggleAttribute('inert', !open);
     if (open) setTimeout(() => this.$popover.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true }), 50);

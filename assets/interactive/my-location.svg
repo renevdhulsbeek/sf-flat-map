@@ -1,0 +1,35 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="167.596" height="124.439" viewBox="0 0 167.596 124.439" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="My Location" clip-path="url(#clip0_0_94)">
+<ellipse id="Ellipse 920" opacity="0.1" cx="83.7982" cy="60.0614" rx="83.7982" ry="60.0614" fill="#2654FF"/>
+<path id="Vector 65" d="M20.1403 57.1842C21.0035 57.1842 55.5058 58.6228 72.6491 59.3421L85.9561 61.1404L130.912 87.3947V124.439H20.1403C19.7807 102.02 19.2772 57.1842 20.1403 57.1842Z" fill="url(#paint0_radial_0_94)"/>
+<g id="Ellipse 918" filter="url(#filter0_di_0_94)">
+<ellipse cx="83.7982" cy="59.7018" rx="12.5877" ry="9.35088" fill="white"/>
+</g>
+<ellipse id="Ellipse 919" cx="83.7982" cy="58.6228" rx="8.27193" ry="5.39474" fill="#2654FF"/>
+</g>
+<defs>
+<filter id="filter0_di_0_94" x="68.3333" y="48.9123" width="30.9298" height="24.4561" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.4386"/>
+<feGaussianBlur stdDeviation="1.4386"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0235294 0 0 0 0 0.415686 0 0 0 0 0.996078 0 0 0 0.3 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_94"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_94" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.4386"/>
+<feGaussianBlur stdDeviation="5.75439"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0117647 0 0 0 0 0.176471 0 0 0 0 0.376471 0 0 0 0.05 0"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_0_94"/>
+</filter>
+<radialGradient id="paint0_radial_0_94" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(83.4386 58.6228) rotate(97.8153) scale(37.0281 63.9733)">
+<stop stop-color="#2654FF"/>
+<stop offset="1" stop-color="#2654FF" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="clip0_0_94">
+<rect width="167.596" height="124.439" fill="white"/>
+</clipPath>
+</defs>
+</svg>
