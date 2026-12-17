@@ -13,6 +13,7 @@
 //   hidden   boolean; hides the view (Venue Maps is showing)
 
 import { heartFill, starFill, calendarFill, questionCircle, forkKnife, restroom } from './shared/icons.js';
+import { attachDragScroll } from './shared/drag-scroll.js';
 
 const asset = name => new URL(`../assets/interactive/${name}`, import.meta.url).href;
 
@@ -112,10 +113,12 @@ template.innerHTML = `
     padding: 4px 16px;
     margin-top: -4px;                                     /* the padding keeps the shadows */
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
-    touch-action: pan-x;
+    touch-action: pan-x;                                  /* touch scrolls natively; mouse drag: drag-scroll.js */
   }
   .links::-webkit-scrollbar { display: none; }
+  .links.dragging .link { pointer-events: none; }
   .link {
     all: unset;
     box-sizing: border-box;
@@ -189,13 +192,9 @@ export class InteractiveMap extends HTMLElement {
     this.$name = $('.venue-name');
     this.#attachPan($('.viewport'));
     $('.centre').addEventListener('click', () => this.centre({ animate: true }));
-    // The quick links also scroll with the mouse wheel.
-    const links = $('.links');
-    links.addEventListener('wheel', e => {
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || links.scrollWidth <= links.clientWidth) return;
-      e.preventDefault();
-      links.scrollLeft += e.deltaY;
-    }, { passive: false });
+    // Quick links scroll sideways: touch, trackpad, mouse drag or wheel. They don't do anything yet,
+    // so there's no tap to tell apart from the end of a drag.
+    attachDragScroll($('.links'));
   }
 
   attributeChangedCallback() { this.$name.textContent = this.getAttribute('venue') ?? ''; }

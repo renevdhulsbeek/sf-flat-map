@@ -19,6 +19,7 @@
 
 import { xmark } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
+import { attachDragScroll } from './shared/drag-scroll.js';
 
 const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
 
@@ -124,10 +125,8 @@ template.innerHTML = `
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    touch-action: pan-x;                                  /* touch scrolls natively; mouse drag is ours */
-    cursor: grab;
+    touch-action: pan-x;                                  /* touch scrolls natively; mouse drag: drag-scroll.js */
   }
-  .chips.dragging { cursor: grabbing; scroll-behavior: auto; }
   .chips.dragging .chip { pointer-events: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
@@ -204,7 +203,6 @@ export class ExploreSheet extends HTMLElement {
   static observedAttributes = ['selected', 'open', 'behind'];
 
   #venues = [];
-  #dragged = false;
 
   constructor() {
     super();
@@ -214,9 +212,9 @@ export class ExploreSheet extends HTMLElement {
     this.$list = $('ul');
     $('.close').addEventListener('click', () => this.#emit('close'));
     $('.scrim').addEventListener('click', () => this.#emit('close'));
-    this.#attachChipScroll($('.chips'));
+    const wasDrag = attachDragScroll($('.chips'));
     $('.chips').addEventListener('click', e => {
-      if (this.#dragged) { this.#dragged = false; return; }   // the end of a drag isn't a tap
+      if (wasDrag()) return;                                  // the end of a drag isn't a tap
       const chip = e.target.closest('[data-category]');
       if (chip) this.#emit('category', { id: chip.dataset.category, label: chip.textContent.trim() });
     });
@@ -226,39 +224,6 @@ export class ExploreSheet extends HTMLElement {
     });
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
-  }
-
-  // The chips scroll sideways with touch and trackpads natively. With a mouse, drag them, or use
-  // the wheel: vertical wheel movement scrolls the row sideways.
-  #attachChipScroll(row) {
-    let drag = null;
-    row.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      drag = { id: e.pointerId, x: e.clientX, left: row.scrollLeft, moved: false };
-      this.#dragged = false;
-    });
-    row.addEventListener('pointermove', e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) < 5) return;          // small wobbles still count as a tap
-      if (!drag.moved) { drag.moved = true; row.setPointerCapture(e.pointerId); row.classList.add('dragging'); }
-      row.scrollLeft = drag.left - dx;
-    });
-    const end = e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      this.#dragged = drag.moved;
-      drag = null;
-      row.classList.remove('dragging');
-    };
-    row.addEventListener('pointerup', end);
-    row.addEventListener('pointercancel', end);
-    row.addEventListener('wheel', e => {
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;  // sideways already: native
-      const max = row.scrollWidth - row.clientWidth;
-      if (max <= 0) return;
-      e.preventDefault();
-      row.scrollLeft = Math.min(max, Math.max(0, row.scrollLeft + e.deltaY));
-    }, { passive: false });
   }
 
   set venues(list) { this.#venues = list ?? []; this.#render(); }
