@@ -37,8 +37,9 @@ export const restroom = glyph(14, 13,
   '<circle cx="3.2" cy="1.6" r="1.4"/><path d="M1.6 3.6h3.2l1 4.4H4.4v4.4H2V8H.6Z"/><rect x="6.6" y=".4" width=".8" height="12.2" rx=".4"/>' +
   '<circle cx="10.8" cy="1.6" r="1.4"/><path d="M9.3 3.6h3c.5 0 .9.4.9.9v3.7h-1.1v4.2H9.5V8.2H8.4V4.5c0-.5.4-.9.9-.9Z"/>');
 export const xmark = svg(14, 14, '<path d="m1.5 1.5 11 11M12.5 1.5l-11 11"/>', 1.8);
-// The place sheet on the interactive map: figure.walk, square.and.arrow.up, checkmark.
+// The place and booth sheets: figure.walk, square.and.arrow.up, bookmark, checkmark.
 export const figureWalk = glyph(11, 16,
   '<circle cx="6.4" cy="1.7" r="1.6"/><path d="M5.2 4.1c.7-.4 1.6-.3 2.1.3l1.2 1.6 1.8.7a.8.8 0 0 1-.6 1.5l-2-.8-.6-.7-.5 2.6 1.8 2.1.8 3.4a.8.8 0 0 1-1.6.4l-.7-3-1.5-1.6-.9 2.1-2.4 2.6a.8.8 0 0 1-1.2-1.1l2.2-2.3L4.4 6.3l-.9.6-.6 2a.8.8 0 0 1-1.6-.5l.7-2.4Z"/>');
 export const squareArrowUp = svg(16, 18, '<path d="M8 11.5V1.5M4.8 4.5 8 1.3l3.2 3.2"/><path d="M5.5 7H3.8c-.9 0-1.6.7-1.6 1.6v6.3c0 .9.7 1.6 1.6 1.6h8.4c.9 0 1.6-.7 1.6-1.6V8.6c0-.9-.7-1.6-1.6-1.6h-1.7"/>', 1.6);
+export const bookmark = svg(14, 17, '<path d="M2.6 1h8.8c.9 0 1.6.7 1.6 1.6v13l-5.5-3.8L2 15.6v-13C1 1.7 1.7 1 2.6 1Z"/>', 1.6);
 export const checkmark = svg(16, 16, '<path d="m3 8.5 3.2 3.2L13 4.5"/>', 2);

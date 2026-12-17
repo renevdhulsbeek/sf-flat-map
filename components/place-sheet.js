@@ -32,6 +32,7 @@
 // "Added" (Figma Toggle button, Selected state). On My Agenda the pills switch between the sessions
 // near you and today's (Today first, as in Figma). There's no backdrop: the map stays usable.
 
+import { closeButtonStyles } from './shared/close-button.js';
 import { xmark, heartFill, figureWalk, squareArrowUp } from './shared/icons.js';
 import { attachScrollbar } from './shared/scrollbar.js';
 
@@ -127,7 +128,7 @@ template.innerHTML = `
     font-size: 14px;                                      /* no token: Salesforce Sans Regular 14 */
     line-height: normal;
   }
-  /* Frosted round buttons: the close button, and the favourite and share buttons. */
+  /* Frosted round buttons: the favourite and share buttons (the close button is the shared one). */
   .glass {
     all: unset;
     box-sizing: border-box;
@@ -142,7 +143,7 @@ template.innerHTML = `
     color: #33373d;                                       /* no token: Figma fill */
     cursor: pointer;
   }
-  .close { width: 40px; flex: none; }
+${closeButtonStyles}
   .actions { display: flex; gap: var(--space-8); padding: 1px 0; }
   .actions .glass { flex: 1 0 0; }
   .favourite { color: #f3367e; }                          /* no token: Figma fill */
@@ -298,7 +299,7 @@ template.innerHTML = `
   <div class="scroll">
     <div class="top">
       <div class="head">
-        <div class="title-row"><h2 id="name"></h2><button class="glass close" type="button" aria-label="Close">${xmark}</button></div>
+        <div class="title-row"><h2 id="name"></h2><button class="close" type="button" aria-label="Close">${xmark}</button></div>
         <p class="where"></p>
       </div>
       <button class="walk" type="button"><span aria-hidden="true">${figureWalk}</span><span class="minutes"></span></button>

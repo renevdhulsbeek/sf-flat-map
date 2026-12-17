@@ -19,6 +19,7 @@
 //   select  detail { booth, category }   a booth row was tapped (category: "salesforce" or "sponsors") (the page closes this sheet and opens <booth-sheet>)
 //   close   X button, Escape, tap outside the sheet, or swipe down
 
+import { closeButtonStyles } from './shared/close-button.js';
 import { xmark } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { boothRowStyles, boothParts } from './shared/booth-row.js';
@@ -74,7 +75,7 @@ template.innerHTML = `
     position: absolute;
     left: 0; right: 0; top: 0;
     z-index: 1;
-    padding: 15px 15px var(--space-16);                   /* 16 minus the 1px border, then the 16px gap */
+    padding: 20px 20px var(--space-16);                   /* 21 in Figma (3380:88421) minus the 1px border, then the 16px gap */
     background: rgb(245, 249, 255);                       /* no token */
   }
   .title { position: relative; height: 48px; display: flex; align-items: center; gap: 6px; }
@@ -88,28 +89,13 @@ template.innerHTML = `
     line-height: normal;
     pointer-events: none;
   }
-  .close {
-    all: unset;
-    box-sizing: border-box;
-    width: 40px; height: 40px;
-    flex: none;
-    display: grid; place-items: center;
-    border-radius: var(--radius-xx-large);
-    background: rgba(255, 255, 255, 0.4);                 /* no token: white at 40% */
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow: 0 2px 8px 0 var(--elevation-2-2-color);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    color: #33373d;                                       /* no token: Figma fill */
-    cursor: pointer;
-  }
-  .close:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+${closeButtonStyles}
   .panel {
     position: absolute; inset: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;                                /* the thin one from scrollbar.js shows while scrolling */
-    padding: calc(var(--header-h, 79px) + var(--space-8)) 15px calc(var(--space-48) + var(--inset-bottom, 0px));
+    padding: var(--header-h, 84px) 20px calc(var(--space-48) + var(--inset-bottom, 0px));   /* rows 16 under the title (the header's gap); 20 at the sides */
     box-sizing: border-box;
   }
   .panel::-webkit-scrollbar { display: none; }

@@ -1,17 +1,20 @@
-// <levels-sheet> — the "Venue Levels" bottom sheet (Figma node 1978:4838).
+// <levels-sheet> — the bottom sheet to switch level (Figma node 3380:85096): a floating sheet titled
+// with the venue's name, listing its levels.
 //
 // Properties:
 //   levels     [{ number, name? }], top level first. Rows show the name, or "Level {number}"
 //              when a level has no name (Figma content annotation).
 //
 // Attributes:
-//   selected   number of the current level (blue badge and label)
+//   venue      the venue's name, the sheet's title ("Venue Levels" without one)
+//   selected   number of the current level (navy badge)
 //   open       boolean; slides the sheet in or out
 //
 // Events (bubble, composed):
 //   select   detail { number }   a row was tapped. The page updates the map and closes the sheet.
 //   close                        X button, Escape, tap outside the sheet, or swipe down
 
+import { closeButtonStyles } from './shared/close-button.js';
 import { xmark } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 
@@ -27,13 +30,15 @@ template.innerHTML = `
   }
   :host([open]) { pointer-events: auto; }
   .backdrop { position: absolute; inset: 0; }           /* no scrim; catches taps outside the sheet */
+  /* Floats 8px in from the screen's edges, like the place sheet: 386 x 310 with three levels. */
   .sheet {
     position: absolute;
-    left: 0; right: 0; bottom: 0;
+    left: 8px; right: 8px;
+    bottom: calc(8px + var(--inset-bottom, 0px));
     box-sizing: border-box;
-    min-height: 334px;                                    /* Figma sheet height with three levels */
-    padding: 83px var(--space-24) var(--space-48);       /* 83: list starts below the header */
-    border-radius: var(--radius-xx-large);
+    padding: 79px 23px 33px;                              /* list at 80, 34 below it (minus the 1px border) */
+    /* Concentric with the screen's corners, as the place sheet (55 - 8 = 47; Figma draws 32). */
+    border-radius: calc(var(--screen-radius, 55px) - 8px);
     background: rgba(255, 255, 255, 0.96);                /* no token: white at 96% */
     border: 1px solid var(--surface-base-primary-default);
     box-shadow: 0 4px 24px 0 rgba(3, 45, 96, 0.28);       /* no token */
@@ -58,8 +63,9 @@ template.innerHTML = `
   }
   h2 {
     position: absolute;
-    left: 23px; top: 23px;
-    height: 44px;
+    left: 23px; top: 19px;                                /* 24 / 20 minus the 1px border */
+    right: 79px;
+    height: 40px;
     margin: 0;
     display: flex; align-items: center;
     color: var(--content-base-primary);
@@ -67,19 +73,11 @@ template.innerHTML = `
     font-weight: var(--type-weight-semibold);
     font-size: 18px;                                      /* no token: Avant Garde 18 */
     line-height: normal;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     pointer-events: none;
   }
-  .close {
-    all: unset;
-    position: absolute;
-    right: 23px; top: 23px;
-    width: 44px; height: 44px;
-    display: grid; place-items: center;
-    border-radius: 24px;
-    color: #b0bccc;                                       /* no token */
-    cursor: pointer;
-  }
-  .close:focus-visible { outline: 2px solid var(--border-accent-primary); }
+${closeButtonStyles}
+  .close { position: absolute; right: 19px; top: 19px; }   /* 20 minus the 1px border */
   ul {
     list-style: none;
     margin: 0; padding: 0;
@@ -111,11 +109,11 @@ template.innerHTML = `
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
   }
-  [aria-current="true"] { color: var(--content-accent-primary-default); }
+  /* The current level: a navy badge; its label stays navy (Figma). */
   [aria-current="true"] .badge {
     border-color: transparent;
-    background: var(--surface-accent-primary-default);
-    color: var(--content-accent-on-accent);
+    background: var(--content-base-primary);              /* #032d60 */
+    color: var(--content-brand-on-brand);
   }
 </style>
 <div class="backdrop"></div>
@@ -127,7 +125,7 @@ template.innerHTML = `
 </section>`;
 
 export class LevelsSheet extends HTMLElement {
-  static observedAttributes = ['selected', 'open'];
+  static observedAttributes = ['selected', 'open', 'venue'];
 
   #levels = [];
 
@@ -153,6 +151,7 @@ export class LevelsSheet extends HTMLElement {
 
   attributeChangedCallback(name) {
     if (name === 'selected') this.#renderList();
+    if (name === 'venue') this.shadowRoot.getElementById('title').textContent = this.getAttribute('venue') || 'Venue Levels';
     if (name === 'open') {
       const open = this.hasAttribute('open');
       this.$sheet.toggleAttribute('inert', !open);

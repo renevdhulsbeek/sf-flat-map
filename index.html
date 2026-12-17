@@ -133,7 +133,7 @@
     transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease;
   }
   /* While the booth mini sheet is open, the control moves up to sit above it (Figma POI - Mini sheet). */
-  .screen.booth-open levels-control { bottom: calc(var(--inset-bottom) + 197px); }
+  .screen.booth-open levels-control { bottom: calc(var(--inset-bottom) + 198px); }   /* 24 above the booth sheet */
   /* The place sheet covers this corner (Figma "Map - POI Detail" has no levels control). */
   .screen.place-open levels-control { opacity: 0; visibility: hidden; transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease, visibility 0s 200ms; }
   /* Reset zoom (Figma "Centre", 3409:92479): bottom left, level with the bottom of the levels
@@ -168,7 +168,7 @@
   .reset-zoom:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .reset-zoom:active { transform: scale(0.92); }
   .reset-zoom[hidden] { display: grid; opacity: 0; transform: scale(0.8); pointer-events: none; visibility: hidden; transition: opacity 200ms ease, transform 200ms ease, visibility 0s 200ms; }
-  .screen.booth-open .reset-zoom { bottom: calc(var(--inset-bottom) + 195px); }
+  .screen.booth-open .reset-zoom { bottom: calc(var(--inset-bottom) + 196px); }
   .screen[data-map="interactive"] .reset-zoom { display: none; }
   tab-bar {
     position: absolute;
@@ -249,11 +249,13 @@
     header.setAttribute('venue', venue.name);
     streets.setAttribute('venue', venue.name);
     placeSheet.venue = venue.name;
+    boothSheet.venue = venue.name;
     pois.setAttribute('selected', venue.id);
     control.setAttribute('level', level.number);
     control.toggleAttribute('has-above', i > 0);
     control.toggleAttribute('has-below', i < site.levels.length - 1);
     sheet.setAttribute('selected', level.number);
+    sheet.setAttribute('venue', venue.name);
     const src = venue.maps[level.number];
     // Only when it changes: setting the same src again would fade the map and reset the zoom.
     if (!src) map.removeAttribute('src'); else if (map.getAttribute('src') !== src) map.setAttribute('src', src);
@@ -463,7 +465,7 @@
     'logo:': name => sponsorRow(name)?.querySelector('.tile'),
     'where:': name => sponsorRow(name)?.querySelector('.where'),
     'badge:': name => sponsorRow(name)?.querySelector('.badge'),
-    booth: () => inside(boothSheet, '.booth'),
+    booth: () => inside(boothSheet, '.head'),
     'booth-title': () => inside(boothSheet, '.title'),
     pin: () => map.pinElement,
   };

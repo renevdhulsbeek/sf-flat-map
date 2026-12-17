@@ -30,6 +30,7 @@
 //   result     detail { id, name, level, walk, place? }   a search result was tapped; `place` is the
 //              id of its pin on the street map, when it has one
 
+import { closeButtonStyles } from './shared/close-button.js';
 import { xmark, magnifyingGlass, figureWalk } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { attachDragScroll } from './shared/drag-scroll.js';
@@ -137,22 +138,8 @@ template.innerHTML = `
   }
   h2 { font-size: 21px; }                                 /* no token: Avant Garde Demi 21 */
   h3 { font-size: 18px; }                                 /* no token: Avant Garde Demi 18 */
-  .close {
-    all: unset;
-    box-sizing: border-box;
-    width: 40px; height: 40px;
-    flex: none;
-    display: grid; place-items: center;
-    border-radius: var(--radius-xx-large);
-    background: rgba(255, 255, 255, 0.4);                 /* no token: white at 40% */
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow: 0 2px 8px 0 var(--elevation-2-2-color);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    color: #33373d;                                       /* no token: Figma fill */
-    cursor: pointer;
-  }
-  .close:focus-visible, .chip:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+${closeButtonStyles}
+  .chip:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   /* Chips run past the sheet's edge and scroll sideways. The padding keeps their shadows. */
   .chips {
     flex: none;
