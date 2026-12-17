@@ -97,6 +97,8 @@ template.innerHTML = `
     scrollbar-width: none;
   }
   .scroll::-webkit-scrollbar { display: none; }
+  /* The previous place's content, fading out over the new one (see #swap). */
+  .ghost { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
   .handle {
     position: absolute; left: 0; right: 0; top: 0;
     height: 24px;
@@ -372,23 +374,70 @@ export class PlaceSheet extends HTMLElement {
 
   set venue(name) { this.#venue = name ?? ''; this.#render(); }
 
-  get sheetTop() { return this.$sheet.offsetTop; }
+  // Where the sheet's top will be once it has settled (it may still be changing height).
+  get sheetTop() {
+    const s = this.$sheet;
+    return s.offsetTop + (this.#target == null ? 0 : s.offsetHeight - this.#target);
+  }
 
   set place(place) {
-    this.#reset();
-    this.#place = place;
-    this.#agenda = null;
-    this.$('.scroll').scrollTop = 0;
-    this.#render();
+    this.#swap(() => { this.#place = place; this.#agenda = null; this.#render(); });
   }
 
   set agenda(agenda) {
-    this.#reset();
-    this.#agenda = agenda;
-    this.#place = null;
-    this.#tab = 'today';
-    this.$('.scroll').scrollTop = 0;
-    this.#render();
+    this.#swap(() => { this.#agenda = agenda; this.#place = null; this.#tab = 'today'; this.#render(); });
+  }
+
+  #target = null;   // the height the sheet is animating to while it swaps content
+
+  // Show new content. Closed: start over as the floating card. Open (tapping from one POI to the
+  // next): cross-fade the old content into the new, keep the sheet's size (minimal or full), and as
+  // the card glide to the new content's height.
+  #swap(apply) {
+    const sheet = this.$sheet, scroll = this.$('.scroll');
+    for (const g of sheet.querySelectorAll('.ghost')) g.remove();
+    if (!this.hasAttribute('open') || !(this.#place || this.#agenda)) {
+      this.#reset();
+      scroll.scrollTop = 0;
+      apply();
+      return;
+    }
+    const ghost = scroll.cloneNode(true);
+    ghost.classList.add('ghost');
+    for (const el of ghost.querySelectorAll('[id]')) el.removeAttribute('id');
+    ghost.inert = true;
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.height = `${scroll.offsetHeight}px`;
+    sheet.append(ghost);
+    ghost.scrollTop = scroll.scrollTop;
+
+    const from = sheet.offsetHeight;
+    scroll.scrollTop = 0;
+    apply();
+    if (this.#size === 'card') {
+      // Measure the new card's height without animating, then glide there from the old one.
+      sheet.style.transition = 'none';
+      sheet.style.removeProperty('height');
+      const to = sheet.offsetHeight;
+      if (to !== from) {
+        sheet.style.height = `${from}px`;
+        sheet.offsetHeight;
+        sheet.style.removeProperty('transition');
+        this.#target = to;
+        sheet.style.height = `${to}px`;
+        const done = e => {
+          if (e && e.propertyName !== 'height') return;
+          sheet.removeEventListener('transitionend', done);
+          if (this.#target !== to) return;               // a newer swap took over
+          this.#target = null;
+          if (this.#size === 'card') sheet.style.removeProperty('height');
+        };
+        sheet.addEventListener('transitionend', done);
+      } else sheet.style.removeProperty('transition');
+    }
+    const fade = { duration: 240, easing: 'ease' };
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], fade).finished.then(() => ghost.remove(), () => {});
+    scroll.animate([{ opacity: 0 }, { opacity: 1 }], fade);
   }
 
   connectedCallback() { this.attributeChangedCallback(); }
