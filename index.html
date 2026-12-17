@@ -233,9 +233,8 @@
     .map(n => customElements.whenDefined(n)));
 
   // booth: booth number of the sponsor in the mini sheet, pinned on the map; null when none is.
-  // streetVenue: the venue picked on Interactive Maps, which has its own list (site.interactive).
-  const state = { venue: site.defaultVenue, level: site.defaultLevel, booth: null, streetVenue: site.interactive.defaultVenue };
-  const interactive = () => screen.dataset.map === 'interactive';
+  // Both map types share the venue list and the picked venue.
+  const state = { venue: site.defaultVenue, level: site.defaultLevel, booth: null };
   const levelName = l => l.name ? `Level ${l.number} - ${l.name}` : `Level ${l.number}`;
 
   function render() {
@@ -243,11 +242,8 @@
     const i = site.levels.findIndex(l => l.number === state.level);
     const level = site.levels[i];
     header.setAttribute('venue', venue.name);
-    const streetVenue = site.interactive.venues.find(v => v.id === state.streetVenue);
-    streets.setAttribute('venue', streetVenue.name);
-    // The Explore sheet lists the venues of the map type that's showing.
-    pois.venues = interactive() ? site.interactive.venues : site.venues;
-    pois.setAttribute('selected', interactive() ? streetVenue.id : venue.id);
+    streets.setAttribute('venue', venue.name);
+    pois.setAttribute('selected', venue.id);
     control.setAttribute('level', level.number);
     control.toggleAttribute('has-above', i > 0);
     control.toggleAttribute('has-below', i < site.levels.length - 1);
@@ -261,6 +257,7 @@
     if (at) map.setAttribute('pin', at.join(' ')); else map.removeAttribute('pin');
   }
 
+  pois.venues = site.venues;
   sheet.levels = site.levels;
   render();
 
@@ -287,9 +284,9 @@
   });
   pois.addEventListener('select', e => {
     // Replace the title and update the map; the level and everything else stay the same.
-    // On Interactive Maps only the name under the street map's venue pin changes.
+    // On Interactive Maps that's the name under the street map's venue pin.
     closePois();
-    if (interactive()) state.streetVenue = e.detail.id; else state.venue = e.detail.id;
+    state.venue = e.detail.id;
     render();
   });
 
@@ -335,7 +332,6 @@
     if (interactive) streets.centre();
     header.setAttribute('mode', interactive ? 'search' : 'venue');
     pois.setAttribute('mode', interactive ? 'search' : 'explore');
-    render();                                              // the venue list follows the map type
     mapTypes.setAttribute('selected', type);
   };
   mapTypes.addEventListener('select', e => {

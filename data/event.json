@@ -39,22 +39,7 @@
         "name": "Javits Center - South",
         "maps": {}
       }
-    ],
-    "interactive": {
-      "_comment": "Venues on the Interactive Maps search page (Figma \"Map - Explore\", list 3409:91073), in Figma's order. The first is the default; its name shows under the venue pin on the street map.",
-      "defaultVenue": "moscone-west",
-      "venues": [
-        { "id": "moscone-west", "name": "Moscone West" },
-        { "id": "dreamforce-howard", "name": "Dreamforce & Howard Street" },
-        { "id": "intercontinental", "name": "Intercontinental Hotel" },
-        { "id": "jewish-museum", "name": "Contemporary Jewish Museum" },
-        { "id": "marriott-marquis", "name": "Marriott Marquis" },
-        { "id": "metreon", "name": "Metreon, AMC & City View" },
-        { "id": "moscone-north", "name": "Moscone North" },
-        { "id": "moscone-south", "name": "Moscone South" },
-        { "id": "w-hotel", "name": "W Hotel" }
-      ]
-    }
+    ]
   },
   "booths": {
     "salesforce": [
