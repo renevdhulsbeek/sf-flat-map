@@ -230,8 +230,8 @@ ${closeButtonStyles}
     flex: 1 0 0; min-width: 0;
     box-sizing: border-box;
     height: 48px;
-    align-items: center; gap: var(--space-4);
-    padding: 0 15px;                                      /* 16 minus the 1px border */
+    align-items: center; gap: 10px;
+    padding: 0 10px 0 15px;                               /* 16 / 11 minus the 1px border (Figma 3380:83105) */
     border-radius: var(--radius-xx-large);
     background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
     border: 1px solid rgba(255, 255, 255, 0.4);
@@ -241,7 +241,8 @@ ${closeButtonStyles}
     cursor: text;
   }
   /* No focus ring, as in Figma: the field opens focused and the caret shows it. */
-  .search .glass { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+  .search .glass { width: 16px; height: 24px; flex: none; display: grid; place-items: center; }
+  .search .glass svg { width: 17px; height: 17px; flex: none; }   /* SF magnifyingglass, 18pt in a 16 box */
   .search input {
     all: unset;
     flex: 1; min-width: 0;
@@ -250,18 +251,28 @@ ${closeButtonStyles}
     font-weight: var(--type-weight-semibold);
     font-size: 16px;                                      /* no token: Salesforce Sans Semibold 16/20 */
     line-height: 20px;
+    caret-color: var(--content-accent-primary-default);
   }
+  /* Reset: a 24px pale blue circle with a small x, shown once something is typed; it clears the field. */
+  .search .reset {
+    all: unset;
+    display: none;
+    width: 24px; height: 24px; flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: #e6eefa;                                  /* no token: Figma fill */
+    color: var(--content-base-primary);
+    cursor: pointer;
+  }
+  .search .reset svg { width: 9px; height: 9px; }        /* SF xmark at 12pt */
+  .search .reset:focus-visible { outline: 2px solid var(--content-accent-primary-default); outline-offset: 2px; }
+  :host([typing]) .search .reset { display: grid; }
   .search input::placeholder { color: var(--content-base-primary); opacity: 0.4; }
-  .search input::-webkit-search-cancel-button { display: none; }   /* Figma has no clear button */
+  .search input::-webkit-search-cancel-button { display: none; }   /* the .reset button stands in for it */
   .nearby { flex: none; height: 40px; align-items: center; }
-  /* Typing: a white field with a 2px blue outline, typed text in Regular. */
+  /* Typing: the typed text in Regular; the field keeps its look (Figma 3380:83105). */
   .search input { font-weight: var(--type-weight-regular, 400); letter-spacing: -0.2px; }
   .search input::placeholder { font-weight: var(--type-weight-semibold); letter-spacing: 0; }
-  :host([typing]) .search {
-    padding: 0 14px;                                      /* 16 minus the 2px border */
-    background: var(--surface-base-primary-default);
-    border: 2px solid var(--content-accent-primary-default);
-  }
   :host([typing]) :is(.nearby, .chips, .venues) { display: none; }
   .results { display: none; }
   :host([typing]) .results {
@@ -315,7 +326,7 @@ ${closeButtonStyles}
   <div class="handle"><img src="${asset('drawer-handle.svg')}" width="40" height="3" alt=""></div>
   <div class="title">
     <h2 id="title">Explore</h2>
-    <label class="search"><span class="glass">${magnifyingGlass}</span><input type="search" placeholder="Search Sponsors" aria-label="Search sessions, sponsors, workshops and experiences" enterkeyhint="search" autocomplete="off"></label>
+    <label class="search"><span class="glass">${magnifyingGlass}</span><input type="search" placeholder="Search Sponsors" aria-label="Search sessions, sponsors, workshops and experiences" enterkeyhint="search" autocomplete="off"><button class="reset" type="button" aria-label="Clear search">${xmark}</button></label>
     <button class="close" type="button" aria-label="Close">${xmark}</button>
   </div>
   <div class="nearby"><h3>Nearby</h3></div>
@@ -363,6 +374,12 @@ export class ExploreSheet extends HTMLElement {
     input.addEventListener('blur', () => keyboard.removeAttribute('up'));
     input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
     input.addEventListener('input', () => this.#search(input.value));
+    $('.reset').addEventListener('click', e => {
+      e.preventDefault();                                 // keep the label from refocusing twice
+      input.value = '';
+      this.#search('');
+      input.focus({ preventScroll: true });
+    });
     this.$results.addEventListener('click', e => {
       const r = SEARCH_RESULTS.find(x => x.id === e.target.closest('button[data-id]')?.dataset.id);
       if (r) this.#emit('result', { id: r.id, name: r.name, level: r.level, walk: r.walk, place: r.place });

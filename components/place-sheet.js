@@ -152,7 +152,7 @@ ${closeButtonStyles}
     all: unset;
     box-sizing: border-box;
     height: 44px;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;    /* icon to minutes (6 in Figma, changed on request) */
     padding: 8px 12px;
     border-radius: 40px;
     background: var(--content-accent-primary-default);
@@ -163,6 +163,7 @@ ${closeButtonStyles}
     letter-spacing: -0.2px;
     cursor: pointer;
   }
+  .walk > span[aria-hidden] { display: grid; place-items: center; }   /* the walking figure, centred on the minutes */
   .glass:focus-visible, .walk:focus-visible, .toggle:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .glass:active, .walk:active { transform: scale(0.97); }
   .upcoming { display: flex; flex-direction: column; gap: var(--space-12); }
@@ -216,7 +217,7 @@ ${closeButtonStyles}
   .meta p {
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
     font-size: 14px;                                      /* body/small */
-    line-height: 20px;
+    line-height: 22px;                                    /* about 160% */
   }
   .card-actions { display: flex; align-items: center; gap: var(--space-8); }
   /* Toggle button, S, White flat */

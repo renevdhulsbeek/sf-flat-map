@@ -13,7 +13,9 @@
 //   open      boolean; slides the sheet in or out
 //   view      category id: "salesforce" (default), "sponsors", or one without places yet
 //   heading   the title, e.g. "Sponsors"
-//   scrim     boolean; dim what's behind with a scrim and sit 4px higher (72 in the Figma frame)
+//   scrim     boolean; dim what's behind with a scrim and sit 64px from the top (Interactive Maps)
+//   alone     boolean; opened with no sheet behind it (from the booth mini sheet): over the scrim, 64px
+//             from the top
 //
 // Events (bubble, composed):
 //   select  detail { booth, category }   a booth row was tapped (category: "salesforce" or "sponsors") (the page closes this sheet and opens <booth-sheet>)
@@ -37,13 +39,15 @@ template.innerHTML = `
   }
   :host([open]) { pointer-events: auto; }
   .backdrop { position: absolute; inset: 0; }           /* the Explore sheet's scrim is behind; this catches taps */
-  :host([scrim]) .backdrop {
+  :host(:is([scrim], [alone])) .backdrop {
     background: rgba(3, 45, 96, 0.16);                    /* no token: #032d60 at 16% */
     opacity: 0;
     transition: opacity 280ms ease;
   }
-  :host([scrim][open]) .backdrop { opacity: 1; }
-  :host([scrim]) .sheet { top: calc(var(--inset-top, 54px) + 18px); }
+  :host(:is([scrim], [alone])[open]) .backdrop { opacity: 1; }
+  /* Over the scrim (from the search page on Interactive Maps, or on its own back from the booth mini
+     sheet): 64px from the top, like the other full sheets. */
+  :host(:is([scrim], [alone])) .sheet { top: calc(var(--inset-top, 54px) + 10px); }
   .sheet {
     position: absolute;
     left: 0; right: 0; bottom: 0;
@@ -116,13 +120,18 @@ ${closeButtonStyles}
     box-sizing: border-box;
     width: 100%;
     display: flex; align-items: center;
-    gap: var(--space-12);
+    gap: var(--space-16);                                 /* logo to name */
     padding: var(--space-8) 0;
     cursor: pointer;
   }
   .row:active { opacity: 0.6; }
   .row:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: -2px; border-radius: var(--radius-small); }
-${boothRowStyles}</style>
+${boothRowStyles}
+  /* Salesforce booth numbers sit in a 40px light blue circle (Figma 3446:96393). */
+  .row .tile.number { border-radius: 50%; background: rgba(206, 222, 245, 0.8); }   /* no token: #cedef5 at 80% */
+  .row .tile.number .num {
+    font: 556 16px/normal -apple-system, 'SF Compact', 'SF Compact Text', system-ui, sans-serif;   /* SF Compact Medium */
+  }</style>
 <div class="backdrop"></div>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
   <header>

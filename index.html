@@ -287,6 +287,7 @@
     // On Venue Maps the booth lists are titled for their booths; elsewhere the title is the chip's.
     explore.setAttribute('heading', (!search && BOOTH_LIST_TITLES[e.detail.id]) || e.detail.label);
     explore.toggleAttribute('scrim', search);
+    explore.removeAttribute('alone');
     if (!search) pois.setAttribute('behind', '');
     explore.setAttribute('open', '');
   });
@@ -405,6 +406,7 @@
   const openExplore = () => {
     closeBooth();
     explore.removeAttribute('scrim');
+    explore.setAttribute('alone', '');                    // no sheet behind: 64px from the top
     if (BOOTH_LIST_TITLES[explore.view]) explore.setAttribute('heading', BOOTH_LIST_TITLES[explore.view]);
     explore.setAttribute('open', '');
   };

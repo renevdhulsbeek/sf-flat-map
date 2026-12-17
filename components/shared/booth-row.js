@@ -3,14 +3,14 @@
 //
 // boothParts(booth, { scale, tile, badge }) returns the nodes to put in a flex row:
 //   scale   logo size multiplier (1 in the list, 44/32 in the mini sheet where the logo is 44px)
-//   tile    true: logos sit in a white 44px tile (list). false: the logo stands alone (mini sheet).
+//   tile    true: logos sit in a white 40px tile (list). false: the logo stands alone (mini sheet).
 //   badge   true shows the booth number pill after the text. Off everywhere for now: the Sponsor
 //           Booths list and the booth mini sheet both hide it.
 
 export const boothRowStyles = `
   .tile {
     position: relative;
-    width: 44px; height: 44px;
+    width: 40px; height: 40px;
     flex: none;
     overflow: hidden;
     border-radius: var(--radius-medium);
@@ -89,7 +89,7 @@ export function boothParts(booth, { scale = 1, tile = true, badge: showBadge = f
   } else {
     // Salesforce booths show their number. A sponsor without a logo shows its initials as a
     // placeholder until a logo is added in data/event.json.
-    const wrap = el('span', 'tile white');
+    const wrap = el('span', number != null ? 'tile white number' : 'tile white');
     wrap.append(el('span', 'num', number ?? initials(name)));
     parts.push(wrap);
   }
