@@ -48,7 +48,7 @@ const PLACES = [
     upcoming: {
       badge: 'Theater',
       title: '7 Free Apps Every Salesforce Admin Should Have in a Toolkit',
-      details: 'Day · 9:00 AM – 9:30 AM PT · Moscone West, Level 1, Trailblazer Forest',
+      details: 'Wed · 9:00 AM – 9:30 AM PT · Javits Center North, Level 4, Trailblazer Forest',
     } },
 ].map(p => ({ name: p.label, level: 4, ...p }));
 // Walking time: Figma gives Trailblazer Forest 3 mins from My Location, so about 26 map px a minute.
