@@ -10,13 +10,13 @@
 //   select   detail { type }   an item was tapped (the page switches the map and closes the popover)
 //   close                      Escape or a tap outside the popover
 
-import { mapSymbol } from './shared/icons.js';
+import { mapSymbol, locationOutline } from './shared/icons.js';
 
 const divider = new URL('../assets/popover-divider.svg', import.meta.url).href;
 
 const TYPES = [
-  { id: 'interactive', label: 'Interactive Maps' },
-  { id: 'venue', label: 'Venue Maps' },
+  { id: 'interactive', label: 'Interactive Maps', icon: locationOutline },   // Figma 3380:82485
+  { id: 'venue', label: 'Venue Maps', icon: mapSymbol },
 ];
 
 const template = document.createElement('template');
@@ -78,6 +78,9 @@ template.innerHTML = `
   button[aria-checked="true"] { color: var(--content-accent-primary-default); }
   button:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; border-radius: var(--radius-small); }
   .icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+  /* Venue Maps: the map glyph at its Figma size, about 15 x 14 in the 24px box (3380:82510); the
+     stroke is thickened so it still draws about 1.5px wide once scaled down. */
+  [data-type="venue"] .icon svg { width: 15px; height: 14px; stroke-width: 1.8; }
   .label { flex: 1 0 0; min-width: 0; white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .popover { transition: opacity 160ms ease, visibility 0s 160ms; } }
 </style>
@@ -85,7 +88,7 @@ template.innerHTML = `
 <ul class="popover" role="menu" aria-label="Map type">
   ${TYPES.map((t, i) => `${i ? `<li role="separator"><img class="divider" src="${divider}" width="212" height="1" alt=""></li>` : ''}
   <li role="none"><button type="button" role="menuitemradio" data-type="${t.id}" aria-checked="${t.id === 'venue'}">
-    <span class="icon">${mapSymbol}</span><span class="label">${t.label}</span>
+    <span class="icon">${t.icon}</span><span class="label">${t.label}</span>
   </button></li>`).join('')}
 </ul>`;
 

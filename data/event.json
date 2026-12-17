@@ -19,7 +19,7 @@
     "venues": [
       {
         "id": "javits-north",
-        "name": "Javits Center - North",
+        "name": "Javits Center North",
         "maps": {
           "4": "assets/map-level-4.png"
         },
@@ -36,8 +36,30 @@
       },
       {
         "id": "javits-south",
-        "name": "Javits Center - South",
+        "name": "Javits Center South",
         "maps": {}
+      }
+    ]
+  },
+  "agenda": {
+    "_comment": "My Agenda on Interactive Maps (Figma node 3436:94979; two cards as in the full sheet, 3439:95124). nearby / today: which filter pills the session matches. place: the map pin a tap on the card opens.",
+    "level": 4,
+    "sessions": [
+      {
+        "badge": "Theater",
+        "title": "7 Free Apps Every Salesforce Admin Should Have in a Toolkit",
+        "details": "Day · 9:00 AM – 9:30 AM PT · Moscone West, Level 1, Trailblazer Forest",
+        "place": "trailblazer-forest",
+        "nearby": true,
+        "today": true
+      },
+      {
+        "badge": "Theater",
+        "title": "7 Free Apps Every Salesforce Admin Should Have in a Toolkit",
+        "details": "Day · 9:00 AM – 9:30 AM PT · Moscone West, Level 1, Trailblazer Forest",
+        "place": "trailblazer-forest",
+        "nearby": false,
+        "today": true
       }
     ]
   },

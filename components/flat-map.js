@@ -26,6 +26,10 @@
 //   pinch (Ctrl + wheel) zooms gradually, drag pans.
 //
 // Changing `src` fades the new map in and resets the zoom.
+//
+// While zoomed in past 100% the element has the `zoomed` attribute, and `zoomedchange`
+// (detail { zoomed }) fires whenever that flips, however the zoom changed. resetView() goes back
+// to 100%, centered.
 
 const MIN = 1, MAX = 3, STEP = 0.75, MARGIN = 16;
 // While the map fits the screen it sits this many px off the vertical center (negative = up).
@@ -279,7 +283,12 @@ export class FlatMap extends HTMLElement {
     this.#y = this.#clampAxis(y, h * this.#s, H, wide, RAISE);
     this.$map.classList.toggle('animate', animate);
     this.$map.style.transform = `translate(${this.#x}px, ${this.#y}px) scale(${this.#s})`;
-    this.$map.classList.toggle('zoomed', this.#s > MIN + 0.001);
+    const zoomed = this.#s > MIN + 0.001;
+    this.$map.classList.toggle('zoomed', zoomed);
+    if (zoomed !== this.hasAttribute('zoomed')) {
+      this.toggleAttribute('zoomed', zoomed);
+      this.dispatchEvent(new CustomEvent('zoomedchange', { bubbles: true, composed: true, detail: { zoomed } }));
+    }
     this.#scalePin();
   }
 

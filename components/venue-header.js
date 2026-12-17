@@ -1,10 +1,11 @@
 // <venue-header> — the header at the top of the map screen (Figma node 3380:84618): a frosted pill
-// with the venue name and a list icon, and a round map button next to it. On the interactive map
+// with the venue name and a list icon (Figma "Search", 3380:84708), and a round map button next
+// to it. On the interactive map
 // (mode="search", Figma node 3380:82089) the pill becomes a "Search on map" field instead.
 //
 // Attributes:
 //   mode       "venue" (default) or "search"
-//   venue      venue name, e.g. "Javits Center - North"
+//   venue      venue name, e.g. "Javits Center North"
 //   expanded       boolean; the Explore sheet is open (sets aria-expanded on the venue pill)
 //   map-expanded   boolean; the map type popover is open (sets aria-expanded on the map button)
 //
@@ -13,7 +14,7 @@
 //   searchclick  the search field was tapped (search mode) → open the Explore sheet in search mode
 //   mapclick     the map button was tapped → open the map type popover
 
-import { listBullet, mapSymbol, magnifyingGlass } from './shared/icons.js';
+import { mapSymbol, magnifyingGlass, listBullet } from './shared/icons.js';
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -37,7 +38,7 @@ template.innerHTML = `
     flex: 1 0 0;
     min-width: 0;
     gap: var(--space-4);
-    padding: 0 15px;                                      /* 16 minus the 1px border (inside stroke in Figma) */
+    padding: 0 16px;                                      /* content 17px in, after the 1px border (Figma 3440:95638) */
     border-radius: var(--radius-xx-large);
     background: rgba(255, 255, 255, 0.64);                /* no token: white at 64% */
     border: 1px solid rgba(255, 255, 255, 0.4);
@@ -54,6 +55,7 @@ template.innerHTML = `
     line-height: 20px;
   }
   .icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+  .list { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }   /* list.bullet 18pt */
   .map {
     width: 48px;
     flex: none;
@@ -64,11 +66,13 @@ template.innerHTML = `
   }
   /* Only the map button shrinks when pressed; the venue pill and search field don't. */
   .map:active { transform: scale(0.92); }
-  /* Search mode: magnifier, then the placeholder at 40%, on white at 80%. */
-  .search { display: none; }
+  /* Venue mode: the name, then the list icon. Search mode: the magnifier and the placeholder at 40%
+     instead, on white at 80%. */
+  :host(:not([mode="search"])) .glass { display: none; }
+  .placeholder { display: none; }
   :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: text; }   /* no token */
-  :host([mode="search"]) .name, :host([mode="search"]) .venue > .icon { display: none; }
-  :host([mode="search"]) .search { display: contents; }
+  :host([mode="search"]) :is(.name, .list) { display: none; }
+  :host([mode="search"]) .placeholder { display: block; }
   .placeholder {
     opacity: 0.4;
     white-space: nowrap;
@@ -79,8 +83,7 @@ template.innerHTML = `
   }
 </style>
 <button class="venue" type="button" aria-haspopup="dialog" aria-expanded="false">
-  <span class="name"></span><span class="icon">${listBullet}</span>
-  <span class="search"><span class="icon glass">${magnifyingGlass}</span><span class="placeholder">Search on map</span></span>
+  <span class="icon glass">${magnifyingGlass}</span><span class="name"></span><span class="list" aria-hidden="true">${listBullet}</span><span class="placeholder">Search on map</span>
 </button>
 <button class="map" type="button" aria-label="Map type" aria-haspopup="menu" aria-expanded="false">
   <span class="icon">${mapSymbol}</span>
