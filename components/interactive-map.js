@@ -17,6 +17,7 @@
 //
 // Methods:
 //   select(id | null)            grow that place's pin (null: none)
+//   place(id)                    that place's details, as `placeselect` gives them (or undefined)
 //   reveal(id, bottom)           pan, if needed, so the pin's tip sits above `bottom` (px from the top)
 //
 // Events (bubble, composed):
@@ -249,14 +250,18 @@ export class InteractiveMap extends HTMLElement {
     this.#move(this.#x, this.#y + want);
   }
 
-  #tap(target) {
-    const id = target.closest?.('[data-id]')?.dataset.id;
-    const p = id && PLACES.find(q => q.id === id);
-    if (!p) { this.dispatchEvent(new CustomEvent('placeclear', { bubbles: true, composed: true })); return; }
+  place(id) {
+    const p = PLACES.find(q => q.id === id);
+    if (!p) return undefined;
     const { name, level, upcoming } = p;
-    this.dispatchEvent(new CustomEvent('placeselect', {
-      bubbles: true, composed: true, detail: { place: { id, name, level, upcoming, walk: walkMinutes(p) } },
-    }));
+    return { id, name, level, upcoming, walk: walkMinutes(p) };
+  }
+
+  #tap(target) {
+    const place = this.place(target.closest?.('[data-id]')?.dataset.id);
+    this.dispatchEvent(place
+      ? new CustomEvent('placeselect', { bubbles: true, composed: true, detail: { place } })
+      : new CustomEvent('placeclear', { bubbles: true, composed: true }));
   }
 
   // Back to the starting view.

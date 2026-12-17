@@ -9,7 +9,9 @@
 // loses focus or on return. Everything else (chips, venues, stacking, closing) works the same.
 // Once the keyboard is up, the placeholder's second word types itself, waits 3 seconds, backspaces
 // and types the next one: Sessions, Sponsors, Workshops, Experiences, round and round.
-// Typing doesn't filter anything yet.
+// Typing (Figma "Map - Search", 3380:83021): the field turns white with a blue outline, and the
+// chips and venues give way to the places whose name contains what's typed, each with its walking
+// time, venue and level. Tapping one emits `result`.
 //
 // Properties:
 //   venues     [{ id, name }]
@@ -25,8 +27,10 @@
 //   select     detail { id }   a venue was tapped. The page switches the venue and closes the sheet.
 //   category   detail { id, label }   a chip was tapped (id: salesforce, sponsors, coffee, restaurants, water)
 //   close                      X button, Escape, tap on the scrim, or swipe down
+//   result     detail { id, name, level, walk, place? }   a search result was tapped; `place` is the
+//              id of its pin on the street map, when it has one
 
-import { xmark, magnifyingGlass } from './shared/icons.js';
+import { xmark, magnifyingGlass, figureWalk } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { attachDragScroll } from './shared/drag-scroll.js';
 import './ios-keyboard.js';
@@ -41,6 +45,19 @@ const CATEGORIES = [
   { id: 'coffee', label: 'Coffee Bars', src: 'explore/drinks.png', box: 28, crop: [28, 28, -1.23, -41.02, 175.44, 176.06] },
   { id: 'restaurants', label: 'Restaurants', src: 'explore/restaurants.png', box: 32, size: 32 },
   { id: 'water', label: 'Water Refills', src: 'explore/drinks.png', box: 32, crop: [24, 29, -92.93, -29.38, 197.68, 161.32] },
+];
+
+// What search finds, from Figma "Map - Search": name, walking minutes, level, the picture (as for the
+// chips: box, size or crop) and its circle's fill, and the street map pin it belongs to, if any.
+const SEARCH_RESULTS = [
+  { id: 'trailblazer-forest', name: 'Trailblazer Forest', walk: 5, level: 4, place: 'trailblazer-forest',
+    art: { src: 'explore/salesforce-booths.png', box: 40, size: 40 } },
+  { id: 'trailblazer-restaurant', name: 'Trailblazer Restaurant', walk: 8, level: 4,
+    art: { src: 'explore/restaurants.png', box: 32, size: 32 } },
+  { id: 'trailblazer-refill', name: 'Trailblazer Refill Station', walk: 14, level: 4,
+    art: { src: 'explore/drinks.png', box: 32, crop: [24, 29, -92.93, -29.38, 197.68, 161.32] } },
+  { id: 'trailblazer-coffee', name: 'Trailblazer Coffee Bar', walk: 12, level: 2, fill: 'rgba(193, 208, 229, 0.64)',
+    art: { src: 'explore/drinks.png', box: 28, crop: [28, 28, -1.23, -41.02, 175.44, 176.06] } },
 ];
 
 // The search placeholder: "Search " and a word that types itself, then is erased for the next.
@@ -248,7 +265,62 @@ template.innerHTML = `
     line-height: 20px;
   }
   .search input::placeholder { color: var(--content-base-primary); opacity: 0.4; }
+  .search input::-webkit-search-cancel-button { display: none; }   /* Figma has no clear button */
   .nearby { flex: none; height: 40px; align-items: center; }
+  /* Typing: a white field with a 2px blue outline, typed text in Regular. */
+  .search input { font-weight: var(--type-weight-regular, 400); letter-spacing: -0.2px; }
+  .search input::placeholder { font-weight: var(--type-weight-semibold); letter-spacing: 0; }
+  :host([typing]) .search {
+    padding: 0 14px;                                      /* 16 minus the 2px border */
+    background: var(--surface-base-primary-default);
+    border: 2px solid var(--content-accent-primary-default);
+  }
+  :host([typing]) :is(.nearby, .chips, .venues) { display: none; }
+  .results { display: none; }
+  :host([typing]) .results {
+    display: block;
+    flex: 1 1 auto; min-height: 0;
+    margin-top: 8px;                                      /* 24 under the field, not 16 */
+    overflow-x: hidden; overflow-y: auto;
+    opacity: 0.8;                                         /* Figma: the list at 80% */
+    list-style: none; padding: 0;
+    scrollbar-width: none;
+  }
+  .results::-webkit-scrollbar { display: none; }
+  .results li { border-bottom: 1px solid rgba(206, 222, 245, 0.8); }   /* no token: lighter than the venue rows */
+  .results li:first-child { border-top: 1px solid rgba(206, 222, 245, 0.8); }
+  .results li.empty { border: 0; }
+  .results li button {
+    all: unset; box-sizing: border-box; width: 100%; height: auto;
+    display: flex; align-items: center; gap: var(--space-12);
+    padding: var(--space-12) 0;
+    cursor: pointer;
+  }
+  .results li button:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: -2px; border-radius: var(--radius-small); }
+  .results .disc {
+    width: 40px; height: 40px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 99px; overflow: hidden;
+    background: #d8e1f0;                                  /* no token: Figma fill */
+  }
+  .results .text { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+  .results .name {
+    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    font-size: 16px;                                      /* no token: Avant Garde Demi 16/20 */
+    line-height: 20px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .results .meta, .results .empty {
+    display: flex; align-items: center; gap: var(--space-4);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-size: 15px;                                      /* no token: Salesforce Sans Regular 15/20 */
+    line-height: 20px;
+    letter-spacing: -0.25px;
+    white-space: nowrap;
+  }
+  .results .meta svg { width: 10px; height: 15px; margin-right: 4px; flex: none; }
+  .results .empty { padding: var(--space-12) 0; }
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 </style>
 <div class="scrim"></div>
@@ -267,6 +339,7 @@ template.innerHTML = `
     <div class="heading"><h3>Venues</h3></div>
     <ul></ul>
   </div>
+  <ul class="results" aria-label="Search results" aria-live="polite"></ul>
 </section>
 <ios-keyboard></ios-keyboard>`;
 
@@ -281,7 +354,8 @@ export class ExploreSheet extends HTMLElement {
     this.attachShadow({ mode: 'open' }).append(document.importNode(template.content, true));
     const $ = s => this.shadowRoot.querySelector(s);
     this.$sheet = $('.sheet');
-    this.$list = $('ul');
+    this.$list = $('.venues ul');
+    this.$results = $('.results');
     $('.close').addEventListener('click', () => this.#emit('close'));
     $('.scrim').addEventListener('click', () => this.#emit('close'));
     const wasDrag = attachDragScroll($('.chips'));
@@ -301,6 +375,11 @@ export class ExploreSheet extends HTMLElement {
     input.addEventListener('focus', () => keyboard.toggleAttribute('up', this.getAttribute('mode') === 'search'));
     input.addEventListener('blur', () => keyboard.removeAttribute('up'));
     input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+    input.addEventListener('input', () => this.#search(input.value));
+    this.$results.addEventListener('click', e => {
+      const r = SEARCH_RESULTS.find(x => x.id === e.target.closest('button[data-id]')?.dataset.id);
+      if (r) this.#emit('result', { id: r.id, name: r.name, level: r.level, walk: r.walk, place: r.place });
+    });
     keyboard.addEventListener('done', () => input.blur());
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
   }
@@ -326,6 +405,7 @@ export class ExploreSheet extends HTMLElement {
         this.shadowRoot.querySelector('.chips').scrollLeft = 0;
         const input = this.shadowRoot.querySelector('input');
         input.value = '';
+        this.#search('');
         // Search mode: the field takes the focus and the keyboard comes up. Right away, still inside
         // the tap, so that iOS on a phone shows its keyboard too.
         if (this.getAttribute('mode') === 'search') { input.focus({ preventScroll: true }); this.#animatePlaceholder(input); }
@@ -353,6 +433,32 @@ export class ExploreSheet extends HTMLElement {
       await wait(TYPING.gap);
     }
     if (!this.hasAttribute('open')) show('Sponsors');      // the resting text, for the next open
+  }
+
+  // Typing shows the places whose name contains the text (any case) instead of the chips and venues.
+  #search(text) {
+    const q = text.trim().toLowerCase();
+    this.toggleAttribute('typing', !!q);
+    if (!q) { this.$results.replaceChildren(); return; }
+    const venue = this.#venues.find(v => v.id === this.getAttribute('selected'))?.name;
+    const found = SEARCH_RESULTS.filter(r => r.name.toLowerCase().includes(q));
+    if (!found.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = `No results for “${text.trim()}”`;
+      this.$results.replaceChildren(li);
+      return;
+    }
+    this.$results.replaceChildren(...found.map(r => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button" data-id="${r.id}">
+        <span class="disc"${r.fill ? ` style="background:${r.fill}"` : ''}>${chipImage(r.art)}</span>
+        <span class="text"><span class="name"></span><span class="meta">${figureWalk}<span class="where"></span></span></span>
+      </button>`;
+      li.querySelector('.name').textContent = r.name;
+      li.querySelector('.where').textContent = [`${r.walk} min${r.walk === 1 ? '' : 's'}`, venue, `Level ${r.level}`].filter(Boolean).join(' • ');
+      return li;
+    }));
   }
 
   #render() {

@@ -303,10 +303,16 @@
     placeSheet.setAttribute('open', '');
     screen.classList.add('place-open');
     streets.setAttribute('sheet-open', '');
-    streets.select(place.id);
+    streets.select(place.id);                              // no pin for places that aren't on the map
     const sheetTop = placeSheet.getBoundingClientRect().top - streets.getBoundingClientRect().top;
     streets.reveal(place.id, sheetTop);
   }
+  // A search result: back to the map with that place's sheet (its pin's, when it has one).
+  pois.addEventListener('result', e => {
+    const { id, name, level, walk, place } = e.detail;
+    closePois();
+    openPlace(streets.place(place) ?? { id, name, level, walk });
+  });
   function closePlace() {
     if (!placeSheet.hasAttribute('open')) return;
     placeSheet.removeAttribute('open');
