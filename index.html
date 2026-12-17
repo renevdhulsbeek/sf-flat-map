@@ -235,10 +235,12 @@
   // (iOS stacked sheets, Figma "Map - POI"). Only Salesforce Booths and Sponsors have places yet.
   // From the full-screen search page (Interactive Maps) the list rises over a scrim instead, and
   // the page stays put (Figma "Map - POI", 3409:91348).
+  const BOOTH_LIST_TITLES = { salesforce: 'Salesforce Booths', sponsors: 'Sponsor Booths' };
   pois.addEventListener('category', e => {
-    explore.view = e.detail.id;
-    explore.setAttribute('heading', e.detail.label);
     const search = pois.getAttribute('mode') === 'search';
+    explore.view = e.detail.id;
+    // On Venue Maps the booth lists are titled for their booths; elsewhere the title is the chip's.
+    explore.setAttribute('heading', (!search && BOOTH_LIST_TITLES[e.detail.id]) || e.detail.label);
     explore.toggleAttribute('scrim', search);
     if (!search) pois.setAttribute('behind', '');
     explore.setAttribute('open', '');
@@ -304,7 +306,12 @@
   // sheet), closing it goes back to the map.
   explore.salesforce = booths.salesforce;
   explore.sponsors = booths.sponsors;
-  const openExplore = () => { closeBooth(); explore.removeAttribute('scrim'); explore.setAttribute('open', ''); };
+  const openExplore = () => {
+    closeBooth();
+    explore.removeAttribute('scrim');
+    if (BOOTH_LIST_TITLES[explore.view]) explore.setAttribute('heading', BOOTH_LIST_TITLES[explore.view]);
+    explore.setAttribute('open', '');
+  };
   const closeExplore = () => {
     explore.removeAttribute('open');
     if (pois.hasAttribute('behind')) pois.removeAttribute('behind');
