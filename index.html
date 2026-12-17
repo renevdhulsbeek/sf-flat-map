@@ -233,10 +233,14 @@
   pois.addEventListener('close', closePois);
   // A category chip opens its list in a second sheet on top, and the Explore sheet steps back
   // (iOS stacked sheets, Figma "Map - POI"). Only Salesforce Booths and Sponsors have places yet.
+  // From the full-screen search page (Interactive Maps) the list rises over a scrim instead, and
+  // the page stays put (Figma "Map - POI", 3409:91348).
   pois.addEventListener('category', e => {
     explore.view = e.detail.id;
     explore.setAttribute('heading', e.detail.label);
-    pois.setAttribute('behind', '');
+    const search = pois.getAttribute('mode') === 'search';
+    explore.toggleAttribute('scrim', search);
+    if (!search) pois.setAttribute('behind', '');
     explore.setAttribute('open', '');
   });
   pois.addEventListener('select', e => {
@@ -300,11 +304,11 @@
   // sheet), closing it goes back to the map.
   explore.salesforce = booths.salesforce;
   explore.sponsors = booths.sponsors;
-  const openExplore = () => { closeBooth(); explore.setAttribute('open', ''); };
+  const openExplore = () => { closeBooth(); explore.removeAttribute('scrim'); explore.setAttribute('open', ''); };
   const closeExplore = () => {
     explore.removeAttribute('open');
     if (pois.hasAttribute('behind')) pois.removeAttribute('behind');
-    else header.focus({ focusVisible: false });
+    else if (!pois.hasAttribute('open')) header.focus({ focusVisible: false });
   };
   explore.addEventListener('close', closeExplore);
 

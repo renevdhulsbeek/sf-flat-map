@@ -1,5 +1,7 @@
 // <search-sheet> — the booth list sheet ("Map - POI", Figma node 3380:88421). Opens from a category
-// chip in the Explore sheet and stacks on top of it (the page pushes the Explore sheet back).
+// chip in the Explore sheet and stacks on top of it (the page pushes the Explore sheet back). From
+// the full-screen search page on Interactive Maps (scrim, Figma node 3409:91654) it rises over a
+// scrim instead, and the page stays where it is.
 // The title is the category; Salesforce Booths and Sponsors list their booths, the other
 // categories have no places yet.
 //
@@ -11,6 +13,7 @@
 //   open      boolean; slides the sheet in or out
 //   view      category id: "salesforce" (default), "sponsors", or one without places yet
 //   heading   the title, e.g. "Sponsors"
+//   scrim     boolean; dim what's behind with a scrim and sit 4px higher (72 in the Figma frame)
 //
 // Events (bubble, composed):
 //   select  detail { booth, category }   a booth row was tapped (category: "salesforce" or "sponsors") (the page closes this sheet and opens <booth-sheet>)
@@ -32,6 +35,13 @@ template.innerHTML = `
   }
   :host([open]) { pointer-events: auto; }
   .backdrop { position: absolute; inset: 0; }           /* the Explore sheet's scrim is behind; this catches taps */
+  :host([scrim]) .backdrop {
+    background: rgba(3, 45, 96, 0.16);                    /* no token: #032d60 at 16% */
+    opacity: 0;
+    transition: opacity 280ms ease;
+  }
+  :host([scrim][open]) .backdrop { opacity: 1; }
+  :host([scrim]) .sheet { top: calc(var(--inset-top, 54px) + 18px); }
   .sheet {
     position: absolute;
     left: 0; right: 0; bottom: 0;

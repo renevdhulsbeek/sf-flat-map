@@ -2,9 +2,11 @@
 // Opens from the venue pill in the header, over a scrim. A row of category chips scrolls sideways
 // (Salesforce Booths, Sponsors, Coffee Bars, Restaurants, Water Refills), and below it the venues
 // at this location; the current venue has a blue pin.
-// On Interactive Maps it opens from the search field instead (mode="search", Figma node 3380:82274,
-// screen "Map - Explore"): the title row becomes a search field with the close button, and the chips
-// get a "Nearby" heading. Everything else (chips, venues, stacking, closing) works the same.
+// On Interactive Maps it opens from the search field instead (mode="search", Figma node 3409:91011,
+// screen "Map - Explore"): a full-screen page that cross-fades in, with a focused search field and
+// the close button in place of the title, and a "Nearby" heading over the chips. The keyboard comes
+// up with it (<ios-keyboard> in the drawn phone; iOS's own on a phone) and goes down when the field
+// loses focus or on return. Everything else (chips, venues, stacking, closing) works the same.
 // Typing doesn't filter anything yet.
 //
 // Properties:
@@ -25,6 +27,7 @@
 import { xmark, magnifyingGlass } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { attachDragScroll } from './shared/drag-scroll.js';
+import './ios-keyboard.js';
 
 const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
 
@@ -186,9 +189,21 @@ template.innerHTML = `
     font-weight: var(--type-weight-semibold);
     line-height: 20px;                                    /* menus/menu-items/title-line-height */
   }
-  /* Search mode: a search field in place of the title, and "Nearby" above the chips. */
+  /* Search mode: a full-screen page that cross-fades in, a search field in place of the title, and
+     "Nearby" above the chips. */
   .search, .nearby { display: none; }
-  :host([mode="search"]) .sheet { padding-top: 23px; }   /* 24 minus the 1px border */
+  :host([mode="search"]) .sheet {
+    top: 0;
+    padding-top: 71px;                                    /* 72 minus the 1px border */
+    transform: translateY(var(--drag, 0px));
+    opacity: 0;
+    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 180ms ease;
+  }
+  :host([mode="search"][open]) .sheet { opacity: 1; }
+  :host([mode="search"]) .scrim { transition-duration: 180ms; }
+  :host([mode="search"][open][behind]) .sheet { transform: scale(calc(370 / 402)); opacity: 0.6; }
+  ios-keyboard { display: none; }
+  :host([mode="search"]) ios-keyboard { display: block; }
   :host([mode="search"]) h2 { display: none; }
   :host([mode="search"]) .search { display: flex; }
   :host([mode="search"]) .title { gap: 10px; }
@@ -239,7 +254,8 @@ template.innerHTML = `
     <div class="heading"><h3>Venues</h3></div>
     <ul></ul>
   </div>
-</section>`;
+</section>
+<ios-keyboard></ios-keyboard>`;
 
 export class ExploreSheet extends HTMLElement {
   static observedAttributes = ['selected', 'open', 'behind', 'mode'];
@@ -265,6 +281,13 @@ export class ExploreSheet extends HTMLElement {
       if (btn) this.#emit('select', { id: btn.dataset.id });
     });
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
+    // The keyboard is up while the search field has the focus; return puts it away.
+    const input = $('input'), keyboard = $('ios-keyboard');
+    keyboard.target = input;
+    input.addEventListener('focus', () => keyboard.toggleAttribute('up', this.getAttribute('mode') === 'search'));
+    input.addEventListener('blur', () => keyboard.removeAttribute('up'));
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+    keyboard.addEventListener('done', () => input.blur());
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
   }
 
@@ -281,6 +304,7 @@ export class ExploreSheet extends HTMLElement {
       this.$sheet.setAttribute('aria-label', search ? 'Search' : 'Explore');
     }
     if (name === 'behind') this.$sheet.toggleAttribute('inert', !this.hasAttribute('open') || this.hasAttribute('behind'));
+    if (name === 'open' && !this.hasAttribute('open')) this.shadowRoot.querySelector('input').blur();
     if (name === 'open') {
       const open = this.hasAttribute('open');
       this.$sheet.toggleAttribute('inert', !open || this.hasAttribute('behind'));
@@ -288,9 +312,10 @@ export class ExploreSheet extends HTMLElement {
         this.shadowRoot.querySelector('.chips').scrollLeft = 0;
         const input = this.shadowRoot.querySelector('input');
         input.value = '';
-        // Search mode: the field takes the focus, as on iOS (the keyboard comes up).
-        const target = this.getAttribute('mode') === 'search' ? input : this.shadowRoot.querySelector('.close');
-        setTimeout(() => target.focus({ preventScroll: true, focusVisible: false }), 50);
+        // Search mode: the field takes the focus and the keyboard comes up. Right away, still inside
+        // the tap, so that iOS on a phone shows its keyboard too.
+        if (this.getAttribute('mode') === 'search') input.focus({ preventScroll: true });
+        else setTimeout(() => this.shadowRoot.querySelector('.close').focus({ preventScroll: true, focusVisible: false }), 50);
       }
     }
   }
