@@ -9,10 +9,12 @@
 // Attributes:
 //   selected   id of the current venue
 //   open       boolean; slides the sheet in or out
+//   behind     boolean; a second sheet is on top: this one shrinks to 370px wide and fades to 60%
+//              (Figma "Map - POI"), the iOS stacked-sheet look
 //
 // Events (bubble, composed):
 //   select     detail { id }   a venue was tapped. The page switches the venue and closes the sheet.
-//   category   detail { id }   a chip was tapped (salesforce, sponsors, coffee, restaurants, water)
+//   category   detail { id, label }   a chip was tapped (id: salesforce, sponsors, coffee, restaurants, water)
 //   close                      X button, Escape, tap on the scrim, or swipe down
 
 import { xmark } from './shared/icons.js';
@@ -70,11 +72,16 @@ template.innerHTML = `
     backdrop-filter: blur(12px);
     color: var(--content-base-primary);
     transform: translateY(calc(100% + 32px));
-    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    transform-origin: 50% 0;
+    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 320ms ease;
     will-change: transform;
   }
   :host([open]) .sheet { transform: translateY(var(--drag, 0px)); }
   .sheet.dragging { transition: none; }
+  :host([open][behind]) .sheet {
+    transform: scale(calc(370 / 402));                    /* 370px wide, top edge stays at 64 */
+    opacity: 0.6;
+  }
   .handle {
     position: absolute; left: 0; right: 0; top: 0;
     height: 24px;
@@ -115,8 +122,13 @@ template.innerHTML = `
     margin: -4px -16px;
     padding: 4px 16px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
+    touch-action: pan-x;                                  /* touch scrolls natively; mouse drag is ours */
+    cursor: grab;
   }
+  .chips.dragging { cursor: grabbing; scroll-behavior: auto; }
+  .chips.dragging .chip { pointer-events: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
     all: unset;
@@ -189,9 +201,10 @@ template.innerHTML = `
 </section>`;
 
 export class ExploreSheet extends HTMLElement {
-  static observedAttributes = ['selected', 'open'];
+  static observedAttributes = ['selected', 'open', 'behind'];
 
   #venues = [];
+  #dragged = false;
 
   constructor() {
     super();
@@ -201,9 +214,11 @@ export class ExploreSheet extends HTMLElement {
     this.$list = $('ul');
     $('.close').addEventListener('click', () => this.#emit('close'));
     $('.scrim').addEventListener('click', () => this.#emit('close'));
+    this.#attachChipScroll($('.chips'));
     $('.chips').addEventListener('click', e => {
+      if (this.#dragged) { this.#dragged = false; return; }   // the end of a drag isn't a tap
       const chip = e.target.closest('[data-category]');
-      if (chip) this.#emit('category', { id: chip.dataset.category });
+      if (chip) this.#emit('category', { id: chip.dataset.category, label: chip.textContent.trim() });
     });
     this.$list.addEventListener('click', e => {
       const btn = e.target.closest('button[data-id]');
@@ -213,6 +228,39 @@ export class ExploreSheet extends HTMLElement {
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
   }
 
+  // The chips scroll sideways with touch and trackpads natively. With a mouse, drag them, or use
+  // the wheel: vertical wheel movement scrolls the row sideways.
+  #attachChipScroll(row) {
+    let drag = null;
+    row.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, left: row.scrollLeft, moved: false };
+      this.#dragged = false;
+    });
+    row.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;          // small wobbles still count as a tap
+      if (!drag.moved) { drag.moved = true; row.setPointerCapture(e.pointerId); row.classList.add('dragging'); }
+      row.scrollLeft = drag.left - dx;
+    });
+    const end = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      this.#dragged = drag.moved;
+      drag = null;
+      row.classList.remove('dragging');
+    };
+    row.addEventListener('pointerup', end);
+    row.addEventListener('pointercancel', end);
+    row.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;  // sideways already: native
+      const max = row.scrollWidth - row.clientWidth;
+      if (max <= 0) return;
+      e.preventDefault();
+      row.scrollLeft = Math.min(max, Math.max(0, row.scrollLeft + e.deltaY));
+    }, { passive: false });
+  }
+
   set venues(list) { this.#venues = list ?? []; this.#render(); }
   get venues() { return this.#venues; }
 
@@ -220,9 +268,10 @@ export class ExploreSheet extends HTMLElement {
 
   attributeChangedCallback(name) {
     if (name === 'selected') this.#render();
+    if (name === 'behind') this.$sheet.toggleAttribute('inert', !this.hasAttribute('open') || this.hasAttribute('behind'));
     if (name === 'open') {
       const open = this.hasAttribute('open');
-      this.$sheet.toggleAttribute('inert', !open);
+      this.$sheet.toggleAttribute('inert', !open || this.hasAttribute('behind'));
       if (open) {
         this.shadowRoot.querySelector('.chips').scrollLeft = 0;
         setTimeout(() => this.shadowRoot.querySelector('.close').focus({ preventScroll: true, focusVisible: false }), 50);

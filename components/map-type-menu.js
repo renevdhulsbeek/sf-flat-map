@@ -31,7 +31,7 @@ template.innerHTML = `
   .popover {
     position: absolute;
     /* 8px above and 8px right of the map button (Figma: 64 from the top, 8 from the right). */
-    top: calc(var(--inset-top, 54px) + 34px);
+    top: calc(var(--inset-top, 54px) + 10px);
     right: 8px;
     width: 253px;
     box-sizing: border-box;

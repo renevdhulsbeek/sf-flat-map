@@ -4,7 +4,7 @@ Mobile prototype of the venue map (flat floor plan) with a level switcher. The d
 
 - [Switch venue](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1777-52821): the default map screen
 - [Venue maps - Explore POIs](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=3380-86619): the Explore sheet with categories and venues
-- [Sponsor booths](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1741-47198): the Explore The Map sheet
+- [Map - POI](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=3380-88339): the booth list sheet, stacked on the Explore sheet
 - [POI - Mini sheet](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1978-2287): the selected-booth mini sheet
 - [Sheet to switch level](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=1978-4638): the Venue Levels bottom sheet
 
@@ -38,7 +38,7 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 | `<flat-map>` | Floor plan |
 | `<levels-control>` | Levels control (floating pill on the right) |
 | `<levels-sheet>` | Venue Levels bottom sheet |
-| `<search-sheet>` | Explore The Map bottom sheet (Salesforce and sponsor booths) |
+| `<search-sheet>` | Booth list sheet for a category (Salesforce Booths, Sponsors, …) |
 | `<booth-sheet>` | POI mini sheet for the selected booth |
 | `<tab-bar>` | Navbar (static) |
 | `<tour-player>` | Mini player (plays the guided tour) |
@@ -84,7 +84,7 @@ The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the
 
 ## Guided tour
 
-The mini player at the very top of the screen ([Mini player](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=2399-1923)) plays a guided tour of the prototype: a cursor taps through the real interface, step by step, in step with a voice-over of the narration in [`docs/voice-over-script.md`](docs/voice-over-script.md).
+The mini player at the very top of the screen ([Mini player](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=2399-1923)) plays a guided tour of the prototype: a cursor taps through the real interface, step by step, in step with a voice-over of the narration in [`docs/voice-over-script.md`](docs/voice-over-script.md). The player is hidden for now (`display: none` on `tour-player` in `index.html`); the tour still plays from the Record tour button on `?record`.
 
 - **Player:** the button plays and pauses; the track fills as the tour goes. Play at the start (or after the end) resets the screen first: default venue and level, nothing open, 100% zoom. Touching the prototype while the tour plays pauses it; the button resumes. Pausing pauses the voice-over too.
 - **Sync:** each step plays its clip from `assets/tour/`, and the tour's clock follows the clip, so the cursor waits if the audio loads slowly. After a clip ends, the step runs on to its `duration`. If the browser can't play the audio, the tour runs silently on its own clock.
@@ -121,19 +121,19 @@ To share the tour as a video file, open the prototype with `?record` at the end 
 
 ## Behaviour
 
-- **Explore sheet:** tap the venue pill in the header to open the Explore sheet over a scrim. A row of category chips scrolls sideways: Salesforce Booths and Sponsors open the booth lists (Explore The Map) on that list; Coffee Bars, Restaurants and Water Refills don't do anything yet. Below are the venues at this location, with a blue pin on the current one. Tap a venue to close the sheet, replace the venue name and show that venue's map; the level and the rest of the screen stay the same. Close with the X, Escape, a tap on the scrim or a swipe down on the handle.
+- **Explore sheet:** tap the venue pill in the header to open the Explore sheet over a scrim. A row of category chips scrolls sideways; tapping one opens its list in a second sheet (see Booth lists). Below are the venues at this location, with a blue pin on the current one. Tap a venue to close the sheet, replace the venue name and show that venue's map; the level and the rest of the screen stay the same. Close with the X, Escape, a tap on the scrim or a swipe down on the handle.
 - **Levels control:** shows the current level. Tap the up or down chevron to switch one level without opening a sheet; a chevron turns grey and stops responding when there is no level in that direction. Tap the level number to open the Venue Levels sheet.
 - **Venue Levels sheet:** lists the levels, top first, with the current level in blue. Rows show the level name, or "Level {number}" when a level has no name. Tap a level to close the sheet and update the map and the control. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
 - **Map type popover:** the round map button next to the venue pill opens a popover with Interactive Maps and Venue Maps; Venue Maps, the current type, is blue. Switching isn't built: tapping an item, Escape or a tap outside closes it.
-- **Booth lists:** the Explore The Map sheet, opened from the Salesforce Booths or Sponsors chip in the Explore sheet. Two filter tags switch between Salesforce Booths (the default, made-up booths with a number instead of a logo) and Sponsor Booths (logos, names and booth badges from Figma). The list scrolls underneath the header (title and filter tags), whose background is opaque. A horizontal flick on the list switches too: left for Sponsor Booths, right for Salesforce Booths. Every switch cross-fades the two lists. Close with the X, Escape, a tap outside the sheet or a swipe down on the grabber.
-- **Selecting a booth:** tapping a booth in the Explore The Map sheet closes it, opens the mini sheet with that booth (titled "Salesforce Booth" or "Sponsor Booth", after the list it came from), and selects the booth's level, so the map and Levels control update. The Levels control moves up above the mini sheet. A sponsor booth also gets a location pin on the map, centered over the booth's number on the floor plan with its tip 8px above it; for the logo tiles (booths 101–105) it's centered over the tile, 8px above its top edge. The point is looked up by booth number in the venue's `boothPositions` (the top-center of the number or tile). The pin enters with a jump: it pops out of the booth, rises 20px, lands and rebounds a little (with reduced motion it just appears). It keeps its size and that 8px gap at every zoom and goes away when the mini sheet closes. Salesforce booths don't get a pin yet. Tap the mini sheet's title or flick its grabber up to go back to the list; close it with the X, Escape or a swipe down.
+- **Booth lists:** tapping a category chip in the Explore sheet opens a second sheet on top, titled with the category, and pushes the Explore sheet back (370px wide at 60%, the iOS stacked-sheet look). Salesforce Booths lists made-up booths with a number instead of a logo; Sponsors lists logos, names and booth badges from Figma. Coffee Bars, Restaurants and Water Refills have no places yet and say so. The list scrolls underneath the title, whose background is opaque. Close with the X, Escape, a tap outside the sheet or a swipe down on the handle: the Explore sheet comes back to the front.
+- **Selecting a booth:** tapping a booth in a booth list closes both sheets, opens the mini sheet with that booth (titled "Salesforce Booth" or "Sponsor Booth", after the list it came from), and selects the booth's level, so the map and Levels control update. The Levels control moves up above the mini sheet. A sponsor booth also gets a location pin on the map, centered over the booth's number on the floor plan with its tip 8px above it; for the logo tiles (booths 101–105) it's centered over the tile, 8px above its top edge. The point is looked up by booth number in the venue's `boothPositions` (the top-center of the number or tile). The pin enters with a jump: it pops out of the booth, rises 20px, lands and rebounds a little (with reduced motion it just appears). It keeps its size and that 8px gap at every zoom and goes away when the mini sheet closes. Salesforce booths don't get a pin yet. Tap the mini sheet's title or flick its grabber up to go back to the list; close it with the X, Escape or a swipe down.
 - **Map zoom and pan:** the map starts at 100%, 16px from the left and right edges and vertically centered (`RAISE` in `components/flat-map.js` moves it off center), and never gets smaller. Double tap zooms in by 75% and moves the tapped point to the center of the screen; a two-finger double tap zooms out by 75% (steps: 100, 175, 250, 300%). Pinch zooms gradually around the fingers and never rotates the map. Zoom goes up to 300%. When the map is wider than the screen, press-drag pans it, but its edges never come more than 16px inside the screen; a side that still fits stays centered. With a mouse: double-click zooms in, Shift or Alt + double-click zooms out, a trackpad pinch zooms, drag pans.
 
 ## Not in this prototype yet
 
 - Floor plans: only Javits Center - North, Level 4 has a map in Figma, so every other venue and level shows a placeholder. Add the image to the venue's `maps` in `data/event.json` (keyed by level number) when it's ready.
 - All venues share the same levels for now.
-- Salesforce booths have no position on the map, so they don't get a pin; the Explore The Map sheet has no search field.
+- Salesforce booths have no position on the map, so they don't get a pin; the booth lists have no search field.
 - The Figma search screen has a scrim behind the sheet; it's left out to match the Venue Levels sheet.
 - The tab bar doesn't do anything yet.
 - The transition when switching levels is marked TBD in Figma; the map cross-fades for now.

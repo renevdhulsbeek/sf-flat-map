@@ -103,19 +103,21 @@
   @media (max-width: 500px), (hover: none) and (pointer: coarse) { .status-bar, .dynamic-island { display: none; } }
 
   /* Guided tour: the mini player at the very top (Figma Mini player: 24px from the sides, 6px
-     under the status bar), and the cursor over everything but the Dynamic Island. */
+     under the status bar), and the cursor over everything but the Dynamic Island.
+     The player is hidden for now; the tour still runs from ?record. Delete `display: none` to
+     bring it back, and move the header (and the map type popover) 24px down again. */
   tour-player {
+    display: none;
     position: absolute;
     top: calc(var(--inset-top) + 6px);
     left: 24px; right: 24px;
     z-index: 30;
   }
   tour-cursor { z-index: 950; }
-  /* Figma Header (3380:84618): 16px from the sides. In Figma it sits 18px under the status bar;
-     here it's 12px under the tour's mini player. */
+  /* Figma Header (3380:84618): 16px from the sides, 18px under the status bar. */
   venue-header {
     position: absolute;
-    top: calc(var(--inset-top) + 42px);
+    top: calc(var(--inset-top) + 18px);
     left: 16px; right: 16px;
     z-index: 2;
   }
@@ -223,14 +225,13 @@
   const closePois = () => { pois.removeAttribute('open'); header.removeAttribute('expanded'); header.focus({ focusVisible: false }); };
   header.addEventListener('venueclick', openPois);
   pois.addEventListener('close', closePois);
-  // Salesforce Booths and Sponsors open the booth lists (Figma: Sponsors triggers a second sheet,
-  // not built yet). The other chips don't do anything yet.
+  // A category chip opens its list in a second sheet on top, and the Explore sheet steps back
+  // (iOS stacked sheets, Figma "Map - POI"). Only Salesforce Booths and Sponsors have places yet.
   pois.addEventListener('category', e => {
-    const view = { salesforce: 'salesforce', sponsors: 'sponsors' }[e.detail.id];
-    if (!view) return;
-    pois.removeAttribute('open'); header.removeAttribute('expanded');
-    explore.view = view;
-    openExplore();
+    explore.view = e.detail.id;
+    explore.setAttribute('heading', e.detail.label);
+    pois.setAttribute('behind', '');
+    explore.setAttribute('open', '');
   });
   pois.addEventListener('select', e => {
     // Replace the title and update the map; the level and everything else stay the same.
@@ -271,11 +272,17 @@
     header.mapButton.focus({ focusVisible: false });
   });
 
-  // Explore The Map sheet (booth lists): opens from the Salesforce Booths and Sponsors chips.
+  // Booth list sheet: opens from a category chip, on top of the Explore sheet. Closing it brings
+  // the Explore sheet back to the front; when it was opened on its own (back from the booth mini
+  // sheet), closing it goes back to the map.
   explore.salesforce = booths.salesforce;
   explore.sponsors = booths.sponsors;
   const openExplore = () => { closeBooth(); explore.setAttribute('open', ''); };
-  const closeExplore = () => { explore.removeAttribute('open'); header.focus({ focusVisible: false }); };
+  const closeExplore = () => {
+    explore.removeAttribute('open');
+    if (pois.hasAttribute('behind')) pois.removeAttribute('behind');
+    else header.focus({ focusVisible: false });
+  };
   explore.addEventListener('close', closeExplore);
 
   // Booth mini sheet: tapping a booth closes Explore The Map, opens the mini sheet and selects
@@ -289,6 +296,7 @@
   explore.addEventListener('select', e => {
     const { booth, category } = e.detail;
     explore.removeAttribute('open');
+    pois.removeAttribute('open'); pois.removeAttribute('behind'); header.removeAttribute('expanded');
     boothSheet.heading = category === 'sponsors' ? 'Sponsor Booth' : 'Salesforce Booth';
     boothSheet.booth = booth;
     boothSheet.setAttribute('open', '');
@@ -343,7 +351,7 @@
       },
       // Every tour starts from the same screen: default venue and level, nothing open, 100%.
       reset() {
-        pois.removeAttribute('open'); header.removeAttribute('expanded');
+        pois.removeAttribute('open'); pois.removeAttribute('behind'); header.removeAttribute('expanded');
         mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
         sheet.removeAttribute('open');
         explore.removeAttribute('open'); explore.view = 'salesforce';
