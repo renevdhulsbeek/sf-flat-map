@@ -1,5 +1,5 @@
 // <venue-header> — the header at the top of the map screen (Figma node 3380:84618): a frosted pill
-// with a magnifier, the venue name and a chevron (Figma "Explore", 3440:95638), and a round map button next
+// with the venue name and a list icon (Figma "Search", 3380:84708), and a round map button next
 // to it. On the interactive map
 // (mode="search", Figma node 3380:82089) the pill becomes a "Search on map" field instead.
 //
@@ -14,7 +14,7 @@
 //   searchclick  the search field was tapped (search mode) → open the Explore sheet in search mode
 //   mapclick     the map button was tapped → open the map type popover
 
-import { mapSymbol, magnifyingGlass, chevronDown } from './shared/icons.js';
+import { mapSymbol, magnifyingGlass, listBullet } from './shared/icons.js';
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -55,7 +55,7 @@ template.innerHTML = `
     line-height: 20px;
   }
   .icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
-  .chevron { width: 18px; height: 20px; flex: none; display: grid; place-items: center; }   /* chevron.down 16pt */
+  .list { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }   /* list.bullet 18pt */
   .map {
     width: 48px;
     flex: none;
@@ -66,11 +66,12 @@ template.innerHTML = `
   }
   /* Only the map button shrinks when pressed; the venue pill and search field don't. */
   .map:active { transform: scale(0.92); }
-  /* Both modes start with the magnifier. Search mode shows the placeholder at 40% instead of the
-     venue name, on white at 80%. */
+  /* Venue mode: the name, then the list icon. Search mode: the magnifier and the placeholder at 40%
+     instead, on white at 80%. */
+  :host(:not([mode="search"])) .glass { display: none; }
   .placeholder { display: none; }
   :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: text; }   /* no token */
-  :host([mode="search"]) :is(.name, .chevron) { display: none; }
+  :host([mode="search"]) :is(.name, .list) { display: none; }
   :host([mode="search"]) .placeholder { display: block; }
   .placeholder {
     opacity: 0.4;
@@ -82,7 +83,7 @@ template.innerHTML = `
   }
 </style>
 <button class="venue" type="button" aria-haspopup="dialog" aria-expanded="false">
-  <span class="icon glass">${magnifyingGlass}</span><span class="name"></span><span class="chevron" aria-hidden="true">${chevronDown}</span><span class="placeholder">Search on map</span>
+  <span class="icon glass">${magnifyingGlass}</span><span class="name"></span><span class="list" aria-hidden="true">${listBullet}</span><span class="placeholder">Search on map</span>
 </button>
 <button class="map" type="button" aria-label="Map type" aria-haspopup="menu" aria-expanded="false">
   <span class="icon">${mapSymbol}</span>
