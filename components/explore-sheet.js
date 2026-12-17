@@ -7,6 +7,8 @@
 // the close button in place of the title, and a "Nearby" heading over the chips. The keyboard comes
 // up with it (<ios-keyboard> in the drawn phone; iOS's own on a phone) and goes down when the field
 // loses focus or on return. Everything else (chips, venues, stacking, closing) works the same.
+// Once the keyboard is up, the placeholder's second word types itself, waits 3 seconds, backspaces
+// and types the next one: Sessions, Sponsors, Workshops, Experiences, round and round.
 // Typing doesn't filter anything yet.
 //
 // Properties:
@@ -40,6 +42,16 @@ const CATEGORIES = [
   { id: 'restaurants', label: 'Restaurants', src: 'explore/restaurants.png', box: 32, size: 32 },
   { id: 'water', label: 'Water Refills', src: 'explore/drinks.png', box: 32, crop: [24, 29, -92.93, -29.38, 197.68, 161.32] },
 ];
+
+// The search placeholder: "Search " and a word that types itself, then is erased for the next.
+const SEARCH_WORDS = ['Sessions', 'Sponsors', 'Workshops', 'Experiences'];
+const TYPING = {
+  start: 320,       // the keyboard's slide up (260ms), and a beat
+  type: 50,         // per character typed
+  erase: 28,        // per character backspaced: faster, like holding delete
+  hold: 3000,       // a whole word stays this long
+  gap: 160,         // between erasing one word and typing the next
+};
 
 const chipImage = ({ src, box, size, crop }) => {
   const url = asset(src);
@@ -243,7 +255,7 @@ template.innerHTML = `
   <div class="handle"><img src="${asset('drawer-handle.svg')}" width="40" height="3" alt=""></div>
   <div class="title">
     <h2 id="title">Explore</h2>
-    <label class="search"><span class="glass">${magnifyingGlass}</span><input type="search" placeholder="Search Sponsors" aria-label="Search" enterkeyhint="search" autocomplete="off"></label>
+    <label class="search"><span class="glass">${magnifyingGlass}</span><input type="search" placeholder="Search Sponsors" aria-label="Search sessions, sponsors, workshops and experiences" enterkeyhint="search" autocomplete="off"></label>
     <button class="close" type="button" aria-label="Close">${xmark}</button>
   </div>
   <div class="nearby"><h3>Nearby</h3></div>
@@ -261,6 +273,7 @@ export class ExploreSheet extends HTMLElement {
   static observedAttributes = ['selected', 'open', 'behind', 'mode'];
 
   #venues = [];
+  #typing = 0;      // bumps to stop the placeholder animation that's running
 
   constructor() {
     super();
@@ -304,7 +317,7 @@ export class ExploreSheet extends HTMLElement {
       this.$sheet.setAttribute('aria-label', search ? 'Search' : 'Explore');
     }
     if (name === 'behind') this.$sheet.toggleAttribute('inert', !this.hasAttribute('open') || this.hasAttribute('behind'));
-    if (name === 'open' && !this.hasAttribute('open')) this.shadowRoot.querySelector('input').blur();
+    if (name === 'open' && !this.hasAttribute('open')) { this.shadowRoot.querySelector('input').blur(); this.#typing++; }
     if (name === 'open') {
       const open = this.hasAttribute('open');
       this.$sheet.toggleAttribute('inert', !open || this.hasAttribute('behind'));
@@ -314,10 +327,31 @@ export class ExploreSheet extends HTMLElement {
         input.value = '';
         // Search mode: the field takes the focus and the keyboard comes up. Right away, still inside
         // the tap, so that iOS on a phone shows its keyboard too.
-        if (this.getAttribute('mode') === 'search') input.focus({ preventScroll: true });
+        if (this.getAttribute('mode') === 'search') { input.focus({ preventScroll: true }); this.#animatePlaceholder(input); }
         else setTimeout(() => this.shadowRoot.querySelector('.close').focus({ preventScroll: true, focusVisible: false }), 50);
       }
     }
+  }
+
+  // Types the placeholder's second word, holds it, backspaces it and types the next, until the
+  // page closes. With reduced motion the whole word just changes every 3 seconds.
+  async #animatePlaceholder(input) {
+    const run = ++this.#typing;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const alive = () => run === this.#typing;
+    const show = word => { input.placeholder = `Search ${word}`; };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    show('');
+    await wait(TYPING.start);
+    for (let i = 0; alive(); i = (i + 1) % SEARCH_WORDS.length) {
+      const word = SEARCH_WORDS[i];
+      if (still) { show(word); await wait(TYPING.hold); continue; }
+      for (let n = 1; n <= word.length && alive(); n++) { show(word.slice(0, n)); await wait(TYPING.type); }
+      await wait(TYPING.hold);
+      for (let n = word.length - 1; n >= 0 && alive(); n--) { show(word.slice(0, n)); await wait(TYPING.erase); }
+      await wait(TYPING.gap);
+    }
+    if (!this.hasAttribute('open')) show('Sponsors');      // the resting text, for the next open
   }
 
   #render() {
