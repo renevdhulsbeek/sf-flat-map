@@ -9,8 +9,8 @@
 //   map-expanded   boolean; the map type popover is open (sets aria-expanded on the map button)
 //
 // Events (bubble, composed):
-//   venueclick   the venue pill was tapped → open the Explore sheet (not in search mode; search
-//                isn't built yet)
+//   venueclick   the venue pill was tapped → open the Explore sheet
+//   searchclick  the search field was tapped (search mode) → open the Explore sheet in search mode
 //   mapclick     the map button was tapped → open the map type popover
 
 import { listBullet, mapSymbol, magnifyingGlass } from './shared/icons.js';
@@ -66,8 +66,7 @@ template.innerHTML = `
   .map:active { transform: scale(0.92); }
   /* Search mode: magnifier, then the placeholder at 40%, on white at 80%. */
   .search { display: none; }
-  :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: default; }   /* no token */
-  :host([mode="search"]) .venue:active { transform: none; }
+  :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: text; }   /* no token */
   :host([mode="search"]) .name, :host([mode="search"]) .venue > .icon { display: none; }
   :host([mode="search"]) .search { display: contents; }
   .placeholder {
@@ -98,7 +97,7 @@ export class VenueHeader extends HTMLElement {
     this.$map = this.shadowRoot.querySelector('.map');
     const fire = type => () => this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true }));
     this.$button.addEventListener('click', () => {
-      if (this.getAttribute('mode') !== 'search') fire('venueclick')();
+      fire(this.getAttribute('mode') === 'search' ? 'searchclick' : 'venueclick')();
     });
     this.$map.addEventListener('click', fire('mapclick'));
   }
@@ -108,9 +107,8 @@ export class VenueHeader extends HTMLElement {
     else if (name === 'map-expanded') this.$map.setAttribute('aria-expanded', String(value !== null));
     else if (name === 'mode') {
       const search = value === 'search';
-      this.$button.toggleAttribute('aria-haspopup', !search);
-      if (search) { this.$button.setAttribute('aria-label', 'Search on map'); this.$button.removeAttribute('aria-expanded'); }
-      else { this.$button.removeAttribute('aria-label'); this.$button.setAttribute('aria-haspopup', 'dialog'); this.$button.setAttribute('aria-expanded', 'false'); }
+      if (search) this.$button.setAttribute('aria-label', 'Search on map');
+      else this.$button.removeAttribute('aria-label');
     }
     else this.$venue.textContent = value ?? '';
   }

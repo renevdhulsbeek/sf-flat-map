@@ -2,12 +2,17 @@
 // Opens from the venue pill in the header, over a scrim. A row of category chips scrolls sideways
 // (Salesforce Booths, Sponsors, Coffee Bars, Restaurants, Water Refills), and below it the venues
 // at this location; the current venue has a blue pin.
+// On Interactive Maps it opens from the search field instead (mode="search", Figma node 3380:82274,
+// screen "Map - Explore"): the title row becomes a search field with the close button, and the chips
+// get a "Nearby" heading. Everything else (chips, venues, stacking, closing) works the same.
+// Typing doesn't filter anything yet.
 //
 // Properties:
 //   venues     [{ id, name }]
 //
 // Attributes:
 //   selected   id of the current venue
+//   mode       "explore" (default) or "search"
 //   open       boolean; slides the sheet in or out
 //   behind     boolean; a second sheet is on top: this one shrinks to 370px wide and fades to 60%
 //              (Figma "Map - POI"), the iOS stacked-sheet look
@@ -17,7 +22,7 @@
 //   category   detail { id, label }   a chip was tapped (id: salesforce, sponsors, coffee, restaurants, water)
 //   close                      X button, Escape, tap on the scrim, or swipe down
 
-import { xmark } from './shared/icons.js';
+import { xmark, magnifyingGlass } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { attachDragScroll } from './shared/drag-scroll.js';
 
@@ -181,6 +186,41 @@ template.innerHTML = `
     font-weight: var(--type-weight-semibold);
     line-height: 20px;                                    /* menus/menu-items/title-line-height */
   }
+  /* Search mode: a search field in place of the title, and "Nearby" above the chips. */
+  .search, .nearby { display: none; }
+  :host([mode="search"]) .sheet { padding-top: 23px; }   /* 24 minus the 1px border */
+  :host([mode="search"]) h2 { display: none; }
+  :host([mode="search"]) .search { display: flex; }
+  :host([mode="search"]) .title { gap: 10px; }
+  :host([mode="search"]) .nearby { display: flex; }
+  :host([mode="search"]) .nearby + .chips { margin-top: -10px; }   /* 10px under the heading, not 16 */
+  .search {
+    flex: 1 0 0; min-width: 0;
+    box-sizing: border-box;
+    height: 48px;
+    align-items: center; gap: var(--space-4);
+    padding: 0 15px;                                      /* 16 minus the 1px border */
+    border-radius: var(--radius-xx-large);
+    background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 2px 8px 0 var(--elevation-2-2-color);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    cursor: text;
+  }
+  /* No focus ring, as in Figma: the field opens focused and the caret shows it. */
+  .search .glass { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+  .search input {
+    all: unset;
+    flex: 1; min-width: 0;
+    color: var(--content-base-primary);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    font-size: 16px;                                      /* no token: Salesforce Sans Semibold 16/20 */
+    line-height: 20px;
+  }
+  .search input::placeholder { color: var(--content-base-primary); opacity: 0.4; }
+  .nearby { flex: none; height: 40px; align-items: center; }
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 </style>
 <div class="scrim"></div>
@@ -188,8 +228,10 @@ template.innerHTML = `
   <div class="handle"><img src="${asset('drawer-handle.svg')}" width="40" height="3" alt=""></div>
   <div class="title">
     <h2 id="title">Explore</h2>
+    <label class="search"><span class="glass">${magnifyingGlass}</span><input type="search" placeholder="Search Sponsors" aria-label="Search" enterkeyhint="search" autocomplete="off"></label>
     <button class="close" type="button" aria-label="Close">${xmark}</button>
   </div>
+  <div class="nearby"><h3>Nearby</h3></div>
   <div class="chips" role="group" aria-label="Categories">
     ${CATEGORIES.map(c => `<button class="chip" type="button" data-category="${c.id}">${chipImage(c)}${c.label}</button>`).join('')}
   </div>
@@ -200,7 +242,7 @@ template.innerHTML = `
 </section>`;
 
 export class ExploreSheet extends HTMLElement {
-  static observedAttributes = ['selected', 'open', 'behind'];
+  static observedAttributes = ['selected', 'open', 'behind', 'mode'];
 
   #venues = [];
 
@@ -233,13 +275,22 @@ export class ExploreSheet extends HTMLElement {
 
   attributeChangedCallback(name) {
     if (name === 'selected') this.#render();
+    if (name === 'mode') {
+      const search = this.getAttribute('mode') === 'search';
+      this.$sheet.removeAttribute('aria-labelledby');
+      this.$sheet.setAttribute('aria-label', search ? 'Search' : 'Explore');
+    }
     if (name === 'behind') this.$sheet.toggleAttribute('inert', !this.hasAttribute('open') || this.hasAttribute('behind'));
     if (name === 'open') {
       const open = this.hasAttribute('open');
       this.$sheet.toggleAttribute('inert', !open || this.hasAttribute('behind'));
       if (open) {
         this.shadowRoot.querySelector('.chips').scrollLeft = 0;
-        setTimeout(() => this.shadowRoot.querySelector('.close').focus({ preventScroll: true, focusVisible: false }), 50);
+        const input = this.shadowRoot.querySelector('input');
+        input.value = '';
+        // Search mode: the field takes the focus, as on iOS (the keyboard comes up).
+        const target = this.getAttribute('mode') === 'search' ? input : this.shadowRoot.querySelector('.close');
+        setTimeout(() => target.focus({ preventScroll: true, focusVisible: false }), 50);
       }
     }
   }

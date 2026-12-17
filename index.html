@@ -224,10 +224,12 @@
   sheet.levels = site.levels;
   render();
 
-  // Explore sheet (venues and category chips): opens from the venue pill in the header.
+  // Explore sheet (venues and category chips): opens from the venue pill in the header, or on
+  // Interactive Maps from the search field, where it shows a search field at the top.
   const openPois = () => { closeBooth(); pois.setAttribute('open', ''); header.setAttribute('expanded', ''); };
   const closePois = () => { pois.removeAttribute('open'); header.removeAttribute('expanded'); header.focus({ focusVisible: false }); };
   header.addEventListener('venueclick', openPois);
+  header.addEventListener('searchclick', openPois);
   pois.addEventListener('close', closePois);
   // A category chip opens its list in a second sheet on top, and the Explore sheet steps back
   // (iOS stacked sheets, Figma "Map - POI"). Only Salesforce Booths and Sponsors have places yet.
@@ -279,6 +281,7 @@
     streets.hidden = !interactive;
     if (interactive) streets.centre();
     header.setAttribute('mode', interactive ? 'search' : 'venue');
+    pois.setAttribute('mode', interactive ? 'search' : 'explore');
     mapTypes.setAttribute('selected', type);
   };
   mapTypes.addEventListener('select', e => {
@@ -315,6 +318,8 @@
   }
   explore.addEventListener('select', e => {
     const { booth, category } = e.detail;
+    // Booths are shown on the floor plan, so a booth picked on Interactive Maps goes to Venue Maps.
+    if (screen.dataset.map === 'interactive') setMapType('venue');
     explore.removeAttribute('open');
     pois.removeAttribute('open'); pois.removeAttribute('behind'); header.removeAttribute('expanded');
     boothSheet.heading = category === 'sponsors' ? 'Sponsor Booth' : 'Salesforce Booth';
