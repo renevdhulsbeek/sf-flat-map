@@ -26,18 +26,20 @@
 //
 // Events (bubble, composed):
 //   close   X button, Escape, or swipe down on the handle
+//   sessionselect {place}   a My Agenda card was tapped (anywhere but its buttons): show that place
 //
 // The walking-time, favourite and share buttons don't do anything yet. "Add to agenda" toggles to
 // "Added" (Figma Toggle button, Selected state). On My Agenda the pills switch between the sessions
 // near you and today's (Today first, as in Figma). There's no backdrop: the map stays usable.
 
-import { xmark, heartFill, figureWalk, squareArrowUp, bookmarkFill, checkmark } from './shared/icons.js';
+import { xmark, heartFill, figureWalk, squareArrowUp } from './shared/icons.js';
 import { attachScrollbar } from './shared/scrollbar.js';
 
 // The sheet's lowest resting height: title, venue and the walking-time button (Figma 3380:83504).
 const MIN_HEIGHT = 168;
 const HANDLE = new URL('../assets/drawer-handle.svg', import.meta.url).href;
 const PLUS = new URL('../assets/interactive/add-to-agenda.svg', import.meta.url).href;
+const CHECK = new URL('../assets/interactive/added-check.svg', import.meta.url).href;
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -174,12 +176,20 @@ template.innerHTML = `
   }
   /* Card / Entity */
   .card {
+    position: relative;
     display: flex; flex-direction: column; gap: var(--space-16);
     padding: var(--space-16);
     border-radius: var(--radius-x-large);
     background: var(--surface-base-primary-default);
     box-shadow: var(--elevation-1-1-x) var(--elevation-1-1-y) var(--elevation-1-1-blur) var(--elevation-1-1-spread) var(--elevation-1-1-color);
   }
+  /* A My Agenda card opens its place: the title's button stretches over the whole card, with the
+     card's own buttons above it. */
+  .open { all: unset; cursor: pointer; }
+  .open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .card:has(.open) { cursor: pointer; }
+  .card:has(.open:focus-visible) { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+  .card .card-actions > * { position: relative; z-index: 1; }   /* beats .toggle's all: unset */
   .info { display: flex; flex-direction: column; gap: var(--space-8); color: var(--content-base-primary); }
   .badge {
     align-self: flex-start;
@@ -230,6 +240,8 @@ template.innerHTML = `
     line-height: 20px;
     letter-spacing: -0.2px;
   }
+  /* Selected (Figma 3439:95282): light blue fill, no outline, check and blue label. */
+  .toggle[aria-pressed="true"] { background: var(--surface-base-secondary); border-color: var(--surface-base-secondary); }
   .toggle[aria-pressed="true"] .text { color: var(--content-accent-primary-default); }
   /* My Agenda: the Nearby and Today pills; the current one is blue. */
   .tabs { display: none; gap: var(--space-8); }
@@ -264,7 +276,7 @@ template.innerHTML = `
     font-size: 14px;
     line-height: 20px;
   }
-  /* The agenda cards' favourite: a white 36px circle with a pink heart. */
+  /* Every card's favourite (Figma 3436:95078): a white 36px circle, light blue outline, pink heart. */
   .fav {
     all: unset;
     margin-left: auto;
@@ -279,14 +291,6 @@ template.innerHTML = `
   }
   .fav svg { width: 16px; height: 15px; }
   .fav:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
-  .bookmark {
-    margin-left: auto;
-    width: 28px; height: 28px; flex: none;
-    display: grid; place-items: center;
-    border-radius: 99px;
-    background: #f38436;                                  /* no token: Figma fill */
-    color: #fff;
-  }
 </style>
 <div class="scrim"></div>
 <section class="sheet" role="dialog" aria-modal="false" aria-labelledby="name">
@@ -314,16 +318,18 @@ template.innerHTML = `
   </div>
 </section>`;
 
-// "Add to agenda" (Toggle button): off shows a plus, on a check and "Added" in blue.
+// "Add to agenda" (Toggle button, Figma 1978:3370): off is white with a plus; on (Selected) is light
+// blue with a check and a blue label. The label stays "Add to agenda" on My Agenda's cards (Figma
+// 3439:95282) and reads "Added" on a place's card.
 function setAdded(toggle, added) {
   toggle.setAttribute('aria-pressed', String(added));
-  toggle.querySelector('.icon').innerHTML = added ? checkmark : `<img src="${PLUS}" width="20" height="20" alt="">`;
-  toggle.querySelector('.text').textContent = added ? 'Added' : 'Add to agenda';
+  toggle.querySelector('.icon').innerHTML = `<img src="${added ? CHECK : PLUS}" width="20" height="20" alt="">`;
+  toggle.querySelector('.text').textContent = added && !toggle.dataset.keepLabel ? 'Added' : 'Add to agenda';
 }
 
 // Card / Entity for a session: badge, title, details, and "Add to agenda". On the right, the
-// place sheet's orange bookmark or the agenda's favourite button.
-function card({ badge, title, details }, trailing) {
+// favourite button (on a place's card it replaced the orange bookmark).
+function card({ badge, title, details, place }, onAgenda) {
   const el = document.createElement('article');
   el.className = 'card';
   el.innerHTML = `
@@ -333,14 +339,20 @@ function card({ badge, title, details }, trailing) {
     </div>
     <div class="card-actions">
       <button class="toggle" type="button" aria-pressed="false"><span class="icon"></span><span class="text"></span></button>
-      ${trailing === 'favourite'
-        ? `<button class="fav" type="button" aria-label="Favourite">${heartFill}</button>`
-        : `<span class="bookmark" aria-hidden="true">${bookmarkFill}</span>`}
+      <button class="fav" type="button" aria-label="Favourite">${heartFill}</button>
     </div>`;
   el.querySelector('.badge').textContent = badge;
-  el.querySelector('h4').textContent = title;
+  const h4 = el.querySelector('h4');
+  if (place && onAgenda) {
+    const open = Object.assign(document.createElement('button'), { type: 'button', className: 'open', textContent: title });
+    open.dataset.place = place;
+    h4.append(open);
+  } else h4.textContent = title;
   el.querySelector('.meta p').textContent = details;
-  setAdded(el.querySelector('.toggle'), false);
+  // Sessions on My Agenda are already added.
+  const toggle = el.querySelector('.toggle');
+  if (onAgenda) toggle.dataset.keepLabel = 'true';
+  setAdded(toggle, onAgenda);
   return el;
 }
 
@@ -366,7 +378,9 @@ export class PlaceSheet extends HTMLElement {
     attachScrollbar($('.scroll'), { bottom: 24 });
     $('.cards').addEventListener('click', e => {
       const t = e.target.closest('.toggle');
-      if (t) setAdded(t, t.getAttribute('aria-pressed') !== 'true');
+      if (t) { setAdded(t, t.getAttribute('aria-pressed') !== 'true'); return; }
+      const open = e.target.closest('.open');
+      if (open) this.dispatchEvent(new CustomEvent('sessionselect', { bubbles: true, composed: true, detail: { place: open.dataset.place } }));
     });
     $('.tabs').addEventListener('click', e => {
       const tab = e.target.closest('[data-tab]');
@@ -470,7 +484,7 @@ export class PlaceSheet extends HTMLElement {
         : on[0] === 'nearby' ? 'Nothing on your agenda nearby.' : 'Nothing on your agenda yet.';
       $('.upcoming').hidden = false;
       this.$sheet.classList.add('tall');
-      $('.cards').replaceChildren(...(sessions.length ? sessions.map(s => card(s, 'favourite'))
+      $('.cards').replaceChildren(...(sessions.length ? sessions.map(s => card(s, true))
         : [Object.assign(document.createElement('p'), { className: 'empty', textContent: empty })]));
       return;
     }
@@ -479,7 +493,7 @@ export class PlaceSheet extends HTMLElement {
     const u = p.upcoming;
     $('.upcoming').hidden = !u;
     this.$sheet.classList.toggle('tall', !!u);
-    $('.cards').replaceChildren(...(u ? [card(u, 'bookmark')] : []));
+    $('.cards').replaceChildren(...(u ? [card(u, false)] : []));
   }
 
   // Back to the floating card at once (a new place or the agenda).

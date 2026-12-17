@@ -332,6 +332,13 @@
     streets.setAttribute('sheet-open', '');
   });
   placeSheet.addEventListener('close', closePlace);
+  // A My Agenda card: the sheet goes down, then comes back up with the session's place, its pin selected.
+  placeSheet.addEventListener('sessionselect', e => {
+    const place = streets.place(e.detail.place);
+    if (!place) return;
+    closePlace();
+    setTimeout(() => openPlace(place), 340);              // the sheet's 320ms slide down
+  });
 
   // Reset zoom: shows while the floor plan is zoomed in (and maybe panned); tapping it zooms back
   // out to 100%, and the button goes away again.
