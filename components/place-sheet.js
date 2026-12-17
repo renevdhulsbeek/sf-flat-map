@@ -216,7 +216,7 @@ ${closeButtonStyles}
   .meta p {
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
     font-size: 14px;                                      /* body/small */
-    line-height: 20px;
+    line-height: 22px;                                    /* about 160% */
   }
   .card-actions { display: flex; align-items: center; gap: var(--space-8); }
   /* Toggle button, S, White flat */
