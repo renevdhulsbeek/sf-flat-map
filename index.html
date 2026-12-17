@@ -133,6 +133,40 @@
   }
   /* While the booth mini sheet is open, the control moves up to sit above it (Figma POI - Mini sheet). */
   .screen.booth-open levels-control { bottom: calc(var(--inset-bottom) + 197px); }
+  /* Reset zoom (Figma "Centre", 3409:92479): bottom left, level with the bottom of the levels
+     control, only while the floor plan is zoomed in. Tapping it zooms back out to 100%. */
+  .reset-zoom {
+    all: unset;
+    box-sizing: border-box;
+    position: absolute;
+    left: 16px;
+    bottom: calc(var(--inset-bottom) + 120px);            /* top at 706 in the 874px Figma frame */
+    z-index: 2;
+    width: 48px; height: 48px;
+    display: grid; place-items: center;
+    border-radius: 16px;                                  /* no token */
+    background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
+    border: 1px solid var(--surface-base-primary-default);
+    box-shadow: 0 2px 8px 0 var(--elevation-2-2-color);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: opacity 200ms ease, transform 200ms ease, bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  /* The blue dot: 12px with an 8px ring of the same blue at 16%. */
+  .reset-zoom::before {
+    content: '';
+    box-sizing: border-box;
+    width: 28px; height: 28px;
+    border-radius: 99px;
+    background: var(--content-accent-primary-default) padding-box;
+    border: 8px solid rgba(38, 84, 255, 0.16);            /* no token: #2654ff at 16% */
+  }
+  .reset-zoom:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+  .reset-zoom:active { transform: scale(0.92); }
+  .reset-zoom[hidden] { display: grid; opacity: 0; transform: scale(0.8); pointer-events: none; visibility: hidden; transition: opacity 200ms ease, transform 200ms ease, visibility 0s 200ms; }
+  .screen.booth-open .reset-zoom { bottom: calc(var(--inset-bottom) + 195px); }
+  .screen[data-map="interactive"] .reset-zoom { display: none; }
   tab-bar {
     position: absolute;
     left: 0; right: 0;
@@ -167,6 +201,7 @@
     <flat-map id="map"></flat-map>
     <interactive-map id="streets" hidden></interactive-map>
     <levels-control id="levels"></levels-control>
+    <button class="reset-zoom" id="reset-zoom" type="button" aria-label="Zoom out to the whole map" hidden></button>
     <tab-bar></tab-bar>
     <levels-sheet id="sheet"></levels-sheet>
     <explore-sheet id="pois"></explore-sheet>
@@ -251,6 +286,12 @@
     state.venue = e.detail.id;
     render();
   });
+
+  // Reset zoom: shows while the floor plan is zoomed in (and maybe panned); tapping it zooms back
+  // out to 100%, and the button goes away again.
+  const resetZoom = $('reset-zoom');
+  map.addEventListener('zoomedchange', e => { resetZoom.hidden = !e.detail.zoomed; });
+  resetZoom.addEventListener('click', () => map.resetView());
 
   // Levels sheet: opens from the Levels control.
   const openSheet = () => sheet.setAttribute('open', '');
