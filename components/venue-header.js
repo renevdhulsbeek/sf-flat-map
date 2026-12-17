@@ -1,5 +1,6 @@
 // <venue-header> — the header at the top of the map screen (Figma node 3380:84618): a frosted pill
-// with the venue name and a list icon, and a round map button next to it. On the interactive map
+// with a magnifier and the venue name (Figma "Explore", 3409:94712), and a round map button next
+// to it. On the interactive map
 // (mode="search", Figma node 3380:82089) the pill becomes a "Search on map" field instead.
 //
 // Attributes:
@@ -13,7 +14,7 @@
 //   searchclick  the search field was tapped (search mode) → open the Explore sheet in search mode
 //   mapclick     the map button was tapped → open the map type popover
 
-import { listBullet, mapSymbol, magnifyingGlass } from './shared/icons.js';
+import { mapSymbol, magnifyingGlass } from './shared/icons.js';
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -64,11 +65,12 @@ template.innerHTML = `
   }
   /* Only the map button shrinks when pressed; the venue pill and search field don't. */
   .map:active { transform: scale(0.92); }
-  /* Search mode: magnifier, then the placeholder at 40%, on white at 80%. */
-  .search { display: none; }
+  /* Both modes start with the magnifier. Search mode shows the placeholder at 40% instead of the
+     venue name, on white at 80%. */
+  .placeholder { display: none; }
   :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: text; }   /* no token */
-  :host([mode="search"]) .name, :host([mode="search"]) .venue > .icon { display: none; }
-  :host([mode="search"]) .search { display: contents; }
+  :host([mode="search"]) .name { display: none; }
+  :host([mode="search"]) .placeholder { display: block; }
   .placeholder {
     opacity: 0.4;
     white-space: nowrap;
@@ -79,8 +81,7 @@ template.innerHTML = `
   }
 </style>
 <button class="venue" type="button" aria-haspopup="dialog" aria-expanded="false">
-  <span class="name"></span><span class="icon">${listBullet}</span>
-  <span class="search"><span class="icon glass">${magnifyingGlass}</span><span class="placeholder">Search on map</span></span>
+  <span class="icon glass">${magnifyingGlass}</span><span class="name"></span><span class="placeholder">Search on map</span>
 </button>
 <button class="map" type="button" aria-label="Map type" aria-haspopup="menu" aria-expanded="false">
   <span class="icon">${mapSymbol}</span>
