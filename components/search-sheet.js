@@ -13,7 +13,7 @@
 //   open      boolean; slides the sheet in or out
 //   view      category id: "salesforce" (default), "sponsors", or one without places yet
 //   heading   the title, e.g. "Sponsors"
-//   scrim     boolean; dim what's behind with a scrim and sit 4px higher (72 in the Figma frame)
+//   scrim     boolean; dim what's behind with a scrim and sit 64px from the top (Interactive Maps)
 //   alone     boolean; opened with no sheet behind it (from the booth mini sheet): over the scrim, 64px
 //             from the top
 //
@@ -45,10 +45,9 @@ template.innerHTML = `
     transition: opacity 280ms ease;
   }
   :host(:is([scrim], [alone])[open]) .backdrop { opacity: 1; }
-  :host([scrim]) .sheet { top: calc(var(--inset-top, 54px) + 18px); }
-  /* Opened on its own (back from the booth mini sheet), with no sheet behind it: over the same scrim,
-     64px from the top like the other full sheets. */
-  :host([alone]) .sheet { top: calc(var(--inset-top, 54px) + 10px); }
+  /* Over the scrim (from the search page on Interactive Maps, or on its own back from the booth mini
+     sheet): 64px from the top, like the other full sheets. */
+  :host(:is([scrim], [alone])) .sheet { top: calc(var(--inset-top, 54px) + 10px); }
   .sheet {
     position: absolute;
     left: 0; right: 0; bottom: 0;
