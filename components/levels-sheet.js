@@ -1,4 +1,4 @@
-// <levels-sheet> — the bottom sheet to switch level (Figma node 3380:85096): a floating sheet titled
+// <levels-sheet> — the bottom sheet to switch level (Figma node 3444:95794): a floating sheet titled
 // with the venue's name, listing its levels.
 //
 // Properties:
@@ -18,7 +18,7 @@ import { closeButtonStyles } from './shared/close-button.js';
 import { xmark } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 
-const GRABBER = new URL('../assets/sheet-grabber.svg', import.meta.url).href;
+const HANDLE = new URL('../assets/drawer-handle.svg', import.meta.url).href;
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -30,16 +30,18 @@ template.innerHTML = `
   }
   :host([open]) { pointer-events: auto; }
   .backdrop { position: absolute; inset: 0; }           /* no scrim; catches taps outside the sheet */
-  /* Floats 8px in from the screen's edges, like the place sheet: 386 x 310 with three levels. */
+  /* Floats 8px in from the screen's edges, like the place sheet: 386 x 302 with three levels. The
+     title row, then the list 24px below it. */
   .sheet {
     position: absolute;
     left: 8px; right: 8px;
     bottom: calc(8px + var(--inset-bottom, 0px));
     box-sizing: border-box;
-    padding: 79px 23px 33px;                              /* list at 80, 34 below it (minus the 1px border) */
-    /* Concentric with the screen's corners, as the place sheet (55 - 8 = 47; Figma draws 32). */
+    display: flex; flex-direction: column; gap: var(--space-24);
+    padding: 20px;                                        /* 21 in Figma, minus the 1px border */
+    /* Concentric with the screen's corners, as the place sheet (55 - 8 = 47; Figma draws 40). */
     border-radius: calc(var(--screen-radius, 55px) - 8px);
-    background: rgba(255, 255, 255, 0.96);                /* no token: white at 96% */
+    background: rgba(245, 249, 255, 0.94);                /* no token: #f5f9ff at 94% */
     border: 1px solid var(--surface-base-primary-default);
     box-shadow: 0 4px 24px 0 rgba(3, 45, 96, 0.28);       /* no token */
     -webkit-backdrop-filter: blur(12px);
@@ -52,32 +54,25 @@ template.innerHTML = `
   .sheet.dragging { transition: none; }
   .handle {
     position: absolute; left: 0; right: 0; top: 0;
-    height: 72px;
+    height: 24px;
+    z-index: 1;
     touch-action: none;
     cursor: grab;
   }
-  .grabber {
-    position: absolute;
-    left: 50%; top: 13px;
-    transform: translateX(-50%);
-  }
+  .handle img { position: absolute; left: 50%; top: 5.5px; transform: translateX(-50%); }
+  .title-row { display: flex; align-items: center; gap: 10px; height: 40px; }
   h2 {
-    position: absolute;
-    left: 23px; top: 19px;                                /* 24 / 20 minus the 1px border */
-    right: 79px;
-    height: 40px;
+    flex: 1 0 0; min-width: 0;
     margin: 0;
-    display: flex; align-items: center;
     color: var(--content-base-primary);
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
-    font-size: 18px;                                      /* no token: Avant Garde 18 */
+    font-size: 20px;                                      /* no token: Avant Garde Demi 20 */
     line-height: normal;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     pointer-events: none;
   }
 ${closeButtonStyles}
-  .close { position: absolute; right: 19px; top: 19px; }   /* 20 minus the 1px border */
   ul {
     list-style: none;
     margin: 0; padding: 0;
@@ -118,9 +113,8 @@ ${closeButtonStyles}
 </style>
 <div class="backdrop"></div>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
-  <div class="handle"><img class="grabber" src="${GRABBER}" width="41" height="4" alt=""></div>
-  <h2 id="title">Venue Levels</h2>
-  <button class="close" type="button" aria-label="Close">${xmark}</button>
+  <div class="handle"><img src="${HANDLE}" width="40" height="3" alt=""></div>
+  <div class="title-row"><h2 id="title">Venue Levels</h2><button class="close" type="button" aria-label="Close">${xmark}</button></div>
   <ul></ul>
 </section>`;
 
