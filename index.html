@@ -160,6 +160,7 @@
     <tour-player id="tour"></tour-player>
     <venue-header id="header"></venue-header>
     <venue-menu id="venues"></venue-menu>
+    <map-type-menu id="map-types"></map-type-menu>
     <flat-map id="map"></flat-map>
     <levels-control id="levels"></levels-control>
     <tab-bar></tab-bar>
@@ -188,7 +189,7 @@
   const $ = id => document.getElementById(id);
   const header = $('header'), menu = $('venues'), map = $('map'), control = $('levels'), sheet = $('sheet');
   const explore = $('explore'), boothSheet = $('booth'), screen = document.querySelector('.screen');
-  await Promise.all(['venue-header', 'venue-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
+  await Promise.all(['venue-header', 'venue-menu', 'map-type-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
     .map(n => customElements.whenDefined(n)));
 
   // booth: booth number of the sponsor in the mini sheet, pinned on the map; null when none is.
@@ -253,12 +254,20 @@
     goToLevel(e.detail.number);
   });
 
-  // Explore The Map sheet: opens from the map button in the header.
+  // Map type popover: opens from the map button in the header. Switching map types isn't built yet.
+  const mapTypes = $('map-types');
+  header.addEventListener('mapclick', () => { mapTypes.setAttribute('open', ''); header.setAttribute('map-expanded', ''); });
+  mapTypes.addEventListener('close', () => {
+    mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
+    header.mapButton.focus({ focusVisible: false });
+  });
+
+  // Explore The Map sheet: the map button opens the map type popover now, so nothing on the map
+  // screen opens this sheet until the new Explore design is built.
   explore.salesforce = booths.salesforce;
   explore.sponsors = booths.sponsors;
   const openExplore = () => { closeBooth(); explore.setAttribute('open', ''); };
   const closeExplore = () => { explore.removeAttribute('open'); header.mapButton.focus({ focusVisible: false }); };
-  header.addEventListener('mapclick', openExplore);
   explore.addEventListener('close', closeExplore);
 
   // Booth mini sheet: tapping a booth closes Explore The Map, opens the mini sheet and selects
@@ -327,6 +336,7 @@
       // Every tour starts from the same screen: default venue and level, nothing open, 100%.
       reset() {
         menu.removeAttribute('open'); header.removeAttribute('expanded');
+        mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
         sheet.removeAttribute('open');
         explore.removeAttribute('open'); explore.view = 'salesforce';
         inside(explore, '.panel').scrollTop = 0;

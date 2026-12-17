@@ -3,11 +3,12 @@
 //
 // Attributes:
 //   venue      venue name, e.g. "Javits Center - North"
-//   expanded   boolean; the venue menu is open (sets aria-expanded on the venue pill)
+//   expanded       boolean; the venue menu is open (sets aria-expanded on the venue pill)
+//   map-expanded   boolean; the map type popover is open (sets aria-expanded on the map button)
 //
 // Events (bubble, composed):
 //   venueclick   the venue pill was tapped → open the venue menu
-//   mapclick     the map button was tapped → open Explore The Map
+//   mapclick     the map button was tapped → open the map type popover
 
 import { listBullet, mapSymbol } from './shared/icons.js';
 
@@ -64,12 +65,12 @@ template.innerHTML = `
 <button class="venue" type="button" aria-haspopup="menu" aria-expanded="false">
   <span class="name"></span><span class="icon">${listBullet}</span>
 </button>
-<button class="map" type="button" aria-label="Explore the map" aria-haspopup="dialog">
+<button class="map" type="button" aria-label="Map type" aria-haspopup="menu" aria-expanded="false">
   <span class="icon">${mapSymbol}</span>
 </button>`;
 
 export class VenueHeader extends HTMLElement {
-  static observedAttributes = ['venue', 'expanded'];
+  static observedAttributes = ['venue', 'expanded', 'map-expanded'];
 
   constructor() {
     super();
@@ -84,12 +85,13 @@ export class VenueHeader extends HTMLElement {
 
   attributeChangedCallback(name, _, value) {
     if (name === 'expanded') this.$button.setAttribute('aria-expanded', String(value !== null));
+    else if (name === 'map-expanded') this.$map.setAttribute('aria-expanded', String(value !== null));
     else this.$venue.textContent = value ?? '';
   }
 
   focus(options) { this.$button.focus(options); }
 
-  // The map button, which opens Explore The Map: focus returns here when it closes.
+  // The map button, which opens the map type popover: focus returns here when it closes.
   get mapButton() { return this.$map; }
 }
 
