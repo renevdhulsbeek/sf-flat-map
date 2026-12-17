@@ -10,7 +10,19 @@
 //   venue    venue name, shown before the level ("Javits Center - North, Level 4")
 //
 // Attributes:
-//   open    boolean; slides the sheet in or out
+//   open       boolean; slides the sheet in or out
+//   expanded   boolean, set by the sheet: dragged up to full size (Figma "Map - POI Full sheet",
+//              3439:95124): full width, 64px from the top, over a light scrim
+//   minimized  boolean, set by the sheet: dragged down to its lowest height, 168px (Figma "Map - POI
+//              Detail minimized", 3380:83504)
+//
+// Getters:
+//   sheetTop   the sheet's top in px from the top of the screen, when it's up and not expanded
+//
+// Drag the handle and the sheet follows the finger, between 168px and full size (growing to the full
+// screen width on the way up). Let go and it settles on the nearest of three heights: minimal
+// (168px), the floating card, or full; a flick goes on to the next one. Dragging below the minimal
+// height closes it. A tap on the scrim brings it back to the card.
 //
 // Events (bubble, composed):
 //   close   X button, Escape, or swipe down on the handle
@@ -20,28 +32,45 @@
 // near you and today's (Today first, as in Figma). There's no backdrop: the map stays usable.
 
 import { xmark, heartFill, figureWalk, squareArrowUp, bookmarkFill, checkmark } from './shared/icons.js';
-import { attachSheetDrag } from './shared/sheet-drag.js';
 import { attachScrollbar } from './shared/scrollbar.js';
 
+// The sheet's lowest resting height: title, venue and the walking-time button (Figma 3380:83504).
+const MIN_HEIGHT = 168;
 const HANDLE = new URL('../assets/drawer-handle.svg', import.meta.url).href;
 const PLUS = new URL('../assets/interactive/add-to-agenda.svg', import.meta.url).href;
 
 const template = document.createElement('template');
 template.innerHTML = `
 <style>
+  /* The host covers the screen (for the scrim) but lets taps through; the sheet sits at the bottom.
+     --p runs from 0 (floating card, 8px in) to 1 (full sheet): set while dragging and on snapping. */
   :host {
+    --p: 0;
+    --r: calc(var(--screen-radius, 55px) - 8px);
     position: absolute;
-    left: 8px; right: 8px;
-    bottom: calc(8px + var(--inset-bottom, 0px));
+    inset: 0;
     z-index: 9;
     pointer-events: none;
   }
+  .scrim {
+    position: absolute; inset: 0;
+    background: rgba(3, 45, 96, 0.16);                    /* no token: Figma scrim */
+    opacity: var(--p);
+    transition: opacity 320ms ease;
+  }
+  :host([open][expanded]) .scrim { pointer-events: auto; }
+  :host(:not([open])) .scrim { opacity: 0; }
   .sheet {
-    position: relative;
+    position: absolute;
+    left: calc(8px * (1 - var(--p)));
+    right: calc(8px * (1 - var(--p)));
+    bottom: calc((8px + var(--inset-bottom, 0px)) * (1 - var(--p)));
     box-sizing: border-box;
-    /* Concentric with the screen's corners: the sheet sits 8px in, so 8px less radius (55 - 8 = 47).
-       On a phone the frame's radius is 0, but the display's corners are still about 55. */
-    border-radius: calc(var(--screen-radius, 55px) - 8px);
+    /* Floating: concentric with the screen's corners, 8px in, so 8px less radius (55 - 8 = 47; on a
+       phone the frame has no radius, but the display's corners are still about 55). Full: 40px at
+       the top (Figma), the screen's own at the bottom. */
+    border-radius: calc(var(--r) + (40px - var(--r)) * var(--p)) calc(var(--r) + (40px - var(--r)) * var(--p))
+      calc(var(--r) + 8px * var(--p)) calc(var(--r) + 8px * var(--p));
     background: rgba(245, 249, 255, 0.94);                /* no token: #f5f9ff at 94% */
     border: 1px solid var(--surface-base-primary-default);
     box-shadow: 0 4px 24px 0 rgba(3, 45, 96, 0.28);       /* no token */
@@ -49,17 +78,19 @@ template.innerHTML = `
     backdrop-filter: blur(12px);
     overflow: hidden;
     transform: translateY(calc(100% + 48px));
-    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    --ease: 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    transition: transform var(--ease), left var(--ease), right var(--ease), bottom var(--ease), height var(--ease), border-radius var(--ease);
     will-change: transform;
   }
   :host([open]) .sheet { transform: translateY(var(--drag, 0px)); pointer-events: auto; }
-  .sheet.dragging { transition: none; }
+  :host(.dragging) :is(.sheet, .scrim) { transition: none; }
   /* With an upcoming session the sheet is 352px tall (Figma) and the rest scrolls. */
   .sheet.tall { height: 352px; }
   .scroll {
     box-sizing: border-box;
     height: 100%;
     padding: 19px;                                        /* 20 minus the 1px border */
+    padding-bottom: calc(19px + var(--inset-bottom, 0px) * var(--p));   /* full size: clear the home bar */
     display: flex; flex-direction: column; gap: var(--space-24);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -210,7 +241,7 @@ template.innerHTML = `
     background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
     border: 1px solid rgba(255, 255, 255, 0.8);
     box-shadow: 0 1px 4px 0 rgba(3, 45, 96, 0.24);        /* no token */
-    color: var(--content-accent-primary-default);
+    color: var(--content-base-primary);                   /* #032d60; Figma has blue, changed on request */
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
     font-size: 15px;                                      /* no token: Salesforce Sans Semibold 15 */
@@ -255,6 +286,7 @@ template.innerHTML = `
     color: #fff;
   }
 </style>
+<div class="scrim"></div>
 <section class="sheet" role="dialog" aria-modal="false" aria-labelledby="name">
   <div class="handle"><img src="${HANDLE}" width="40" height="3" alt=""></div>
   <div class="scroll">
@@ -325,7 +357,8 @@ export class PlaceSheet extends HTMLElement {
     this.$sheet = $('.sheet');
     $('.close').addEventListener('click', () => this.#emit('close'));
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
-    attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
+    this.#attachDrag($('.handle'));
+    $('.scrim').addEventListener('click', () => this.#snap('card'));
     attachScrollbar($('.scroll'), { bottom: 24 });
     $('.cards').addEventListener('click', e => {
       const t = e.target.closest('.toggle');
@@ -339,7 +372,10 @@ export class PlaceSheet extends HTMLElement {
 
   set venue(name) { this.#venue = name ?? ''; this.#render(); }
 
+  get sheetTop() { return this.$sheet.offsetTop; }
+
   set place(place) {
+    this.#reset();
     this.#place = place;
     this.#agenda = null;
     this.$('.scroll').scrollTop = 0;
@@ -347,6 +383,7 @@ export class PlaceSheet extends HTMLElement {
   }
 
   set agenda(agenda) {
+    this.#reset();
     this.#agenda = agenda;
     this.#place = null;
     this.#tab = 'today';
@@ -385,6 +422,91 @@ export class PlaceSheet extends HTMLElement {
     $('.upcoming').hidden = !u;
     this.$sheet.classList.toggle('tall', !!u);
     $('.cards').replaceChildren(...(u ? [card(u, 'bookmark')] : []));
+  }
+
+  // Back to the floating card at once (a new place or the agenda).
+  #reset() {
+    this.#size = 'card';
+    this.removeAttribute('expanded');
+    this.removeAttribute('minimized');
+    this.style.setProperty('--p', 0);
+    this.$sheet.style.removeProperty('height');
+  }
+
+  #fullHeight() {
+    const insetTop = parseFloat(getComputedStyle(this).getPropertyValue('--inset-top')) || 0;
+    return this.clientHeight - insetTop - 10;               // 64px from the top in the 874px frame
+  }
+
+  // Snap to a resting height, animating from wherever the sheet is: 'min' (168px, Figma "Map - POI
+  // Detail minimized"), 'card' (the floating card's own height) or 'full'.
+  #snap(size) {
+    const sheet = this.$sheet;
+    if (!sheet.style.height) { sheet.style.height = `${sheet.offsetHeight}px`; sheet.offsetHeight; }
+    this.#size = size;
+    this.toggleAttribute('expanded', size === 'full');
+    this.toggleAttribute('minimized', size === 'min');
+    this.style.setProperty('--p', size === 'full' ? 1 : 0);
+    sheet.style.height = `${size === 'full' ? this.#fullHeight() : size === 'min' ? MIN_HEIGHT : this.#compact}px`;
+    if (size === 'card') {
+      // Once there, let the card size itself again (its content may change).
+      const done = e => {
+        if (e.propertyName !== 'height') return;
+        sheet.removeEventListener('transitionend', done);
+        if (this.#size === 'card') sheet.style.removeProperty('height');
+      };
+      sheet.addEventListener('transitionend', done);
+    }
+  }
+
+  #size = 'card';
+  #compact = 0;     // the floating card's height, measured when a drag starts from it
+
+  #attachDrag(handle) {
+    let drag = null;
+    handle.addEventListener('pointerdown', e => {
+      try { handle.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+      const h = this.$sheet.offsetHeight;
+      if (this.#size === 'card') this.#compact = h;
+      drag = { y: e.clientY, h, full: this.#fullHeight(), lastY: e.clientY, lastT: e.timeStamp, v: 0, below: 0, hNow: h };
+      this.classList.add('dragging');
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dy = e.clientY - drag.y;
+      drag.v = (e.clientY - drag.lastY) / Math.max(1, e.timeStamp - drag.lastT);
+      drag.lastY = e.clientY; drag.lastT = e.timeStamp;
+      // The sheet follows the finger between the minimal height and full size; below the minimal
+      // height it moves down as a whole, on its way to closing.
+      const want = drag.h - dy;
+      const h = Math.min(drag.full, Math.max(MIN_HEIGHT, want));
+      const below = Math.max(0, MIN_HEIGHT - want);
+      const p = drag.full > this.#compact ? Math.max(0, (h - this.#compact) / (drag.full - this.#compact)) : 0;
+      this.$sheet.style.height = `${h}px`;
+      this.style.setProperty('--p', p.toFixed(3));
+      this.$sheet.style.setProperty('--drag', `${below}px`);
+      drag.hNow = h; drag.below = below;
+    });
+    const end = () => {
+      if (!drag) return;
+      const { hNow, below, v } = drag;
+      drag = null;
+      this.classList.remove('dragging');
+      this.$sheet.style.removeProperty('--drag');
+      // Past the minimal height: close.
+      // (It keeps its height while it slides away; opening it again starts from the card.)
+      if (below > 40 || (below > 10 && v > 0.5)) { this.removeAttribute('expanded'); this.#emit('close'); return; }
+      // Otherwise the nearest resting height; a flick goes to the next one in its direction.
+      const stops = [['min', MIN_HEIGHT], ['card', this.#compact], ['full', this.#fullHeight()]]
+        .filter(([name, at], i, all) => name !== 'card' || at > MIN_HEIGHT + 24);
+      let target;
+      if (v < -0.5) target = stops.find(([, at]) => at > hNow + 1) ?? stops.at(-1);
+      else if (v > 0.5) target = [...stops].reverse().find(([, at]) => at < hNow - 1) ?? stops[0];
+      else target = stops.reduce((a, b) => (Math.abs(b[1] - hNow) < Math.abs(a[1] - hNow) ? b : a));
+      this.#snap(target[0]);
+    };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
   }
 
   #emit(type) { this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true })); }
