@@ -62,7 +62,7 @@ template.innerHTML = `
     background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
     border: 1px solid var(--surface-base-primary-default);
   }
-  button:active { transform: scale(0.97); }
+  /* Only the map button shrinks when pressed; the venue pill and search field don't. */
   .map:active { transform: scale(0.92); }
   /* Search mode: magnifier, then the placeholder at 40%, on white at 80%. */
   .search { display: none; }
