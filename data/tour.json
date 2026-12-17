@@ -17,7 +17,7 @@
       "duration": 12.77,
       "actions": [
         { "word": "venue", "do": "point", "target": "venue" },
-        { "word": "level", "do": "point", "target": "level-line" },
+        { "word": "level", "do": "point", "target": "level-number" },
         { "word": "floor", "do": "point", "target": "map@650,1000" }
       ]
     },
@@ -78,10 +78,10 @@
       "duration": 16.39,
       "actions": [
         { "at": 0.2, "do": "twofingertap", "target": "map@500,950" },
-        { "word": "search", "do": "tap", "target": "search" },
-        { "word": "salesforce", "do": "point", "target": "tab:salesforce" },
-        { "word": "sponsor", "do": "point", "target": "tab:sponsors" },
-        { "word": "flick", "do": "flick", "target": "panel", "dx": -150, "then": "showSponsors", "offset": [75, 0] }
+        { "word": "search", "do": "tap", "target": "venue" },
+        { "word": "salesforce", "do": "point", "target": "chip:salesforce" },
+        { "word": "sponsor", "do": "point", "target": "chip:sponsors" },
+        { "word": "flick", "do": "tap", "target": "chip:sponsors" }
       ]
     },
     {
@@ -92,10 +92,10 @@
       "actions": [
         { "word": "logo", "do": "point", "target": "logo:Box" },
         { "word": "location", "do": "point", "target": "where:Box" },
-        { "word": "number", "do": "point", "target": "badge:Box" },
-        { "word": "blue", "do": "point", "target": "badge:Cisco" },
-        { "word": "green", "do": "point", "target": "badge:Flosum" },
-        { "word": "purple", "do": "point", "target": "badge:Grax" }
+        { "word": "number", "do": "point", "target": "name:Box" },
+        { "word": "blue", "do": "point", "target": "logo:Cisco" },
+        { "word": "green", "do": "point", "target": "logo:Flosum" },
+        { "word": "purple", "do": "point", "target": "logo:Grax" }
       ]
     },
     {
@@ -126,7 +126,7 @@
       "audio": "assets/tour/back.mp3",
       "duration": 5.85,
       "actions": [
-        { "word": "title", "do": "tap", "target": "booth-title" }
+        { "word": "title", "do": "tap", "target": "booth-name" }
       ]
     },
     {

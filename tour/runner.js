@@ -22,6 +22,9 @@
 //   call  fn                run an app function (from the app's `actions`)
 // Targets are names the app resolves to elements (see index.html), or "map@x,y" for a point in
 // the floor plan image, in its own px. `offset: [x, y]` nudges the cursor from the target's center.
+//
+// `rate` (1 or 2) speeds up the clock, the voice-over and the cursor's glides. The cursor's own
+// animations (taps, pinches, drags) keep their speed.
 
 const GLIDES = new Set(['point', 'tap', 'doubletap', 'twofingertap', 'pinch', 'drag', 'flick']);
 const LEAD = 0.6;
@@ -41,6 +44,7 @@ export class Tour extends EventTarget {
   #state = 'idle';      // idle | playing | paused | ended
   #last = 0;
   #run = 0;             // bumped on stop, so a running chain knows it's stale
+  #rate = 1;            // playback speed
 
   constructor({ steps, timings = {}, cursor, player, screen, app }) {
     super();
@@ -61,6 +65,14 @@ export class Tour extends EventTarget {
   }
 
   get state() { return this.#state; }
+  get duration() { return this.#total / 1000; }     // seconds
+
+  get rate() { return this.#rate; }
+  set rate(r) {
+    this.#rate = r;
+    this.#audio.defaultPlaybackRate = r;               // kept when the next clip loads
+    this.#audio.playbackRate = r;
+  }
 
   toggle() { this.#state === 'playing' ? this.pause() : this.play(); }
 
@@ -160,7 +172,7 @@ export class Tour extends EventTarget {
     if (this.#state !== 'playing') return;
     const start = this.#starts[this.#i];
     if (this.#clipPlaying()) this.#t = Math.max(this.#t, start + this.#audio.currentTime * 1000);
-    else this.#t += now - this.#last;
+    else this.#t += (now - this.#last) * this.#rate;
     this.#last = now;
     while (this.#i + 1 < this.#steps.length && this.#t >= this.#starts[this.#i + 1]) {
       this.#t = this.#starts[this.#i + 1];
@@ -215,7 +227,7 @@ export class Tour extends EventTarget {
   async #glide(target, opts, ms) {
     const p = this.#resolve(target, opts);
     const l = this.#local(p);
-    await this.#cursor.moveTo(l.x, l.y, ms);
+    await this.#cursor.moveTo(l.x, l.y, ms && ms / this.#rate);
     return this.#resolve(target, opts);      // the target may have moved while the cursor did
   }
 

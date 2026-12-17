@@ -44,7 +44,8 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 | `<booth-sheet>` | POI mini sheet for the selected booth |
 | `<place-sheet>` | Sheet for a place tapped on the Interactive Maps street map, and My Agenda |
 | `<tab-bar>` | Navbar (static) |
-| `<tour-player>` | Mini player (plays the guided tour) |
+| `<tour-player>` | Mini player (hidden; replaced by `<tour-sheet>`) |
+| `<tour-sheet>` | Demo tour sheet: plays the guided tour, opened with a two-finger hold |
 | `<tour-cursor>` | Touch indicator for the guided tour (not in Figma) |
 
 ## Data
@@ -87,12 +88,12 @@ The badge color is the sponsor tier: blue `#8ecaf2` for Innovator (1xx), and the
 
 ## Guided tour
 
-The mini player at the very top of the screen ([Mini player](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=2399-1923)) plays a guided tour of the prototype: a cursor taps through the real interface, step by step, in step with a voice-over of the narration in [`docs/voice-over-script.md`](docs/voice-over-script.md). The player is hidden for now (`display: none` on `tour-player` in `index.html`); the tour still plays from the Record tour button on `?record`.
+The Demo tour sheet ([Demo tour sheet](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=3448-96791)) plays a guided tour of the prototype. Hold two fingers on the screen for 1.5 seconds to open it (with a mouse: hold Shift or Alt while pressing), or press T on the keyboard; T hides it again. It has play / pause, the tour's progress and length, and a 1x / 2x speed switch. Play hides the sheet so the tour has the whole screen; closing it with X or a swipe pauses the tour. In the tour, a cursor taps through the real interface, step by step, in step with a voice-over of the narration in [`docs/voice-over-script.md`](docs/voice-over-script.md). The old mini player at the top ([Mini player](https://www.figma.com/design/SmE1UIe9C6qhvXvV3SdshJ/Feature-Forward-%C2%B7-Q4-2027?node-id=2399-1923)) is hidden and no longer wired up; the tour also plays from the Record tour button on `?record`.
 
 - **Player:** the button plays and pauses; the track fills as the tour goes. Play at the start (or after the end) resets the screen first: default venue and level, nothing open, 100% zoom. Touching the prototype while the tour plays pauses it; the button resumes. Pausing pauses the voice-over too.
 - **Sync:** each step plays its clip from `assets/tour/`, and the tour's clock follows the clip, so the cursor waits if the audio loads slowly. After a clip ends, the step runs on to its `duration`. If the browser can't play the audio, the tour runs silently on its own clock.
 - **Cursor:** a 30px translucent dark circle with a white ring, like the touches iOS shows in screen recordings, so it reads on the blue map and on the white sheets. A tap presses it in and sends out a ripple; a pinch or two-finger double tap shows a second circle.
-- **Timeline:** [`data/tour.json`](data/tour.json) has one entry per sentence group of the script: its `text`, its `audio` and `duration` (written by the voice-over tool below) and the `actions` the cursor performs. An action starts on a spoken word: `"word": "pinch"`, with `nth` when the word is said more than once in the step and `delay` for seconds after it. The word times come from `assets/tour/timings.json`; a cursor that has to travel leaves 0.6s early so it arrives, or taps, on the word. `at` (seconds into the step) is used when an action has no word, or the word isn't found. Targets are names such as `venue`, `level-down`, `tab:sponsors`, `sponsor:Kosmos` or `map@437,930` (a point in the floor plan image); `index.html` maps the names to elements. The action types are listed in [`tour/runner.js`](tour/runner.js). Taps click the real buttons; zoom, pinch and pan use small methods on `<flat-map>` that do what the gestures do.
+- **Timeline:** [`data/tour.json`](data/tour.json) has one entry per sentence group of the script: its `text`, its `audio` and `duration` (written by the voice-over tool below) and the `actions` the cursor performs. An action starts on a spoken word: `"word": "pinch"`, with `nth` when the word is said more than once in the step and `delay` for seconds after it. The word times come from `assets/tour/timings.json`; a cursor that has to travel leaves 0.6s early so it arrives, or taps, on the word. `at` (seconds into the step) is used when an action has no word, or the word isn't found. Targets are names such as `venue`, `level-down`, `chip:sponsors`, `sponsor:Kosmos` or `map@437,930` (a point in the floor plan image); `index.html` maps the names to elements. The action types are listed in [`tour/runner.js`](tour/runner.js). Taps click the real buttons; zoom, pinch and pan use small methods on `<flat-map>` that do what the gestures do.
 
 ### Generating the voice-over
 
