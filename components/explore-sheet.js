@@ -1,0 +1,379 @@
+// <explore-sheet> — the "Explore" sheet (Figma node 3380:86731, screen "Venue maps - Explore POIs").
+// Opens from the venue pill in the header, over a scrim. A row of category chips scrolls sideways
+// (Salesforce Booths, Sponsors, Coffee Bars, Restaurants, Water Refills), and below it the venues
+// at this location; the current venue has a blue pin.
+// On Interactive Maps it opens from the search field instead (mode="search", Figma node 3409:91011,
+// screen "Map - Explore"): a full-screen page that cross-fades in, with a focused search field and
+// the close button in place of the title, and a "Nearby" heading over the chips. The keyboard comes
+// up with it (<ios-keyboard> in the drawn phone; iOS's own on a phone) and goes down when the field
+// loses focus or on return. Everything else (chips, venues, stacking, closing) works the same.
+// Once the keyboard is up, the placeholder's second word types itself, waits 3 seconds, backspaces
+// and types the next one: Sessions, Sponsors, Workshops, Experiences, round and round.
+// Typing doesn't filter anything yet.
+//
+// Properties:
+//   venues     [{ id, name }]
+//
+// Attributes:
+//   selected   id of the current venue
+//   mode       "explore" (default) or "search"
+//   open       boolean; slides the sheet in or out
+//   behind     boolean; a second sheet is on top: this one shrinks to 370px wide and fades to 60%
+//              (Figma "Map - POI"), the iOS stacked-sheet look
+//
+// Events (bubble, composed):
+//   select     detail { id }   a venue was tapped. The page switches the venue and closes the sheet.
+//   category   detail { id, label }   a chip was tapped (id: salesforce, sponsors, coffee, restaurants, water)
+//   close                      X button, Escape, tap on the scrim, or swipe down
+
+import { xmark, magnifyingGlass } from './shared/icons.js';
+import { attachSheetDrag } from './shared/sheet-drag.js';
+import { attachDragScroll } from './shared/drag-scroll.js';
+import './ios-keyboard.js';
+
+const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
+
+// Chip images as placed in Figma: the box they sit in, the image size, and for the two that
+// share one picture (coffee and water), its crop inside the box in %: left, top, width, height.
+const CATEGORIES = [
+  { id: 'salesforce', label: 'Salesforce Booths', src: 'explore/salesforce-booths.png', box: 32, size: 36 },
+  { id: 'sponsors', label: 'Sponsors', src: 'explore/sponsors.png', box: 32, size: 34 },
+  { id: 'coffee', label: 'Coffee Bars', src: 'explore/drinks.png', box: 28, crop: [28, 28, -1.23, -41.02, 175.44, 176.06] },
+  { id: 'restaurants', label: 'Restaurants', src: 'explore/restaurants.png', box: 32, size: 32 },
+  { id: 'water', label: 'Water Refills', src: 'explore/drinks.png', box: 32, crop: [24, 29, -92.93, -29.38, 197.68, 161.32] },
+];
+
+// The search placeholder: "Search " and a word that types itself, then is erased for the next.
+const SEARCH_WORDS = ['Sessions', 'Sponsors', 'Workshops', 'Experiences'];
+const TYPING = {
+  start: 320,       // the keyboard's slide up (260ms), and a beat
+  type: 50,         // per character typed
+  erase: 28,        // per character backspaced: faster, like holding delete
+  hold: 3000,       // a whole word stays this long
+  gap: 160,         // between erasing one word and typing the next
+};
+
+const chipImage = ({ src, box, size, crop }) => {
+  const url = asset(src);
+  if (!crop) return `<span class="art" style="width:${box}px;height:${box}px"><img src="${url}" width="${size}" height="${size}" alt=""></span>`;
+  const [w, h, left, top, cw, ch] = crop;
+  return `<span class="art" style="width:${box}px;height:${box}px"><span class="crop" style="width:${w}px;height:${h}px">` +
+    `<img src="${url}" alt="" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%"></span></span>`;
+};
+
+const template = document.createElement('template');
+template.innerHTML = `
+<style>
+  :host {
+    position: absolute; inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+  :host([open]) { pointer-events: auto; }
+  .scrim {
+    position: absolute; inset: 0;
+    background: rgba(3, 45, 96, 0.16);                    /* no token: #032d60 at 16% */
+    opacity: 0;
+    transition: opacity 280ms ease;
+  }
+  :host([open]) .scrim { opacity: 1; }
+  .sheet {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    top: calc(var(--inset-top, 54px) + 10px);            /* 64 in the Figma frame: 810px tall */
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 15px;                                        /* 16 minus the 1px border (inside stroke in Figma) */
+    display: flex; flex-direction: column; gap: var(--space-16);
+    border-radius: 32px;                                  /* no token */
+    background: rgba(245, 249, 255, 0.96);                /* no token: #f5f9ff at 96% */
+    border: 1px solid var(--surface-base-primary-default);
+    box-shadow: 0 4px 24px 0 rgba(3, 45, 96, 0.28);       /* no token */
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--content-base-primary);
+    transform: translateY(calc(100% + 32px));
+    transform-origin: 50% 0;
+    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 320ms ease;
+    will-change: transform;
+  }
+  :host([open]) .sheet { transform: translateY(var(--drag, 0px)); }
+  .sheet.dragging { transition: none; }
+  :host([open][behind]) .sheet {
+    transform: scale(calc(370 / 402));                    /* 370px wide, top edge stays at 64 */
+    opacity: 0.6;
+  }
+  .handle {
+    position: absolute; left: 0; right: 0; top: 0;
+    height: 24px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .handle img { position: absolute; left: 50%; top: 6.5px; transform: translateX(-50%); }   /* line centered 8px down */
+  .title { flex: none; height: 48px; display: flex; align-items: center; gap: 6px; }
+  h2, h3 {
+    flex: 1 0 0;
+    margin: 0;
+    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    line-height: normal;
+  }
+  h2 { font-size: 21px; }                                 /* no token: Avant Garde Demi 21 */
+  h3 { font-size: 18px; }                                 /* no token: Avant Garde Demi 18 */
+  .close {
+    all: unset;
+    box-sizing: border-box;
+    width: 40px; height: 40px;
+    flex: none;
+    display: grid; place-items: center;
+    border-radius: var(--radius-xx-large);
+    background: rgba(255, 255, 255, 0.4);                 /* no token: white at 40% */
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 2px 8px 0 var(--elevation-2-2-color);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: #33373d;                                       /* no token: Figma fill */
+    cursor: pointer;
+  }
+  .close:focus-visible, .chip:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+  /* Chips run past the sheet's edge and scroll sideways. The padding keeps their shadows. */
+  .chips {
+    flex: none;
+    display: flex; gap: var(--space-12);
+    margin: -4px -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;                                  /* touch scrolls natively; mouse drag: drag-scroll.js */
+  }
+  .chips.dragging .chip { pointer-events: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    all: unset;
+    box-sizing: border-box;
+    flex: none;
+    height: 48px;
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px 6px 10px;                           /* 8/16/8/12 minus the 2px border */
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.24);                /* no token: white at 24% */
+    border: 2px solid var(--surface-base-primary-default);
+    box-shadow: 0 1px 4px 0 rgba(3, 45, 96, 0.24);        /* no token */
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    font-size: 15px;                                      /* no token: Salesforce Sans Semibold 15 */
+    line-height: normal;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip:active { transform: scale(0.96); }
+  .art { flex: none; display: grid; place-items: center; }
+  .art img { display: block; object-fit: cover; }
+  .crop { position: relative; overflow: hidden; }
+  .crop img { position: absolute; max-width: none; }
+  .venues { display: flex; flex-direction: column; gap: var(--space-8); }
+  .venues .heading { height: 40px; display: flex; align-items: center; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-bottom: 1px solid rgba(193, 208, 229, 0.8); }   /* no token */
+  li:first-child { border-top: 1px solid rgba(193, 208, 229, 0.8); }
+  li button {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    height: 55px;                                         /* 56 with the borders, as in Figma */
+    display: flex; align-items: center; gap: var(--space-4);
+    cursor: pointer;
+    font-family: var(--body-large-family), system-ui, sans-serif;
+    font-weight: var(--body-large-weight);
+    font-size: 16px;
+    line-height: var(--body-large-line-height);
+    letter-spacing: var(--body-large-tracking);
+  }
+  li button:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: -2px; border-radius: var(--radius-small); }
+  li:first-child button { height: 54px; }
+  .icon { width: 32px; height: 32px; flex: none; display: grid; place-items: center; }
+  [aria-current="true"] {
+    color: var(--content-accent-primary-default);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    line-height: 20px;                                    /* menus/menu-items/title-line-height */
+  }
+  /* Search mode: a full-screen page that cross-fades in, a search field in place of the title, and
+     "Nearby" above the chips. */
+  .search, .nearby { display: none; }
+  :host([mode="search"]) .sheet {
+    top: 0;
+    padding-top: 71px;                                    /* 72 minus the 1px border */
+    transform: translateY(var(--drag, 0px));
+    opacity: 0;
+    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 180ms ease;
+  }
+  :host([mode="search"][open]) .sheet { opacity: 1; }
+  :host([mode="search"]) .scrim { transition-duration: 180ms; }
+  :host([mode="search"][open][behind]) .sheet { transform: scale(calc(370 / 402)); opacity: 0.6; }
+  ios-keyboard { display: none; }
+  :host([mode="search"]) ios-keyboard { display: block; }
+  :host([mode="search"]) h2 { display: none; }
+  :host([mode="search"]) .search { display: flex; }
+  :host([mode="search"]) .title { gap: 10px; }
+  :host([mode="search"]) .nearby { display: flex; }
+  :host([mode="search"]) .nearby + .chips { margin-top: -10px; }   /* 10px under the heading, not 16 */
+  .search {
+    flex: 1 0 0; min-width: 0;
+    box-sizing: border-box;
+    height: 48px;
+    align-items: center; gap: var(--space-4);
+    padding: 0 15px;                                      /* 16 minus the 1px border */
+    border-radius: var(--radius-xx-large);
+    background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 2px 8px 0 var(--elevation-2-2-color);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    cursor: text;
+  }
+  /* No focus ring, as in Figma: the field opens focused and the caret shows it. */
+  .search .glass { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+  .search input {
+    all: unset;
+    flex: 1; min-width: 0;
+    color: var(--content-base-primary);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    font-size: 16px;                                      /* no token: Salesforce Sans Semibold 16/20 */
+    line-height: 20px;
+  }
+  .search input::placeholder { color: var(--content-base-primary); opacity: 0.4; }
+  .nearby { flex: none; height: 40px; align-items: center; }
+  @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+</style>
+<div class="scrim"></div>
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
+  <div class="handle"><img src="${asset('drawer-handle.svg')}" width="40" height="3" alt=""></div>
+  <div class="title">
+    <h2 id="title">Explore</h2>
+    <label class="search"><span class="glass">${magnifyingGlass}</span><input type="search" placeholder="Search Sponsors" aria-label="Search sessions, sponsors, workshops and experiences" enterkeyhint="search" autocomplete="off"></label>
+    <button class="close" type="button" aria-label="Close">${xmark}</button>
+  </div>
+  <div class="nearby"><h3>Nearby</h3></div>
+  <div class="chips" role="group" aria-label="Categories">
+    ${CATEGORIES.map(c => `<button class="chip" type="button" data-category="${c.id}">${chipImage(c)}${c.label}</button>`).join('')}
+  </div>
+  <div class="venues">
+    <div class="heading"><h3>Venues</h3></div>
+    <ul></ul>
+  </div>
+</section>
+<ios-keyboard></ios-keyboard>`;
+
+export class ExploreSheet extends HTMLElement {
+  static observedAttributes = ['selected', 'open', 'behind', 'mode'];
+
+  #venues = [];
+  #typing = 0;      // bumps to stop the placeholder animation that's running
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).append(document.importNode(template.content, true));
+    const $ = s => this.shadowRoot.querySelector(s);
+    this.$sheet = $('.sheet');
+    this.$list = $('ul');
+    $('.close').addEventListener('click', () => this.#emit('close'));
+    $('.scrim').addEventListener('click', () => this.#emit('close'));
+    const wasDrag = attachDragScroll($('.chips'));
+    $('.chips').addEventListener('click', e => {
+      if (wasDrag()) return;                                  // the end of a drag isn't a tap
+      const chip = e.target.closest('[data-category]');
+      if (chip) this.#emit('category', { id: chip.dataset.category, label: chip.textContent.trim() });
+    });
+    this.$list.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-id]');
+      if (btn) this.#emit('select', { id: btn.dataset.id });
+    });
+    this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
+    // The keyboard is up while the search field has the focus; return puts it away.
+    const input = $('input'), keyboard = $('ios-keyboard');
+    keyboard.target = input;
+    input.addEventListener('focus', () => keyboard.toggleAttribute('up', this.getAttribute('mode') === 'search'));
+    input.addEventListener('blur', () => keyboard.removeAttribute('up'));
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+    keyboard.addEventListener('done', () => input.blur());
+    attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
+  }
+
+  set venues(list) { this.#venues = list ?? []; this.#render(); }
+  get venues() { return this.#venues; }
+
+  connectedCallback() { this.$sheet.toggleAttribute('inert', !this.hasAttribute('open')); }
+
+  attributeChangedCallback(name) {
+    if (name === 'selected') this.#render();
+    if (name === 'mode') {
+      const search = this.getAttribute('mode') === 'search';
+      this.$sheet.removeAttribute('aria-labelledby');
+      this.$sheet.setAttribute('aria-label', search ? 'Search' : 'Explore');
+    }
+    if (name === 'behind') this.$sheet.toggleAttribute('inert', !this.hasAttribute('open') || this.hasAttribute('behind'));
+    if (name === 'open' && !this.hasAttribute('open')) { this.shadowRoot.querySelector('input').blur(); this.#typing++; }
+    if (name === 'open') {
+      const open = this.hasAttribute('open');
+      this.$sheet.toggleAttribute('inert', !open || this.hasAttribute('behind'));
+      if (open) {
+        this.shadowRoot.querySelector('.chips').scrollLeft = 0;
+        const input = this.shadowRoot.querySelector('input');
+        input.value = '';
+        // Search mode: the field takes the focus and the keyboard comes up. Right away, still inside
+        // the tap, so that iOS on a phone shows its keyboard too.
+        if (this.getAttribute('mode') === 'search') { input.focus({ preventScroll: true }); this.#animatePlaceholder(input); }
+        else setTimeout(() => this.shadowRoot.querySelector('.close').focus({ preventScroll: true, focusVisible: false }), 50);
+      }
+    }
+  }
+
+  // Types the placeholder's second word, holds it, backspaces it and types the next, until the
+  // page closes. With reduced motion the whole word just changes every 3 seconds.
+  async #animatePlaceholder(input) {
+    const run = ++this.#typing;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const alive = () => run === this.#typing;
+    const show = word => { input.placeholder = `Search ${word}`; };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    show('');
+    await wait(TYPING.start);
+    for (let i = 0; alive(); i = (i + 1) % SEARCH_WORDS.length) {
+      const word = SEARCH_WORDS[i];
+      if (still) { show(word); await wait(TYPING.hold); continue; }
+      for (let n = 1; n <= word.length && alive(); n++) { show(word.slice(0, n)); await wait(TYPING.type); }
+      await wait(TYPING.hold);
+      for (let n = word.length - 1; n >= 0 && alive(); n--) { show(word.slice(0, n)); await wait(TYPING.erase); }
+      await wait(TYPING.gap);
+    }
+    if (!this.hasAttribute('open')) show('Sponsors');      // the resting text, for the next open
+  }
+
+  #render() {
+    const selected = this.getAttribute('selected');
+    const pin = asset('explore/venue-pin.svg');
+    this.$list.replaceChildren(...this.#venues.map(({ id, name }) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.id = id;
+      const current = id === selected;
+      btn.setAttribute('aria-current', String(current));
+      btn.innerHTML = `<span class="icon">${current ? `<img src="${pin}" width="24" height="24" alt="">` : ''}</span><span class="label"></span>`;
+      btn.querySelector('.label').textContent = name;
+      li.append(btn);
+      return li;
+    }));
+  }
+
+  #emit(type, detail) {
+    this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail }));
+  }
+}
+
+customElements.define('explore-sheet', ExploreSheet);

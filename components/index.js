@@ -1,6 +1,8 @@
 import './venue-header.js';
-import './venue-menu.js';
+import './explore-sheet.js';
+import './map-type-menu.js';
 import './flat-map.js';
+import './interactive-map.js';
 import './levels-control.js';
 import './levels-sheet.js';
 import './search-sheet.js';

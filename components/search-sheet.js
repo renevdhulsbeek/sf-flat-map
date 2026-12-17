@@ -1,31 +1,30 @@
-// <search-sheet> — the "Explore The Map" bottom sheet (Figma node 1741:47363).
-// Two filter tags at the top switch between a list of Salesforce booths and a list of sponsor
-// booths. A horizontal flick on the list also switches: flick left for Sponsor Booths, right for
-// Salesforce Booths. Every switch cross-fades the two lists.
+// <search-sheet> — the booth list sheet ("Map - POI", Figma node 3380:88421). Opens from a category
+// chip in the Explore sheet and stacks on top of it (the page pushes the Explore sheet back). From
+// the full-screen search page on Interactive Maps (scrim, Figma node 3409:91654) it rises over a
+// scrim instead, and the page stays where it is.
+// The title is the category; Salesforce Booths and Sponsors list their booths, the other
+// categories have no places yet.
 //
 // Properties:
 //   salesforce   [{ number, name, location, level }]   shown with the number in the tile
 //   sponsors     [{ name, location, level, booth, color, logo: { src, w, h, crop? } }]
 //
 // Attributes:
-//   open   boolean; slides the sheet in or out
-//   view   "salesforce" (default) or "sponsors"
+//   open      boolean; slides the sheet in or out
+//   view      category id: "salesforce" (default), "sponsors", or one without places yet
+//   heading   the title, e.g. "Sponsors"
+//   scrim     boolean; dim what's behind with a scrim and sit 4px higher (72 in the Figma frame)
 //
 // Events (bubble, composed):
 //   select  detail { booth, category }   a booth row was tapped (category: "salesforce" or "sponsors") (the page closes this sheet and opens <booth-sheet>)
 //   close   X button, Escape, tap outside the sheet, or swipe down
-//
-// The Figma screen puts a scrim behind this sheet; it's left out to match the Venue Levels sheet.
 
 import { xmark } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { boothRowStyles, boothParts } from './shared/booth-row.js';
+import { attachScrollbar } from './shared/scrollbar.js';
 
-const GRABBER = new URL('../assets/sheet-grabber.svg', import.meta.url).href;
-const VIEWS = { salesforce: 'Salesforce Booths', sponsors: 'Sponsor Booths' };
-const ORDER = Object.keys(VIEWS);
-const FADE_MS = 220;
-const FLICK = { distance: 50, quick: 25, speed: 0.4, ratio: 1.5 };   // px, px, px/ms, |dx| : |dy|
+const HANDLE = new URL('../assets/drawer-handle.svg', import.meta.url).href;
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -36,15 +35,22 @@ template.innerHTML = `
     pointer-events: none;
   }
   :host([open]) { pointer-events: auto; }
-  .backdrop { position: absolute; inset: 0; }           /* no scrim; catches taps outside the sheet */
+  .backdrop { position: absolute; inset: 0; }           /* the Explore sheet's scrim is behind; this catches taps */
+  :host([scrim]) .backdrop {
+    background: rgba(3, 45, 96, 0.16);                    /* no token: #032d60 at 16% */
+    opacity: 0;
+    transition: opacity 280ms ease;
+  }
+  :host([scrim][open]) .backdrop { opacity: 1; }
+  :host([scrim]) .sheet { top: calc(var(--inset-top, 54px) + 18px); }
   .sheet {
     position: absolute;
     left: 0; right: 0; bottom: 0;
-    top: calc(var(--inset-top, 54px) + 24px);            /* 78 in the Figma frame */
+    top: calc(var(--inset-top, 54px) + 22px);            /* 76 in the Figma frame, 12px under the sheet behind */
     box-sizing: border-box;
     overflow: hidden;                                     /* clips the header and list to the rounded corners */
-    border-radius: var(--radius-xx-large);
-    background: linear-gradient(to bottom, rgba(245, 249, 255, 0.94), rgba(255, 255, 255, 0.94) 40%);   /* no token */
+    border-radius: 32px;                                  /* no token */
+    background: rgba(245, 249, 255, 0.96);                /* no token: #f5f9ff at 96% */
     border: 1px solid var(--surface-base-primary-default);
     box-shadow: 0 4px 24px 0 rgba(3, 45, 96, 0.28);       /* no token */
     -webkit-backdrop-filter: blur(12px);
@@ -56,88 +62,64 @@ template.innerHTML = `
   :host([open]) .sheet { transform: translateY(var(--drag, 0px)); }
   .sheet.dragging { transition: none; }
   .handle {
-    position: absolute; left: 0; right: 0; top: 0;      /* inside the header, under the close button */
-    height: 72px;
+    position: absolute; left: 0; right: 0; top: 0;      /* inside the header, under the title and close button */
+    height: 24px;
     touch-action: none;
     cursor: grab;
   }
-  .grabber { position: absolute; left: 50%; top: 13px; transform: translateX(-50%); }
-  /* The header stays put and the list scrolls underneath it. Its background is opaque (the sheet's
-     gradient without the transparency) so the rows disappear behind it. */
+  .handle img { position: absolute; left: 50%; top: 6.5px; transform: translateX(-50%); }   /* line centered 8px down */
+  /* The header stays put and the list scrolls underneath it. Its background is the sheet's fill
+     without the transparency, so the rows disappear behind it. */
   header {
     position: absolute;
     left: 0; right: 0; top: 0;
     z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-16);
-    padding: 22px 22px var(--space-24);                   /* 23 in Figma, minus the 1px border */
-    background: linear-gradient(to bottom, rgb(245, 249, 255), rgb(250, 252, 255));   /* no token */
+    padding: 15px 15px var(--space-16);                   /* 16 minus the 1px border, then the 16px gap */
+    background: rgb(245, 249, 255);                       /* no token */
   }
+  .title { position: relative; height: 48px; display: flex; align-items: center; gap: 6px; }
   h2 {
-    height: 44px;
+    flex: 1 0 0;
     margin: 0;
-    display: flex; align-items: center;
     color: var(--content-base-primary);
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
-    font-size: 18px;                                      /* no token: Avant Garde 18 */
+    font-size: 21px;                                      /* no token: Avant Garde Demi 21 */
     line-height: normal;
     pointer-events: none;
   }
   .close {
     all: unset;
-    position: absolute;
-    right: 22px; top: 22px;
-    z-index: 1;                                           /* above the swipe handle */
-    width: 44px; height: 44px;
-    display: grid; place-items: center;
-    border-radius: 24px;
-    color: #b0bccc;                                       /* no token */
-    cursor: pointer;
-  }
-  .close:focus-visible { outline: 2px solid var(--border-accent-primary); }
-  .tabs { display: flex; gap: var(--space-8); }
-  .tab {
-    all: unset;
     box-sizing: border-box;
-    height: 40px;
-    padding: var(--space-8) var(--space-16);
-    display: flex; align-items: center;
-    border-radius: 24px;
-    border: 1px solid rgba(193, 208, 229, 0.8);           /* no token */
+    width: 40px; height: 40px;
+    flex: none;
+    display: grid; place-items: center;
+    border-radius: var(--radius-xx-large);
+    background: rgba(255, 255, 255, 0.4);                 /* no token: white at 40% */
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 2px 8px 0 var(--elevation-2-2-color);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
+    color: #33373d;                                       /* no token: Figma fill */
     cursor: pointer;
-    color: var(--content-base-primary);
-    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
-    font-size: 14px;                                      /* no token: Salesforce Sans Semibold 14/20 */
-    line-height: 20px;
-    letter-spacing: -0.25px;
-    white-space: nowrap;
-    transition: color 120ms ease, border-color 120ms ease;
   }
-  .tab[aria-selected="true"] {
-    border-color: var(--border-accent-primary);
-    color: var(--content-accent-primary-default);
-  }
-  .tab:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+  .close:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .panel {
     position: absolute; inset: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--header-h, 146px) 22px calc(var(--space-48) + var(--inset-bottom, 0px));
+    scrollbar-width: none;                                /* the thin one from scrollbar.js shows while scrolling */
+    padding: calc(var(--header-h, 79px) + var(--space-8)) 15px calc(var(--space-48) + var(--inset-bottom, 0px));
     box-sizing: border-box;
-    touch-action: pan-y;                                  /* vertical scroll stays native; horizontal is ours */
-    user-select: none;
-    -webkit-user-select: none;
   }
+  .panel::-webkit-scrollbar { display: none; }
   ul { list-style: none; margin: 0; padding: 0; }
-  ul.leaving {                                            /* the old list, held in place while it fades out */
-    position: absolute;
-    left: 22px; right: 22px;
-    pointer-events: none;
+  .empty {
+    margin: var(--space-16) 0 0;
+    color: var(--content-base-primary);
+    font-family: var(--body-medium-family), system-ui, sans-serif;
+    font-size: var(--body-medium-size);
+    line-height: var(--body-medium-line-height);
   }
   li {
     border-top: 1px solid rgba(206, 222, 245, 0.8);       /* no token */
@@ -158,25 +140,20 @@ ${boothRowStyles}</style>
 <div class="backdrop"></div>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
   <header>
-    <div class="handle"><img class="grabber" src="${GRABBER}" width="41" height="4" alt=""></div>
-    <h2 id="title">Explore The Map</h2>
-    <button class="close" type="button" aria-label="Close">${xmark}</button>
-    <div class="tabs" role="tablist" aria-label="Booths">
-      ${Object.entries(VIEWS).map(([id, label]) =>
-        `<button class="tab" type="button" role="tab" id="tab-${id}" data-view="${id}" aria-controls="panel">${label}</button>`).join('')}
+    <div class="handle"><img src="${HANDLE}" width="40" height="3" alt=""></div>
+    <div class="title">
+      <h2 id="title">Salesforce Booths</h2>
+      <button class="close" type="button" aria-label="Close">${xmark}</button>
     </div>
   </header>
-  <div class="panel" id="panel" role="tabpanel" tabindex="0"><ul></ul></div>
+  <div class="panel" tabindex="-1"><ul></ul></div>
 </section>`;
 
 export class SearchSheet extends HTMLElement {
-  static observedAttributes = ['open', 'view'];
+  static observedAttributes = ['open', 'view', 'heading'];
 
   #salesforce = [];
   #sponsors = [];
-  #shown = null;        // view currently in the list, to know when to cross-fade
-  #flick = null;        // { id, x, y, t }
-  #swallowClick = false;
 
   constructor() {
     super();
@@ -184,8 +161,9 @@ export class SearchSheet extends HTMLElement {
     const $ = s => this.shadowRoot.querySelector(s);
     this.$sheet = $('.sheet');
     this.$panel = $('.panel');
+    attachScrollbar(this.$panel, { bottom: 16 });
     this.$list = $('ul');
-    this.$tabs = [...this.shadowRoot.querySelectorAll('.tab')];
+    this.$title = $('h2');
     // The list starts below the header and scrolls up underneath it.
     new ResizeObserver(([entry]) => {
       this.$sheet.style.setProperty('--header-h', `${entry.target.offsetHeight}px`);
@@ -193,80 +171,38 @@ export class SearchSheet extends HTMLElement {
     $('.close').addEventListener('click', () => this.#emit('close'));
     $('.backdrop').addEventListener('click', () => this.#emit('close'));
     this.$panel.addEventListener('click', e => {
-      if (this.#swallowClick) { this.#swallowClick = false; e.stopPropagation(); return; }
-      const row = e.target.closest('ul:not(.leaving) .row');
+      const row = e.target.closest('.row');
       if (!row) return;
-      const booths = this.view === 'sponsors' ? this.#sponsors : this.#salesforce;
-      this.#emit('select', { booth: booths[Number(row.dataset.index)], category: this.view });
-    });
-    $('.tabs').addEventListener('click', e => {
-      const tab = e.target.closest('.tab');
-      if (tab) this.view = tab.dataset.view;
-    });
-    $('.tabs').addEventListener('keydown', e => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      const i = this.$tabs.indexOf(this.shadowRoot.activeElement);
-      const next = this.$tabs[(i + 1) % this.$tabs.length];
-      this.view = next.dataset.view;
-      next.focus();
+      this.#emit('select', { booth: this.#booths()[Number(row.dataset.index)], category: this.view });
     });
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
-    this.#attachFlick();
-  }
-
-  // Horizontal flick on the list switches views. Vertical scrolling cancels the pointer
-  // (touch-action: pan-y), so a scroll never counts as a flick.
-  #attachFlick() {
-    const panel = this.$panel;
-    panel.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      this.#flick = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
-      this.#swallowClick = false;
-    });
-    panel.addEventListener('pointercancel', () => { this.#flick = null; });
-    panel.addEventListener('pointerup', e => {
-      const f = this.#flick;
-      this.#flick = null;
-      if (!f || f.id !== e.pointerId) return;
-      const dx = e.clientX - f.x, dy = e.clientY - f.y;
-      const ax = Math.abs(dx);
-      const speed = ax / Math.max(1, e.timeStamp - f.t);
-      const horizontal = ax > FLICK.ratio * Math.abs(dy);
-      if (!horizontal || !(ax > FLICK.distance || (ax > FLICK.quick && speed > FLICK.speed))) return;
-      this.#swallowClick = true;                  // the release must not also open a booth
-      setTimeout(() => { this.#swallowClick = false; }, 0);
-      const i = ORDER.indexOf(this.view) + (dx < 0 ? 1 : -1);
-      if (i >= 0 && i < ORDER.length) this.view = ORDER[i];
-    });
   }
 
   set salesforce(list) { this.#salesforce = list ?? []; this.#render(); }
   set sponsors(list) { this.#sponsors = list ?? []; this.#render(); }
 
-  get view() { return this.getAttribute('view') === 'sponsors' ? 'sponsors' : 'salesforce'; }
+  get view() { return this.getAttribute('view') || 'salesforce'; }
   set view(v) { this.setAttribute('view', v); }
 
   connectedCallback() { this.$sheet.toggleAttribute('inert', !this.hasAttribute('open')); this.#render(); }
 
   attributeChangedCallback(name) {
-    if (name === 'view') this.#render();
+    if (name === 'view') { this.$panel.scrollTop = 0; this.#render(); }
+    if (name === 'heading') this.$title.textContent = this.getAttribute('heading') ?? '';
     if (name === 'open') {
       const open = this.hasAttribute('open');
       this.$sheet.toggleAttribute('inert', !open);
-      if (open) setTimeout(() => this.$tabs.find(t => t.dataset.view === this.view)?.focus({ preventScroll: true, focusVisible: false }), 50);
+      if (open) setTimeout(() => this.shadowRoot.querySelector('.close').focus({ preventScroll: true, focusVisible: false }), 50);
     }
   }
 
+  #booths() {
+    return { salesforce: this.#salesforce, sponsors: this.#sponsors }[this.view] ?? [];
+  }
+
   #render() {
-    const view = this.view;
-    for (const tab of this.$tabs) {
-      const on = tab.dataset.view === view;
-      tab.setAttribute('aria-selected', String(on));
-      tab.tabIndex = on ? 0 : -1;
-    }
-    this.$panel.setAttribute('aria-labelledby', `tab-${view}`);
-    const booths = view === 'sponsors' ? this.#sponsors : this.#salesforce;
+    const booths = this.#booths();
     const list = document.createElement('ul');
     list.append(...booths.map((booth, i) => {
       const li = document.createElement('li');
@@ -278,26 +214,15 @@ export class SearchSheet extends HTMLElement {
       li.append(row);
       return li;
     }));
-
-    const old = this.$list;
-    const fade = this.#shown !== null && this.#shown !== view && this.isConnected;
-    this.#shown = view;
+    this.$list.replaceWith(list);
     this.$list = list;
-    if (!fade) { old.replaceWith(list); return; }
-
-    // Cross-fade: hold the old list where it is on screen, put the new one at the top, and fade
-    // one out while the other fades in.
-    for (const l of this.$panel.querySelectorAll('ul.leaving')) l.remove();   // a switch mid-fade
-    const scrolled = this.$panel.scrollTop;
-    const top = old.offsetTop - scrolled;
-    old.classList.add('leaving');
-    old.style.top = `${top}px`;
-    old.after(list);
-    this.$panel.scrollTop = 0;
-    const timing = { duration: FADE_MS, easing: 'ease-in-out' };
-    list.animate([{ opacity: 0 }, { opacity: 1 }], timing);
-    old.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, fill: 'forwards' }).finished
-      .then(() => old.remove(), () => old.remove());
+    this.$panel.querySelector('.empty')?.remove();
+    if (!booths.length) {
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = 'No places to show here yet.';
+      this.$panel.append(p);
+    }
   }
 
   #emit(type, detail) {

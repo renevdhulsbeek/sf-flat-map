@@ -1,13 +1,13 @@
-// <levels-control> — the floating pill on the right of the map (Figma node 2218:1509).
+// <levels-control> — the floating pill on the right of the map (Figma node 3380:84638).
 // Shows the current level number between two chevrons, each in its own 28px tap target.
-// A chevron turns grey and stops responding when there is no level in that direction.
+// A chevron fades to 30% and stops responding when there is no level in that direction.
 //
 //   Tap the level number  → opens the levels sheet (`open` event)
 //   Tap a chevron         → switches one level up or down without opening the sheet (`step` event)
 //
 // Attributes:
 //   level        current level number
-//   has-above    boolean; a higher level exists (up chevron is navy and tappable, otherwise grey)
+//   has-above    boolean; a higher level exists (up chevron is tappable, otherwise faded)
 //   has-below    boolean; a lower level exists
 //
 // Events:
@@ -23,15 +23,14 @@ template.innerHTML = `
   .pill {
     box-sizing: border-box;
     width: 48px;
-    height: 138px;                                         /* Figma frame height */
     padding: 11px 7px 7px;                                 /* 12/8/8 minus the 1px border (inside stroke in Figma) */
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-16);
+    gap: var(--space-8);
     border-radius: 24px;                                   /* no token */
-    background: rgba(255, 255, 255, 0.94);                 /* no token: white at 94% */
+    background: rgba(255, 255, 255, 0.88);                 /* no token: white at 88% */
     border: 1px solid var(--surface-base-primary-default);
     box-shadow: 0 2px 8px 0 var(--elevation-2-2-color);
     -webkit-backdrop-filter: blur(12px);
@@ -49,14 +48,14 @@ template.innerHTML = `
     -webkit-tap-highlight-color: transparent;
     transition: transform 120ms ease;
   }
-  /* Widen the hit area to the full pill width and halfway into the 16px gaps. */
-  button::after { content: ''; position: absolute; inset: -8px -10px; }
+  /* Widen the hit area to the full pill width and halfway into the 8px gaps. */
+  button::after { content: ''; position: absolute; inset: -4px -10px; }
   button:active:not(:disabled) { transform: scale(0.9); }
   button:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .chev { color: var(--content-base-primary); }
-  .chev:disabled { color: var(--content-base-tertiary); cursor: default; }
+  .chev:disabled { opacity: 0.3; cursor: default; }
   .badge {
-    background: var(--surface-accent-primary-default);
+    background: var(--content-base-primary);               /* navy, as in Figma */
     color: var(--content-accent-on-accent);
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);

@@ -1,15 +1,18 @@
-// <tab-bar> — the floating navigation bar (Figma node 1830:53496). Static in this prototype:
-// Map is the active tab, the others don't navigate.
+// <tab-bar> — the floating navigation bar (Figma node 3380:84652). Static in this prototype:
+// Maps is the active tab, the others don't navigate.
+
+import { mapSymbol } from './shared/icons.js';
 
 const icon = name => new URL(`../assets/nav-${name}.svg`, import.meta.url).href;
 
-// Native icon sizes from the Figma export; each sits in a 20 × 20 slot.
+// Native icon sizes from the Figma export; each sits in a 20 × 20 slot. Maps uses the SF Symbol
+// map, drawn by a stand-in.
 const TABS = [
   { id: 'home', label: 'Home', w: 19.8333, h: 17.3973 },
   { id: 'agenda', label: 'Agenda', w: 20, h: 20 },
   { id: 'agentforce', label: 'Ask Agentforce', w: 21.818, h: 20 },
   { id: 'explore', label: 'Explore', w: 20, h: 20 },
-  { id: 'map', label: 'Map', w: 20, h: 20 },
+  { id: 'map', label: 'Maps', symbol: mapSymbol },
 ];
 
 const template = document.createElement('template');
@@ -57,7 +60,7 @@ template.innerHTML = `
 <nav aria-label="Main">
   ${TABS.map(t => `
   <a href="#${t.id}" class="${t.id}"${t.id === 'map' ? ' aria-current="page"' : ''}>
-    <span class="slot"><img src="${icon(t.id)}" width="${t.w}" height="${t.h}" alt=""></span>${t.label}
+    <span class="slot">${t.symbol ?? `<img src="${icon(t.id)}" width="${t.w}" height="${t.h}" alt="">`}</span>${t.label}
   </a>`).join('')}
 </nav>`;
 

@@ -1,9 +1,11 @@
 // Booth row content shared by the Explore The Map list (<search-sheet>) and the selected-booth
 // mini sheet (<booth-sheet>): a number tile or logo, the name and location, and the booth badge.
 //
-// boothParts(booth, { scale, tile }) returns the nodes to put in a flex row:
+// boothParts(booth, { scale, tile, badge }) returns the nodes to put in a flex row:
 //   scale   logo size multiplier (1 in the list, 44/32 in the mini sheet where the logo is 44px)
 //   tile    true: logos sit in a white 44px tile (list). false: the logo stands alone (mini sheet).
+//   badge   true shows the booth number pill after the text. Off everywhere for now: the Sponsor
+//           Booths list and the booth mini sheet both hide it.
 
 export const boothRowStyles = `
   .tile {
@@ -65,7 +67,7 @@ function el(tag, className, text) {
 
 const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
-export function boothParts(booth, { scale = 1, tile = true } = {}) {
+export function boothParts(booth, { scale = 1, tile = true, badge: showBadge = false } = {}) {
   const { number, name, location, booth: code, color, logo } = booth;
   const parts = [];
 
@@ -96,7 +98,7 @@ export function boothParts(booth, { scale = 1, tile = true } = {}) {
   text.append(el('span', 'name', name), el('span', 'where', location));
   parts.push(text);
 
-  if (code) {
+  if (code && showBadge) {
     const badge = el('span', 'badge', code);
     badge.style.background = color;
     badge.setAttribute('aria-label', `Booth ${code}`);
