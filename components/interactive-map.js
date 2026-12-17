@@ -115,13 +115,15 @@ template.innerHTML = `
   }
   .venue .pin { position: relative; filter: drop-shadow(0 2px 4px rgba(1, 19, 41, 0.24)); }
   .venue .pin img { position: absolute; left: 10%; top: 3.23%; width: 80%; height: 93.25%; }
+  /* The venue's name, set like the place labels. */
   .venue-name {
-    color: #000;                                          /* no token: Figma fill */
     text-align: center;
+    white-space: nowrap;
+    color: var(--content-base-primary);
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-weight: var(--type-weight-bold);
-    font-size: 13px;                                      /* no token: Salesforce Sans Bold 13 */
-    line-height: 1.3;
+    font-weight: var(--type-weight-semibold);
+    font-size: 12px;                                      /* no token: Salesforce Sans Semibold 12 */
+    line-height: normal;
   }
   .label {
     transform: translateY(-50%);
