@@ -36,6 +36,10 @@ export const forkKnife = `<svg width="11" height="13" viewBox="0 0 11 13" fill="
 export const restroom = glyph(14, 13,
   '<circle cx="3.2" cy="1.6" r="1.4"/><path d="M1.6 3.6h3.2l1 4.4H4.4v4.4H2V8H.6Z"/><rect x="6.6" y=".4" width=".8" height="12.2" rx=".4"/>' +
   '<circle cx="10.8" cy="1.6" r="1.4"/><path d="M9.3 3.6h3c.5 0 .9.4.9.9v3.7h-1.1v4.2H9.5V8.2H8.4V4.5c0-.5.4-.9.9-.9Z"/>');
+// The map type popover's Interactive Maps icon (Figma 3380:82485): an outlined location arrow, 24px.
+// The path is Figma's; its stroke follows the row's colour (blue when selected, navy otherwise).
+export const locationOutline = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+    <path d="M5.50038 10.5979C5.50189 10.8093 5.57133 11.0145 5.69843 11.1834C5.82554 11.3523 6.00357 11.4758 6.20625 11.5357L6.21876 11.5395L11.0954 12.9049L12.4609 17.7816L12.4647 17.7941C12.5247 17.9967 12.6483 18.1747 12.8171 18.3018C12.986 18.4289 13.1912 18.4983 13.4025 18.5H13.4213C13.6285 18.5019 13.8311 18.4385 14.0002 18.3187C14.1693 18.199 14.2964 18.029 14.3635 17.8329L18.4424 6.83601C18.4437 6.83276 18.4447 6.82942 18.4455 6.826C18.5065 6.64896 18.5165 6.45837 18.4745 6.2759C18.4325 6.09344 18.3401 5.92642 18.2079 5.79386C18.0756 5.6613 17.9089 5.56851 17.7265 5.52606C17.5441 5.4836 17.3535 5.49318 17.1763 5.5537L17.1663 5.55682L6.16749 9.63695C5.96833 9.70503 5.79617 9.835 5.67615 10.0079C5.55612 10.1808 5.49454 10.3875 5.50038 10.5979Z"/></svg>`;
 export const xmark = svg(14, 14, '<path d="m1.5 1.5 11 11M12.5 1.5l-11 11"/>', 1.8);
 // The place and booth sheets: figure.walk, square.and.arrow.up, bookmark, checkmark.
 export const figureWalk = glyph(11, 16,

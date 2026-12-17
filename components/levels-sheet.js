@@ -67,7 +67,7 @@ template.innerHTML = `
     color: var(--content-base-primary);
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
-    font-size: 20px;                                      /* no token: Avant Garde Demi 20 */
+    font-size: 18px;                                      /* no token: Avant Garde Demi 18 (20 in Figma, changed on request) */
     line-height: normal;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     pointer-events: none;
