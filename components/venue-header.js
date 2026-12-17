@@ -43,6 +43,8 @@ template.innerHTML = `
     background: rgba(255, 255, 255, 0.64);                /* no token: white at 64% */
     border: 1px solid rgba(255, 255, 255, 0.4);
   }
+  /* Venue mode: the name starts 18px in (changed on request); search mode keeps 16. */
+  :host(:not([mode="search"])) .venue { padding-left: 18px; }
   .name {
     flex: 1 0 0;
     min-width: 0;
