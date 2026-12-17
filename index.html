@@ -30,7 +30,8 @@
     height: 874px;
     max-height: calc(100dvh - 64px);                     /* leaves room for the bezel */
     overflow: hidden;
-    border-radius: 55px;                                 /* iPhone display corner radius */
+    --screen-radius: 55px;                               /* iPhone display corner radius */
+    border-radius: var(--screen-radius);
     background: #f1f6fd;                                 /* no token: screen fill in Figma */
     /* iPhone look on desktop: black bezel, a thin titanium edge, then the drop shadow. */
     box-shadow:

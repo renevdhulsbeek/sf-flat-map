@@ -35,7 +35,9 @@ template.innerHTML = `
   .sheet {
     position: relative;
     box-sizing: border-box;
-    border-radius: 40px;                                  /* no token */
+    /* Concentric with the screen's corners: the sheet sits 8px in, so 8px less radius (55 - 8 = 47).
+       On a phone the frame's radius is 0, but the display's corners are still about 55. */
+    border-radius: calc(var(--screen-radius, 55px) - 8px);
     background: rgba(245, 249, 255, 0.94);                /* no token: #f5f9ff at 94% */
     border: 1px solid var(--surface-base-primary-default);
     box-shadow: 0 4px 24px 0 rgba(3, 45, 96, 0.28);       /* no token */
