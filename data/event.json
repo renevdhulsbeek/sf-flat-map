@@ -42,7 +42,7 @@
     ]
   },
   "agenda": {
-    "_comment": "My Agenda on Interactive Maps (Figma node 3436:94979). nearby / today: which pill lists the session.",
+    "_comment": "My Agenda on Interactive Maps (Figma node 3436:94979). nearby / today: which filter pills the session matches.",
     "level": 4,
     "sessions": [
       {

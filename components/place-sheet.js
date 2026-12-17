@@ -250,7 +250,7 @@ template.innerHTML = `
     line-height: normal;
     cursor: pointer;
   }
-  .tab[aria-selected="true"] {
+  .tab[aria-pressed="true"] {
     background: var(--content-accent-primary-default);
     border-color: var(--content-accent-primary-default);
     color: var(--content-brand-on-brand);
@@ -302,9 +302,9 @@ template.innerHTML = `
         <button class="glass favourite" type="button" aria-label="Favourite">${heartFill}</button>
         <button class="glass" type="button" aria-label="Share">${squareArrowUp}</button>
       </div>
-      <div class="tabs" role="tablist" aria-label="Agenda">
-        <button class="tab" type="button" role="tab" data-tab="nearby" aria-selected="false">Nearby</button>
-        <button class="tab" type="button" role="tab" data-tab="today" aria-selected="true">Today</button>
+      <div class="tabs" role="group" aria-label="Filter agenda">
+        <button class="tab" type="button" data-tab="nearby" aria-pressed="false">Nearby</button>
+        <button class="tab" type="button" data-tab="today" aria-pressed="true">Today</button>
       </div>
     </div>
     <div class="upcoming" hidden>
@@ -348,7 +348,9 @@ export class PlaceSheet extends HTMLElement {
   static observedAttributes = ['open'];
   #place = null;
   #agenda = null;
-  #tab = 'today';
+  // The agenda's filter pills are toggles that combine: a session shows when it matches every pill
+  // that's on; with both off, all sessions show.
+  #filters = new Set(['today']);
   #venue = '';
 
   constructor() {
@@ -368,7 +370,10 @@ export class PlaceSheet extends HTMLElement {
     });
     $('.tabs').addEventListener('click', e => {
       const tab = e.target.closest('[data-tab]');
-      if (tab) { this.#tab = tab.dataset.tab; this.#render(); }
+      if (!tab) return;
+      const f = tab.dataset.tab;
+      if (!this.#filters.delete(f)) this.#filters.add(f);
+      this.#render();
     });
   }
 
@@ -385,7 +390,7 @@ export class PlaceSheet extends HTMLElement {
   }
 
   set agenda(agenda) {
-    this.#swap(() => { this.#agenda = agenda; this.#place = null; this.#tab = 'today'; this.#render(); });
+    this.#swap(() => { this.#agenda = agenda; this.#place = null; this.#filters = new Set(['today']); this.#render(); });
   }
 
   #target = null;   // the height the sheet is animating to while it swaps content
@@ -457,12 +462,16 @@ export class PlaceSheet extends HTMLElement {
     $('h2').textContent = p ? p.name : 'My Agenda';
     $('.where').textContent = [this.#venue, level != null && `Level ${level}`].filter(Boolean).join(', ');
     if (a) {
-      for (const t of this.shadowRoot.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.tab === this.#tab));
-      const sessions = (a.sessions ?? []).filter(s => s[this.#tab]);
+      const on = [...this.#filters];
+      for (const t of this.shadowRoot.querySelectorAll('.tab')) t.setAttribute('aria-pressed', String(this.#filters.has(t.dataset.tab)));
+      const sessions = (a.sessions ?? []).filter(s => on.every(f => s[f]));
+      const empty = on.length === 2 ? 'Nothing on your agenda nearby today.'
+        : on[0] === 'today' ? 'Nothing on your agenda today.'
+        : on[0] === 'nearby' ? 'Nothing on your agenda nearby.' : 'Nothing on your agenda yet.';
       $('.upcoming').hidden = false;
       this.$sheet.classList.add('tall');
       $('.cards').replaceChildren(...(sessions.length ? sessions.map(s => card(s, 'favourite'))
-        : [Object.assign(document.createElement('p'), { className: 'empty', textContent: this.#tab === 'today' ? 'Nothing on your agenda today.' : 'Nothing on your agenda nearby.' })]));
+        : [Object.assign(document.createElement('p'), { className: 'empty', textContent: empty })]));
       return;
     }
     $('.minutes').textContent = `${p.walk} min${p.walk === 1 ? '' : 's'}`;
