@@ -159,12 +159,12 @@
 
     <tour-player id="tour"></tour-player>
     <venue-header id="header"></venue-header>
-    <venue-menu id="venues"></venue-menu>
     <map-type-menu id="map-types"></map-type-menu>
     <flat-map id="map"></flat-map>
     <levels-control id="levels"></levels-control>
     <tab-bar></tab-bar>
     <levels-sheet id="sheet"></levels-sheet>
+    <explore-sheet id="pois"></explore-sheet>
     <search-sheet id="explore"></search-sheet>
     <booth-sheet id="booth"></booth-sheet>
     <tour-cursor id="cursor" aria-hidden="true"></tour-cursor>
@@ -187,9 +187,9 @@
   const { location: site, booths } = data;
 
   const $ = id => document.getElementById(id);
-  const header = $('header'), menu = $('venues'), map = $('map'), control = $('levels'), sheet = $('sheet');
+  const header = $('header'), pois = $('pois'), map = $('map'), control = $('levels'), sheet = $('sheet');
   const explore = $('explore'), boothSheet = $('booth'), screen = document.querySelector('.screen');
-  await Promise.all(['venue-header', 'venue-menu', 'map-type-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
+  await Promise.all(['venue-header', 'explore-sheet', 'map-type-menu', 'flat-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet']
     .map(n => customElements.whenDefined(n)));
 
   // booth: booth number of the sponsor in the mini sheet, pinned on the map; null when none is.
@@ -201,7 +201,7 @@
     const i = site.levels.findIndex(l => l.number === state.level);
     const level = site.levels[i];
     header.setAttribute('venue', venue.name);
-    menu.setAttribute('selected', venue.id);
+    pois.setAttribute('selected', venue.id);
     control.setAttribute('level', level.number);
     control.toggleAttribute('has-above', i > 0);
     control.toggleAttribute('has-below', i < site.levels.length - 1);
@@ -214,18 +214,27 @@
     if (at) map.setAttribute('pin', at.join(' ')); else map.removeAttribute('pin');
   }
 
-  menu.venues = site.venues;
+  pois.venues = site.venues;
   sheet.levels = site.levels;
   render();
 
-  // Venue menu: opens from the venue pill in the header.
-  const openMenu = () => { menu.setAttribute('open', ''); header.setAttribute('expanded', ''); };
-  const closeMenu = () => { menu.removeAttribute('open'); header.removeAttribute('expanded'); header.focus({ focusVisible: false }); };
-  header.addEventListener('venueclick', () => menu.hasAttribute('open') ? closeMenu() : openMenu());
-  menu.addEventListener('close', closeMenu);
-  menu.addEventListener('select', e => {
+  // Explore sheet (venues and category chips): opens from the venue pill in the header.
+  const openPois = () => { closeBooth(); pois.setAttribute('open', ''); header.setAttribute('expanded', ''); };
+  const closePois = () => { pois.removeAttribute('open'); header.removeAttribute('expanded'); header.focus({ focusVisible: false }); };
+  header.addEventListener('venueclick', openPois);
+  pois.addEventListener('close', closePois);
+  // Salesforce Booths and Sponsors open the booth lists (Figma: Sponsors triggers a second sheet,
+  // not built yet). The other chips don't do anything yet.
+  pois.addEventListener('category', e => {
+    const view = { salesforce: 'salesforce', sponsors: 'sponsors' }[e.detail.id];
+    if (!view) return;
+    pois.removeAttribute('open'); header.removeAttribute('expanded');
+    explore.view = view;
+    openExplore();
+  });
+  pois.addEventListener('select', e => {
     // Replace the title and update the map; the level and everything else stay the same.
-    closeMenu();
+    closePois();
     state.venue = e.detail.id;
     render();
   });
@@ -262,12 +271,11 @@
     header.mapButton.focus({ focusVisible: false });
   });
 
-  // Explore The Map sheet: the map button opens the map type popover now, so nothing on the map
-  // screen opens this sheet until the new Explore design is built.
+  // Explore The Map sheet (booth lists): opens from the Salesforce Booths and Sponsors chips.
   explore.salesforce = booths.salesforce;
   explore.sponsors = booths.sponsors;
   const openExplore = () => { closeBooth(); explore.setAttribute('open', ''); };
-  const closeExplore = () => { explore.removeAttribute('open'); header.mapButton.focus({ focusVisible: false }); };
+  const closeExplore = () => { explore.removeAttribute('open'); header.focus({ focusVisible: false }); };
   explore.addEventListener('close', closeExplore);
 
   // Booth mini sheet: tapping a booth closes Explore The Map, opens the mini sheet and selects
@@ -289,7 +297,7 @@
     state.booth = category === 'sponsors' ? booth.booth : null;
     render();
   });
-  boothSheet.addEventListener('close', () => { closeBooth(); header.mapButton.focus({ focusVisible: false }); });
+  boothSheet.addEventListener('close', () => { closeBooth(); header.focus({ focusVisible: false }); });
   boothSheet.addEventListener('expand', openExplore);
 
   // Guided tour: the mini player at the top plays data/tour.json, and <tour-cursor> taps through
@@ -304,7 +312,7 @@
   const targets = {
     venue: () => inside(header, '.venue'),
     'level-line': () => inside(header, 'p'),
-    'venue:': id => inside(menu, `button[data-id="${id}"]`),
+    'venue:': id => inside(pois, `button[data-id="${id}"]`),
     'level-up': () => inside(control, '.up'),
     'level-down': () => inside(control, '.down'),
     'level-number': () => inside(control, '.badge'),
@@ -335,7 +343,7 @@
       },
       // Every tour starts from the same screen: default venue and level, nothing open, 100%.
       reset() {
-        menu.removeAttribute('open'); header.removeAttribute('expanded');
+        pois.removeAttribute('open'); header.removeAttribute('expanded');
         mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
         sheet.removeAttribute('open');
         explore.removeAttribute('open'); explore.view = 'salesforce';

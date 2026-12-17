@@ -3,11 +3,11 @@
 //
 // Attributes:
 //   venue      venue name, e.g. "Javits Center - North"
-//   expanded       boolean; the venue menu is open (sets aria-expanded on the venue pill)
+//   expanded       boolean; the Explore sheet is open (sets aria-expanded on the venue pill)
 //   map-expanded   boolean; the map type popover is open (sets aria-expanded on the map button)
 //
 // Events (bubble, composed):
-//   venueclick   the venue pill was tapped → open the venue menu
+//   venueclick   the venue pill was tapped → open the Explore sheet
 //   mapclick     the map button was tapped → open the map type popover
 
 import { listBullet, mapSymbol } from './shared/icons.js';
@@ -62,7 +62,7 @@ template.innerHTML = `
   button:active { transform: scale(0.97); }
   .map:active { transform: scale(0.92); }
 </style>
-<button class="venue" type="button" aria-haspopup="menu" aria-expanded="false">
+<button class="venue" type="button" aria-haspopup="dialog" aria-expanded="false">
   <span class="name"></span><span class="icon">${listBullet}</span>
 </button>
 <button class="map" type="button" aria-label="Map type" aria-haspopup="menu" aria-expanded="false">
