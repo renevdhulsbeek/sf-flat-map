@@ -217,6 +217,7 @@ template.innerHTML = `
   ios-keyboard { display: none; }
   :host([mode="search"]) ios-keyboard { display: block; }
   :host([mode="search"]) h2 { display: none; }
+  :host([mode="search"]) .handle { display: none; }      /* a full-screen page: no handle, no swipe down */
   :host([mode="search"]) .search { display: flex; }
   :host([mode="search"]) .title { gap: 10px; }
   :host([mode="search"]) .nearby { display: flex; }
