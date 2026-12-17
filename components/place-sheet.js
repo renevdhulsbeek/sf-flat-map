@@ -7,7 +7,7 @@
 // Properties:
 //   place    { name, level, walk, upcoming? }: walk in minutes; upcoming { badge, title, details }
 //   agenda   { level, sessions: [{ badge, title, details, nearby?, today? }] }: shows My Agenda
-//   venue    venue name, shown before the level ("Javits Center - North, Level 4")
+//   venue    venue name, shown before the level ("Javits Center North, Level 4")
 //
 // Attributes:
 //   open       boolean; slides the sheet in or out
@@ -125,7 +125,7 @@ template.innerHTML = `
   .where {
     margin: 0;
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-size: 14px;                                      /* no token: Salesforce Sans Regular 14 */
+    font-size: 15px;                                      /* no token: Salesforce Sans Regular 15 (14 in Figma, changed on request) */
     line-height: normal;
   }
   /* Frosted round buttons: the favourite and share buttons (the close button is the shared one). */

@@ -85,7 +85,7 @@ ${boothRowStyles}
   .where {
     margin: 0;
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-size: 14px;                                      /* no token: Salesforce Sans Regular 14 */
+    font-size: 15px;                                      /* no token: Salesforce Sans Regular 15 (14 in Figma, changed on request) */
     line-height: normal;
   }
 ${closeButtonStyles}

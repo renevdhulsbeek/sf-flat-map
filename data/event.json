@@ -19,7 +19,7 @@
     "venues": [
       {
         "id": "javits-north",
-        "name": "Javits Center - North",
+        "name": "Javits Center North",
         "maps": {
           "4": "assets/map-level-4.png"
         },
@@ -36,7 +36,7 @@
       },
       {
         "id": "javits-south",
-        "name": "Javits Center - South",
+        "name": "Javits Center South",
         "maps": {}
       }
     ]
