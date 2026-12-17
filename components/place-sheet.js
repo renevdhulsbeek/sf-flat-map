@@ -256,7 +256,7 @@ template.innerHTML = `
     color: var(--content-brand-on-brand);
   }
   .tab:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
-  .cards { display: flex; flex-direction: column; gap: var(--space-12); }
+  .cards { display: flex; flex-direction: column; gap: var(--space-24); }   /* 24 between cards (Figma 3439:95124) */
   .empty {
     margin: 0;
     color: var(--content-base-primary);
