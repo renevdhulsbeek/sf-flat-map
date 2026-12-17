@@ -22,6 +22,7 @@
 import { xmark } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { boothRowStyles, boothParts } from './shared/booth-row.js';
+import { attachScrollbar } from './shared/scrollbar.js';
 
 const HANDLE = new URL('../assets/drawer-handle.svg', import.meta.url).href;
 
@@ -107,9 +108,11 @@ template.innerHTML = `
     position: absolute; inset: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;                                /* the thin one from scrollbar.js shows while scrolling */
     padding: calc(var(--header-h, 79px) + var(--space-8)) 15px calc(var(--space-48) + var(--inset-bottom, 0px));
     box-sizing: border-box;
   }
+  .panel::-webkit-scrollbar { display: none; }
   ul { list-style: none; margin: 0; padding: 0; }
   .empty {
     margin: var(--space-16) 0 0;
@@ -158,6 +161,7 @@ export class SearchSheet extends HTMLElement {
     const $ = s => this.shadowRoot.querySelector(s);
     this.$sheet = $('.sheet');
     this.$panel = $('.panel');
+    attachScrollbar(this.$panel, { bottom: 16 });
     this.$list = $('ul');
     this.$title = $('h2');
     // The list starts below the header and scrolls up underneath it.
