@@ -1,10 +1,13 @@
-// <place-sheet> — the sheet for a place tapped on the interactive map (Figma "Map - POI Detail",
-// node 3380:83331). A floating card at the bottom of the screen, over the tab bar: the place's name
-// and floor, a walking-time button, favourite and share buttons, and the next session there.
+// <place-sheet> — the floating sheet on the interactive map, over the tab bar. Two uses:
+//   - a place tapped on the map (Figma "Map - POI Detail", node 3380:83331): the place's name and
+//     floor, a walking-time button, favourite and share buttons, and the next session there;
+//   - My Agenda, from the quick link (Figma node 3436:94979): the same header, Nearby and Today
+//     pills, and the agenda's session cards, each with a favourite button.
 //
 // Properties:
-//   place   { name, level, walk, upcoming? }: walk in minutes; upcoming { badge, title, details }
-//   venue   venue name, shown before the level ("Javits Center - North, Level 4")
+//   place    { name, level, walk, upcoming? }: walk in minutes; upcoming { badge, title, details }
+//   agenda   { level, sessions: [{ badge, title, details, nearby?, today? }] }: shows My Agenda
+//   venue    venue name, shown before the level ("Javits Center - North, Level 4")
 //
 // Attributes:
 //   open    boolean; slides the sheet in or out
@@ -13,7 +16,8 @@
 //   close   X button, Escape, or swipe down on the handle
 //
 // The walking-time, favourite and share buttons don't do anything yet. "Add to agenda" toggles to
-// "Added" (Figma Toggle button, Selected state). There's no backdrop: the map stays usable.
+// "Added" (Figma Toggle button, Selected state). On My Agenda the pills switch between the sessions
+// near you and today's (Today first, as in Figma). There's no backdrop: the map stays usable.
 
 import { xmark, heartFill, figureWalk, squareArrowUp, bookmarkFill, checkmark } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
@@ -194,6 +198,54 @@ template.innerHTML = `
     letter-spacing: -0.2px;
   }
   .toggle[aria-pressed="true"] .text { color: var(--content-accent-primary-default); }
+  /* My Agenda: the Nearby and Today pills; the current one is blue. */
+  .tabs { display: none; gap: var(--space-8); }
+  .sheet.agenda .tabs { display: flex; }
+  .sheet.agenda :is(.walk, .actions, .upcoming h3) { display: none; }
+  .tab {
+    all: unset;
+    box-sizing: border-box;
+    padding: 7px 15px;                                    /* 8/16 minus the 1px border */
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 1px 4px 0 rgba(3, 45, 96, 0.24);        /* no token */
+    color: var(--content-accent-primary-default);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-weight: var(--type-weight-semibold);
+    font-size: 15px;                                      /* no token: Salesforce Sans Semibold 15 */
+    line-height: normal;
+    cursor: pointer;
+  }
+  .tab[aria-selected="true"] {
+    background: var(--content-accent-primary-default);
+    border-color: var(--content-accent-primary-default);
+    color: var(--content-brand-on-brand);
+  }
+  .tab:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+  .cards { display: flex; flex-direction: column; gap: var(--space-12); }
+  .empty {
+    margin: 0;
+    color: var(--content-base-primary);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* The agenda cards' favourite: a white 36px circle with a pink heart. */
+  .fav {
+    all: unset;
+    margin-left: auto;
+    box-sizing: border-box;
+    width: 36px; height: 36px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 99px;
+    background: var(--surface-base-primary-default);
+    border: 1px solid var(--border-base-primary);
+    color: #f3367e;                                       /* no token: Figma fill */
+    cursor: pointer;
+  }
+  .fav svg { width: 16px; height: 15px; }
+  .fav:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .bookmark {
     margin-left: auto;
     width: 28px; height: 28px; flex: none;
@@ -216,26 +268,53 @@ template.innerHTML = `
         <button class="glass favourite" type="button" aria-label="Favourite">${heartFill}</button>
         <button class="glass" type="button" aria-label="Share">${squareArrowUp}</button>
       </div>
+      <div class="tabs" role="tablist" aria-label="Agenda">
+        <button class="tab" type="button" role="tab" data-tab="nearby" aria-selected="false">Nearby</button>
+        <button class="tab" type="button" role="tab" data-tab="today" aria-selected="true">Today</button>
+      </div>
     </div>
     <div class="upcoming" hidden>
       <h3>Upcoming</h3>
-      <article class="card">
-        <div class="info">
-          <span class="badge"></span>
-          <div class="meta"><h4></h4><p></p></div>
-        </div>
-        <div class="card-actions">
-          <button class="toggle" type="button" aria-pressed="false"><span class="icon"></span><span class="text"></span></button>
-          <span class="bookmark" aria-hidden="true">${bookmarkFill}</span>
-        </div>
-      </article>
+      <div class="cards"></div>
     </div>
   </div>
 </section>`;
 
+// "Add to agenda" (Toggle button): off shows a plus, on a check and "Added" in blue.
+function setAdded(toggle, added) {
+  toggle.setAttribute('aria-pressed', String(added));
+  toggle.querySelector('.icon').innerHTML = added ? checkmark : `<img src="${PLUS}" width="20" height="20" alt="">`;
+  toggle.querySelector('.text').textContent = added ? 'Added' : 'Add to agenda';
+}
+
+// Card / Entity for a session: badge, title, details, and "Add to agenda". On the right, the
+// place sheet's orange bookmark or the agenda's favourite button.
+function card({ badge, title, details }, trailing) {
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="info">
+      <span class="badge"></span>
+      <div class="meta"><h4></h4><p></p></div>
+    </div>
+    <div class="card-actions">
+      <button class="toggle" type="button" aria-pressed="false"><span class="icon"></span><span class="text"></span></button>
+      ${trailing === 'favourite'
+        ? `<button class="fav" type="button" aria-label="Favourite">${heartFill}</button>`
+        : `<span class="bookmark" aria-hidden="true">${bookmarkFill}</span>`}
+    </div>`;
+  el.querySelector('.badge').textContent = badge;
+  el.querySelector('h4').textContent = title;
+  el.querySelector('.meta p').textContent = details;
+  setAdded(el.querySelector('.toggle'), false);
+  return el;
+}
+
 export class PlaceSheet extends HTMLElement {
   static observedAttributes = ['open'];
   #place = null;
+  #agenda = null;
+  #tab = 'today';
   #venue = '';
 
   constructor() {
@@ -248,14 +327,29 @@ export class PlaceSheet extends HTMLElement {
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));
     attachScrollbar($('.scroll'), { bottom: 24 });
-    $('.toggle').addEventListener('click', () => this.#setAdded($('.toggle').getAttribute('aria-pressed') !== 'true'));
+    $('.cards').addEventListener('click', e => {
+      const t = e.target.closest('.toggle');
+      if (t) setAdded(t, t.getAttribute('aria-pressed') !== 'true');
+    });
+    $('.tabs').addEventListener('click', e => {
+      const tab = e.target.closest('[data-tab]');
+      if (tab) { this.#tab = tab.dataset.tab; this.#render(); }
+    });
   }
 
   set venue(name) { this.#venue = name ?? ''; this.#render(); }
 
   set place(place) {
     this.#place = place;
-    this.#setAdded(false);
+    this.#agenda = null;
+    this.$('.scroll').scrollTop = 0;
+    this.#render();
+  }
+
+  set agenda(agenda) {
+    this.#agenda = agenda;
+    this.#place = null;
+    this.#tab = 'today';
     this.$('.scroll').scrollTop = 0;
     this.#render();
   }
@@ -269,28 +363,28 @@ export class PlaceSheet extends HTMLElement {
   }
 
   #render() {
-    const p = this.#place;
-    if (!p) return;
+    const p = this.#place, a = this.#agenda;
+    if (!p && !a) return;
     const $ = this.$;
-    $('h2').textContent = p.name;
-    $('.where').textContent = [this.#venue, p.level != null && `Level ${p.level}`].filter(Boolean).join(', ');
+    const level = (p ?? a).level;
+    this.$sheet.classList.toggle('agenda', !!a);
+    $('h2').textContent = p ? p.name : 'My Agenda';
+    $('.where').textContent = [this.#venue, level != null && `Level ${level}`].filter(Boolean).join(', ');
+    if (a) {
+      for (const t of this.shadowRoot.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.tab === this.#tab));
+      const sessions = (a.sessions ?? []).filter(s => s[this.#tab]);
+      $('.upcoming').hidden = false;
+      this.$sheet.classList.add('tall');
+      $('.cards').replaceChildren(...(sessions.length ? sessions.map(s => card(s, 'favourite'))
+        : [Object.assign(document.createElement('p'), { className: 'empty', textContent: this.#tab === 'today' ? 'Nothing on your agenda today.' : 'Nothing on your agenda nearby.' })]));
+      return;
+    }
     $('.minutes').textContent = `${p.walk} min${p.walk === 1 ? '' : 's'}`;
     $('.walk').setAttribute('aria-label', `Walk there: ${$('.minutes').textContent}`);
     const u = p.upcoming;
     $('.upcoming').hidden = !u;
     this.$sheet.classList.toggle('tall', !!u);
-    if (u) {
-      $('.badge').textContent = u.badge;
-      $('.meta h4').textContent = u.title;
-      $('.meta p').textContent = u.details;
-    }
-  }
-
-  #setAdded(added) {
-    const t = this.$('.toggle');
-    t.setAttribute('aria-pressed', String(added));
-    t.querySelector('.icon').innerHTML = added ? checkmark : `<img src="${PLUS}" width="20" height="20" alt="">`;
-    t.querySelector('.text').textContent = added ? 'Added' : 'Add to agenda';
+    $('.cards').replaceChildren(...(u ? [card(u, 'bookmark')] : []));
   }
 
   #emit(type) { this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true })); }

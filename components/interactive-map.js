@@ -8,7 +8,8 @@
 // The map is a picture from the Figma file, not a live map: places are placed by hand on it.
 // Tapping a place selects it: its pin grows (Figma "Map - POI Detail", 3380:83331) and
 // `placeselect` asks the page to open the place sheet. A tap elsewhere on the map clears it.
-// Quick links don't do anything yet.
+// My Agenda in the quick links emits `quicklink` (the page opens My Agenda); the others don't do
+// anything yet.
 //
 // Attributes:
 //   venue    venue name, shown under the venue pin
@@ -23,6 +24,7 @@
 // Events (bubble, composed):
 //   placeselect   detail { place: { id, name, level, walk, upcoming? } }: a place was tapped
 //   placeclear    the map was tapped away from any place
+//   quicklink     detail { id }: a quick link was tapped (agenda, favorites, recommendations)
 
 import { heartFill, starFill, calendarFill, questionCircle, forkKnife, restroom } from './shared/icons.js';
 import { attachDragScroll } from './shared/drag-scroll.js';
@@ -56,9 +58,9 @@ const walkMinutes = p => Math.max(1, Math.round(Math.hypot(p.x + 20 - ME.x, p.y 
 const LABELS = [{ label: 'North Exit', lx: 62, ly: 170.5 }];
 
 const QUICK_LINKS = [
-  { label: 'My Agenda', color: '#34c24a', glyph: calendarFill },        /* no token: Figma fills */
-  { label: 'My Favorites', color: '#f3367e', glyph: heartFill },
-  { label: 'Recommendations', color: '#e0c22d', glyph: starFill },
+  { id: 'agenda', label: 'My Agenda', color: '#34c24a', glyph: calendarFill },        /* no token: Figma fills */
+  { id: 'favorites', label: 'My Favorites', color: '#f3367e', glyph: heartFill },
+  { id: 'recommendations', label: 'Recommendations', color: '#e0c22d', glyph: starFill },
 ];
 
 const pin = ({ id, name, x, y, inner, glyph, soft }) => `
@@ -210,7 +212,7 @@ template.innerHTML = `
 <div class="fade top"></div>
 <div class="fade bottom"></div>
 <div class="links" role="group" aria-label="Quick links">
-  ${QUICK_LINKS.map(l => `<button class="link" type="button"><span class="badge" style="background:${l.color}">${l.glyph}</span>${l.label}</button>`).join('')}
+  ${QUICK_LINKS.map(l => `<button class="link" type="button" data-id="${l.id}"><span class="badge" style="background:${l.color}">${l.glyph}</span>${l.label}</button>`).join('')}
 </div>
 <button class="centre" type="button" aria-label="Centre the map"><img src="${asset('centre.svg')}" width="24" height="24" alt=""></button>`;
 
@@ -228,9 +230,12 @@ export class InteractiveMap extends HTMLElement {
     this.$name = $('.venue-name');
     this.#attachPan($('.viewport'));
     $('.centre').addEventListener('click', () => this.centre({ animate: true }));
-    // Quick links scroll sideways: touch, trackpad, mouse drag or wheel. They don't do anything yet,
-    // so there's no tap to tell apart from the end of a drag.
-    attachDragScroll($('.links'));
+    // Quick links scroll sideways: touch, trackpad, mouse drag or wheel; the end of a drag isn't a tap.
+    const wasDrag = attachDragScroll($('.links'));
+    $('.links').addEventListener('click', e => {
+      const link = e.target.closest('[data-id]');
+      if (link && !wasDrag()) this.dispatchEvent(new CustomEvent('quicklink', { bubbles: true, composed: true, detail: { id: link.dataset.id } }));
+    });
   }
 
   attributeChangedCallback() { this.$name.textContent = this.getAttribute('venue') ?? ''; }

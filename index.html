@@ -228,7 +228,7 @@
       `<p style="margin:120px 24px;text-align:center;color:var(--content-base-primary)">Couldn't load the event data (${DATA_URL}).</p>`;
     throw err;
   }
-  const { location: site, booths } = data;
+  const { location: site, booths, agenda } = data;
 
   const $ = id => document.getElementById(id);
   const header = $('header'), pois = $('pois'), map = $('map'), streets = $('streets'), control = $('levels'), sheet = $('sheet');
@@ -323,6 +323,15 @@
   }
   streets.addEventListener('placeselect', e => openPlace(e.detail.place));
   streets.addEventListener('placeclear', closePlace);
+  // My Agenda (quick link): the same sheet, with the agenda's sessions (Figma node 3436:94979).
+  streets.addEventListener('quicklink', e => {
+    if (e.detail.id !== 'agenda') return;
+    streets.select(null);
+    placeSheet.agenda = agenda;
+    placeSheet.setAttribute('open', '');
+    screen.classList.add('place-open');
+    streets.setAttribute('sheet-open', '');
+  });
   placeSheet.addEventListener('close', closePlace);
 
   // Reset zoom: shows while the floor plan is zoomed in (and maybe panned); tapping it zooms back

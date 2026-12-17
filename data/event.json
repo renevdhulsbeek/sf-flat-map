@@ -41,6 +41,19 @@
       }
     ]
   },
+  "agenda": {
+    "_comment": "My Agenda on Interactive Maps (Figma node 3436:94979). nearby / today: which pill lists the session.",
+    "level": 4,
+    "sessions": [
+      {
+        "badge": "Theater",
+        "title": "7 Free Apps Every Salesforce Admin Should Have in a Toolkit",
+        "details": "Day · 9:00 AM – 9:30 AM PT · Moscone West, Level 1, Trailblazer Forest",
+        "nearby": true,
+        "today": true
+      }
+    ]
+  },
   "booths": {
     "salesforce": [
       {
