@@ -1,5 +1,5 @@
 // <venue-menu> — the "Event menu" that lists the venues at this location (Figma node 1978:4137).
-// Opens over the venue header when the chevron next to the venue name is tapped.
+// Opens under the venue header when the venue pill is tapped.
 //
 // Properties:
 //   venues     [{ id, name }]
@@ -26,7 +26,7 @@ template.innerHTML = `
   .backdrop { position: absolute; inset: 0; }           /* no scrim in the design; catches outside taps */
   .menu {
     position: absolute;
-    top: calc(var(--inset-top, 54px) + 54px);             /* 78 in the Figma frame, + 30 for the tour's mini player */
+    top: calc(var(--inset-top, 54px) + 98px);             /* 8px under the venue pill */
     left: 50%;
     width: min(332px, calc(100% - 70px));
     box-sizing: border-box;
