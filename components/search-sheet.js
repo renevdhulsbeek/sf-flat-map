@@ -120,13 +120,18 @@ ${closeButtonStyles}
     box-sizing: border-box;
     width: 100%;
     display: flex; align-items: center;
-    gap: var(--space-16);                                 /* logo to name (12 in Figma, changed on request) */
+    gap: var(--space-16);                                 /* logo to name */
     padding: var(--space-8) 0;
     cursor: pointer;
   }
   .row:active { opacity: 0.6; }
   .row:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: -2px; border-radius: var(--radius-small); }
-${boothRowStyles}</style>
+${boothRowStyles}
+  /* Salesforce booth numbers sit in a 40px light blue circle (Figma 3446:96393). */
+  .row .tile.number { border-radius: 50%; background: rgba(206, 222, 245, 0.8); }   /* no token: #cedef5 at 80% */
+  .row .tile.number .num {
+    font: 556 16px/normal -apple-system, 'SF Compact', 'SF Compact Text', system-ui, sans-serif;   /* SF Compact Medium */
+  }</style>
 <div class="backdrop"></div>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
   <header>
