@@ -23,6 +23,7 @@ index.html     The map screen: wires the components to the venue data
 components/    Web Components, one per Figma component
 data/          event.json: all content (venues, levels, floor plans, booths); tour.json: the guided tour
 tour/          runner.js: plays the guided tour; recorder.js: records it as a video (?record)
+variants/      Versions of the prototype, picked in the panel on the right (see Versions)
 tools/         voice-over.mjs: generates the tour's voice-over with ElevenLabs
 docs/          voice-over-script.md: the tour's narration as a readable script
 assets/        Floor plan, sponsor logos and icons exported from Figma
@@ -47,6 +48,28 @@ fonts/         Brand fonts (Salesforce Sans, Avant Garde For Salesforce)
 | `<tour-player>` | Mini player (hidden; replaced by `<tour-sheet>`) |
 | `<tour-sheet>` | Demo tour sheet: plays the guided tour, opened with a two-finger hold |
 | `<tour-cursor>` | Touch indicator for the guided tour (not in Figma) |
+| `<variant-panel>` | Versions panel to the right of the phone (not in Figma) |
+
+## Versions
+
+A panel to the right of the phone picks the version of the prototype to show, one at a time, and lists what it changes under the dropdown. Picking another reloads the page with that version (`?variant=id` in the address, so a link opens it directly). The panel also has a switch that shows or hides the header's map button. The minimise button tucks the panel into a small tab at the top right. The version, the switch and whether the panel is minimised are kept for the next visit. In a window too narrow for both, the phone moves left of the open panel. The panel is desktop-only and is hidden with `?record`.
+
+Every version uses the same components and data; a version file in `variants/` only describes its differences, so a change to a shared component reaches every version. A version has:
+
+- `id`, `name` and `changes` (the bullet list in the panel)
+- `data`: `venues` (the ids to keep) and `pois: false` for a version without POIs
+- `styles`: CSS keyed by component tag, added inside that component after its own styles (`page` is CSS for the page itself)
+- `flags`: switches for differences in behaviour, read in the code as `variant.flags.name`
+
+To add one, copy a version file, change it and add it to the list in `variants/index.js`.
+
+On Venue Maps, the venue pill and Explore sheet follow the data:
+
+- **One venue:** the Explore sheet shows only the POIs (category chips), without the venue list.
+- **No POIs:** the Explore sheet shows only the venue list.
+- **One venue and no POIs:** the venue pill has no list icon and tapping it does nothing.
+
+Interactive Maps' search page is the same in every version. The guided tour is written for the baseline: in other versions some of its steps find nothing to tap.
 
 ## Data
 

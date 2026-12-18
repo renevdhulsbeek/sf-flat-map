@@ -9,6 +9,7 @@
 // loses focus or on return. Everything else (chips, venues, stacking, closing) works the same.
 // Once the keyboard is up, the placeholder's second word types itself, waits 3 seconds, backspaces
 // and types the next one: Sessions, Sponsors, Workshops, Experiences, round and round.
+// With a single venue, Explore mode leaves out the Venues list and shows only the chips.
 // Typing (Figma "Map - Search", 3380:83021): the field turns white with a blue outline, and the
 // chips and venues give way to the places whose name contains what's typed, each with its walking
 // time, venue and level. Tapping one emits `result`.
@@ -20,6 +21,7 @@
 //   selected   id of the current venue
 //   mode       "explore" (default) or "search"
 //   open       boolean; slides the sheet in or out
+//   no-pois    boolean; Explore mode only: no category chips (a version without POIs)
 //   behind     boolean; a second sheet is on top: this one shrinks to 370px wide and fades to 60%
 //              (Figma "Map - POI"), the iOS stacked-sheet look
 //
@@ -205,6 +207,9 @@ ${closeButtonStyles}
     font-weight: var(--type-weight-semibold);
     line-height: 20px;                                    /* menus/menu-items/title-line-height */
   }
+  /* Explore mode with one venue: no Venues list. Without POIs (no-pois): no chips. */
+  :host(:not([mode="search"])) .sheet.single .venues,
+  :host([no-pois]:not([mode="search"])) .chips { display: none; }
   /* Search mode: a full-screen page that cross-fades in, a search field in place of the title, and
      "Nearby" above the chips. */
   .search, .nearby { display: none; }
@@ -468,6 +473,7 @@ export class ExploreSheet extends HTMLElement {
   #render() {
     const selected = this.getAttribute('selected');
     const pin = asset('explore/venue-pin.svg');
+    this.$sheet.classList.toggle('single', this.#venues.length < 2);
     this.$list.replaceChildren(...this.#venues.map(({ id, name }) => {
       const li = document.createElement('li');
       const btn = document.createElement('button');

@@ -8,6 +8,9 @@
 //   venue      venue name, e.g. "Javits Center North"
 //   expanded       boolean; the Explore sheet is open (sets aria-expanded on the venue pill)
 //   map-expanded   boolean; the map type popover is open (sets aria-expanded on the map button)
+//   static     boolean; venue mode only: the pill has no list icon and tapping it does nothing
+//              (one venue and no POIs, so there's no Explore sheet to open)
+//   no-map     boolean; hides the map button, and the pill takes the whole width
 //
 // Events (bubble, composed):
 //   venueclick   the venue pill was tapped → open the Explore sheet
@@ -72,6 +75,9 @@ template.innerHTML = `
      instead, on white at 80%. */
   :host(:not([mode="search"])) .glass { display: none; }
   .placeholder { display: none; }
+  :host([static]:not([mode="search"])) .venue { cursor: default; }
+  :host([static]:not([mode="search"])) .list { display: none; }
+  :host([no-map]) .map { display: none; }
   :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: text; }   /* no token */
   :host([mode="search"]) :is(.name, .list) { display: none; }
   :host([mode="search"]) .placeholder { display: block; }
@@ -92,7 +98,7 @@ template.innerHTML = `
 </button>`;
 
 export class VenueHeader extends HTMLElement {
-  static observedAttributes = ['venue', 'expanded', 'map-expanded', 'mode'];
+  static observedAttributes = ['venue', 'expanded', 'map-expanded', 'mode', 'static'];
 
   constructor() {
     super();
@@ -102,6 +108,7 @@ export class VenueHeader extends HTMLElement {
     this.$map = this.shadowRoot.querySelector('.map');
     const fire = type => () => this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true }));
     this.$button.addEventListener('click', () => {
+      if (this.#isStatic()) return;
       fire(this.getAttribute('mode') === 'search' ? 'searchclick' : 'venueclick')();
     });
     this.$map.addEventListener('click', fire('mapclick'));
@@ -110,13 +117,17 @@ export class VenueHeader extends HTMLElement {
   attributeChangedCallback(name, _, value) {
     if (name === 'expanded') this.$button.setAttribute('aria-expanded', String(value !== null));
     else if (name === 'map-expanded') this.$map.setAttribute('aria-expanded', String(value !== null));
-    else if (name === 'mode') {
-      const search = value === 'search';
-      if (search) this.$button.setAttribute('aria-label', 'Search on map');
+    else if (name === 'mode' || name === 'static') {
+      if (this.getAttribute('mode') === 'search') this.$button.setAttribute('aria-label', 'Search on map');
       else this.$button.removeAttribute('aria-label');
+      // A static pill is only a label: no popup, and screen readers hear it as dimmed.
+      if (this.#isStatic()) { this.$button.setAttribute('aria-disabled', 'true'); this.$button.removeAttribute('aria-haspopup'); }
+      else { this.$button.removeAttribute('aria-disabled'); this.$button.setAttribute('aria-haspopup', 'dialog'); }
     }
     else this.$venue.textContent = value ?? '';
   }
+
+  #isStatic() { return this.hasAttribute('static') && this.getAttribute('mode') !== 'search'; }
 
   focus(options) { this.$button.focus(options); }
 

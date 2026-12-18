@@ -172,6 +172,14 @@
   .screen.booth-open .reset-zoom { bottom: calc(var(--inset-bottom) + 198px); }
   .screen.tour-open .reset-zoom { bottom: calc(var(--inset-bottom) + 227px); }
   .screen[data-map="interactive"] .reset-zoom { display: none; }
+  /* The versions panel sits outside the phone, so it's desktop-only, and stays out of ?record videos. */
+  @media (max-width: 500px), (hover: none) and (pointer: coarse) { variant-panel { display: none; } }
+  /* In a window too narrow for the phone and the open panel side by side, the phone centres in the
+     space left of the panel (304px wide, 24px from the edge). */
+  @media (min-width: 501px) and (max-width: 1120px) and (hover: hover), (min-width: 501px) and (max-width: 1120px) and (pointer: fine) {
+    body:has(variant-panel:not([collapsed]):not([hidden])) { padding-right: 328px; box-sizing: border-box; }
+  }
+  body { transition: padding-right 240ms cubic-bezier(0.2, 0.9, 0.2, 1); }
   tab-bar {
     position: absolute;
     left: 0; right: 0;
@@ -216,6 +224,7 @@
     <tour-sheet id="tour-sheet"></tour-sheet>
     <tour-cursor id="cursor" aria-hidden="true"></tour-cursor>
   </main>
+  <variant-panel id="variants"></variant-panel>
 
 <script type="module">
   // All content comes from data/event.json; the components only render what they're given.
@@ -231,6 +240,10 @@
       `<p style="margin:120px 24px;text-align:center;color:var(--content-base-primary)">Couldn't load the event data (${DATA_URL}).</p>`;
     throw err;
   }
+  // The version of the prototype to show (variants/): it can leave out venues or POIs, and add CSS.
+  const { variants, activeVariant, showVariant, applyData, applyStyles } = await import('./variants/index.js');
+  const variant = activeVariant();
+  const { pois: hasPois } = applyData(data, variant);
   const { location: site, booths, agenda } = data;
 
   const $ = id => document.getElementById(id);
@@ -239,6 +252,7 @@
   const explore = $('explore'), boothSheet = $('booth'), tourSheet = $('tour-sheet'), screen = document.querySelector('.screen');
   await Promise.all(['venue-header', 'explore-sheet', 'map-type-menu', 'flat-map', 'interactive-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet', 'place-sheet']
     .map(n => customElements.whenDefined(n)));
+  applyStyles(variant);
 
   // booth: booth number of the sponsor in the mini sheet, pinned on the map; null when none is.
   // Both map types share the venue list and the picked venue.
@@ -271,6 +285,10 @@
   pois.venues = site.venues;
   sheet.levels = site.levels;
   render();
+  // Without POIs the Explore sheet has no chips; with one venue it has no venue list. With neither,
+  // there's nothing to explore: the venue pill loses its list icon and doesn't open anything.
+  pois.toggleAttribute('no-pois', !hasPois);
+  header.toggleAttribute('static', site.venues.length < 2 && !hasPois);
 
   // Explore sheet (venues and category chips): opens from the venue pill in the header, or on
   // Interactive Maps from the search field, where it shows a search field at the top.
@@ -400,6 +418,27 @@
     mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
     header.mapButton.focus({ focusVisible: false });
   });
+
+  // Versions panel (right of the phone): the dropdown swaps the prototype for another version, and
+  // the switch shows or hides the map button. Both, and whether the panel is minimised, are kept
+  // for the next visit.
+  const panel = $('variants');
+  const MAP_SWITCH = 'sf-flat-map.map-switch', COLLAPSED = 'sf-flat-map.panel-collapsed';
+  const setMapSwitch = on => {
+    header.toggleAttribute('no-map', !on);
+    if (on) return;
+    mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
+    if (screen.dataset.map === 'interactive') setMapType('venue');
+  };
+  panel.variants = variants;
+  panel.setAttribute('selected', variant.id);
+  panel.toggleAttribute('map-switch', localStorage.getItem(MAP_SWITCH) !== 'off');
+  panel.toggleAttribute('collapsed', localStorage.getItem(COLLAPSED) === 'yes');
+  panel.hidden = new URLSearchParams(location.search).has('record');
+  setMapSwitch(panel.hasAttribute('map-switch'));
+  panel.addEventListener('variantchange', e => showVariant(e.detail.id));
+  panel.addEventListener('mapswitch', e => { localStorage.setItem(MAP_SWITCH, e.detail.on ? 'on' : 'off'); setMapSwitch(e.detail.on); });
+  panel.addEventListener('collapse', e => localStorage.setItem(COLLAPSED, e.detail.collapsed ? 'yes' : 'no'));
 
   // Booth list sheet: opens from a category chip, on top of the Explore sheet. Closing it brings
   // the Explore sheet back to the front; when it was opened on its own (back from the booth mini
