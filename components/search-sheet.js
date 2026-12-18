@@ -131,9 +131,10 @@ ${boothRowStyles}
   .row .tile.number { border-radius: 50%; background: rgba(206, 222, 245, 0.8); }   /* no token: #cedef5 at 80% */
   .row .tile.number .num {
     font: 556 16px/normal -apple-system, 'SF Compact', 'SF Compact Text', system-ui, sans-serif;   /* SF Compact Medium */
-  }  /* Phone: the sheet starts 10px under iOS's own status bar, so its shadow fills that gap and stops
-     at the bar's edge, which reads as a haze over the rim. Over a scrim it needs no shadow. */
-  @media (max-width: 500px), (hover: none) and (pointer: coarse) { .sheet { box-shadow: none; } }
+  }  /* Phone: the sheet starts 10px under iOS's own status bar, so its shadow filled that gap and
+     stopped at the bar's edge, and Safari lets a backdrop blur bleed past rounded edges: both read
+     as a haze over the rim. Over a scrim it needs neither: no shadow, no blur, the fill opaque. */
+  @media (max-width: 500px), (hover: none) and (pointer: coarse) { .sheet { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(245, 249, 255); } }
 </style>
 <div class="backdrop"></div>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
