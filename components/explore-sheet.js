@@ -230,7 +230,7 @@ ${closeButtonStyles}
   [aria-current="true"] {
     color: var(--content-accent-primary-default);
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
+    font-weight: var(--type-weight-regular, 400);         /* every row Regular, the current one too (on request) */
     line-height: 20px;                                    /* menus/menu-items/title-line-height */
   }
   /* "Points of Interest", 8px under the title, and the categories as a carousel of tiles 8px under
