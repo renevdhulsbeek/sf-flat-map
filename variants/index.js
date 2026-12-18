@@ -21,7 +21,7 @@ import singleVenue from './single-venue.js';
 import noPois from './no-pois.js';
 import singleVenueNoPois from './single-venue-no-pois.js';
 
-export const variants = [baseline, singleVenue, noPois, singleVenueNoPois];
+export const variants = [baseline, singleVenue, singleVenueNoPois, noPois];
 
 const KEY = 'sf-flat-map.variant';
 
