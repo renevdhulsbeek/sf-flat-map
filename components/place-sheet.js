@@ -67,7 +67,7 @@ template.innerHTML = `
     position: absolute;
     left: calc(8px * (1 - var(--p)));
     right: calc(8px * (1 - var(--p)));
-    bottom: calc((8px + var(--inset-bottom, 0px)) * (1 - var(--p)));
+    bottom: calc(8px * (1 - var(--p)));                  /* 8px from the display's edge, home bar or not */
     box-sizing: border-box;
     /* Floating: concentric with the screen's corners, 8px in, so 8px less radius (55 - 8 = 47; on a
        phone the frame has no radius, but the display's corners are still about 55). Full: 40px at

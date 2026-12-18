@@ -35,7 +35,7 @@ template.innerHTML = `
   .sheet {
     position: absolute;
     left: 8px; right: 8px;
-    bottom: calc(8px + var(--inset-bottom, 0px));
+    bottom: 8px;                                          /* the frame includes the home bar: no safe area on top */
     box-sizing: border-box;
     display: flex; flex-direction: column; gap: var(--space-24);
     padding: 19px;                                        /* 20 minus the 1px border (21 in Figma, changed on request) */
