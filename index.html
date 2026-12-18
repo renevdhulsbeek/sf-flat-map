@@ -75,7 +75,7 @@
     }
     /* No frame around the screen on a phone: the page behind it is the screen's own fill, so
        anything iOS shows of it (the status bar strip, a bounce) matches. */
-    body { background: #f1f6fd; }                        /* no token: screen fill in Figma */
+    body { background: var(--status-bar, #f1f6fd); transition: background-color 280ms ease; }   /* no token: screen fill in Figma */
   }
 
   /* ?record only: the Record tour button, outside the phone so it stays out of the video. */
@@ -448,12 +448,16 @@
   // Status bar (iOS home screen app): the strip above the page takes the screen's fill, and the
   // dimmed fill while a scrim covers the top of the screen (the Explore sheet on Venue Maps, a
   // booth list over the search page, a full-height place sheet). #f1f6fd under #032d60 at 16%.
+  // iOS paints the strip from the page background while the app is open (theme-color only seems
+  // to be read at launch), so on phones the body's background changes with it, fading as the scrim does.
   const themeColour = document.querySelector('meta[name="theme-color"]');
   const statusBarColour = () => {
     const dimmed = (pois.hasAttribute('open') && pois.getAttribute('mode') !== 'search')
       || (explore.hasAttribute('open') && (explore.hasAttribute('scrim') || explore.hasAttribute('alone')))
       || (placeSheet.hasAttribute('open') && placeSheet.hasAttribute('expanded'));
-    themeColour.content = dimmed ? '#cbd6e4' : '#f1f6fd';
+    const colour = dimmed ? '#cbd6e4' : '#f1f6fd';
+    themeColour.content = colour;
+    document.body.style.setProperty('--status-bar', colour);
   };
   const watchScrims = new MutationObserver(statusBarColour);
   for (const el of [pois, explore, placeSheet]) watchScrims.observe(el, { attributes: true, attributeFilter: ['open', 'mode', 'scrim', 'alone', 'expanded'] });
