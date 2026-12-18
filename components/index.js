@@ -10,4 +10,6 @@ import './booth-sheet.js';
 import './place-sheet.js';
 import './tab-bar.js';
 import './tour-player.js';
+import './tour-sheet.js';
 import './tour-cursor.js';
+import './variant-panel.js';

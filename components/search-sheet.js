@@ -79,7 +79,7 @@ template.innerHTML = `
     position: absolute;
     left: 0; right: 0; top: 0;
     z-index: 1;
-    padding: 20px 20px var(--space-16);                   /* 21 in Figma (3380:88421) minus the 1px border, then the 16px gap */
+    padding: 19px 19px var(--space-16);                   /* 20 minus the 1px border (21 in Figma 3380:88421, changed on request), then the 16px gap */
     background: rgb(245, 249, 255);                       /* no token */
   }
   .title { position: relative; height: 48px; display: flex; align-items: center; gap: 6px; }
@@ -89,7 +89,7 @@ template.innerHTML = `
     color: var(--content-base-primary);
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
-    font-size: 21px;                                      /* no token: Avant Garde Demi 21 */
+    font-size: 20px;                                      /* no token: Avant Garde Demi 20 (all sheet titles at 20, on request) */
     line-height: normal;
     pointer-events: none;
   }
@@ -99,7 +99,7 @@ ${closeButtonStyles}
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;                                /* the thin one from scrollbar.js shows while scrolling */
-    padding: var(--header-h, 84px) 20px calc(var(--space-48) + var(--inset-bottom, 0px));   /* rows 16 under the title (the header's gap); 20 at the sides */
+    padding: var(--header-h, 83px) 19px calc(var(--space-48) + var(--inset-bottom, 0px));   /* rows 16 under the title (the header's gap); 20 at the sides with the border */
     box-sizing: border-box;
   }
   .panel::-webkit-scrollbar { display: none; }

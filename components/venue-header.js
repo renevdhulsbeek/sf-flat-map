@@ -8,6 +8,9 @@
 //   venue      venue name, e.g. "Javits Center North"
 //   expanded       boolean; the Explore sheet is open (sets aria-expanded on the venue pill)
 //   map-expanded   boolean; the map type popover is open (sets aria-expanded on the map button)
+//   static     boolean; venue mode only: the pill has no list icon and tapping it does nothing
+//              (one venue and no POIs, so there's no Explore sheet to open)
+//   no-map     boolean; hides the map button, and the pill takes the whole width
 //
 // Events (bubble, composed):
 //   venueclick   the venue pill was tapped → open the Explore sheet
@@ -43,6 +46,8 @@ template.innerHTML = `
     background: rgba(255, 255, 255, 0.64);                /* no token: white at 64% */
     border: 1px solid rgba(255, 255, 255, 0.4);
   }
+  /* Venue mode: the name starts 18px in (changed on request); search mode keeps 16. */
+  :host(:not([mode="search"])) .venue { padding-left: 18px; }
   .name {
     flex: 1 0 0;
     min-width: 0;
@@ -70,15 +75,23 @@ template.innerHTML = `
      instead, on white at 80%. */
   :host(:not([mode="search"])) .glass { display: none; }
   .placeholder { display: none; }
+  :host([static]:not([mode="search"])) .venue { cursor: default; }
+  :host([static]:not([mode="search"])) .list { display: none; }
+  :host([no-map]) .map { display: none; }
   :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: text; }   /* no token */
+  /* Search mode as on the search page (Figma 3380:82090): 16px in, SF magnifyingglass at 18pt in a
+     16px box, the placeholder 8px after it in Regular. */
+  :host([mode="search"]) .venue { padding-left: 15px; gap: 8px; }   /* 16 minus the 1px border */
+  :host([mode="search"]) .glass { width: 16px; }
+  :host([mode="search"]) .glass svg { width: 17px; height: 17px; flex: none; }
   :host([mode="search"]) :is(.name, .list) { display: none; }
   :host([mode="search"]) .placeholder { display: block; }
   .placeholder {
     opacity: 0.4;
     white-space: nowrap;
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
-    font-size: 16px;                                      /* no token: Salesforce Sans Semibold 16/20 */
+    font-weight: var(--type-weight-regular, 400);
+    font-size: 16px;                                      /* no token: Salesforce Sans Regular 16/20 */
     line-height: 20px;
   }
 </style>
@@ -90,7 +103,7 @@ template.innerHTML = `
 </button>`;
 
 export class VenueHeader extends HTMLElement {
-  static observedAttributes = ['venue', 'expanded', 'map-expanded', 'mode'];
+  static observedAttributes = ['venue', 'expanded', 'map-expanded', 'mode', 'static'];
 
   constructor() {
     super();
@@ -100,6 +113,7 @@ export class VenueHeader extends HTMLElement {
     this.$map = this.shadowRoot.querySelector('.map');
     const fire = type => () => this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true }));
     this.$button.addEventListener('click', () => {
+      if (this.#isStatic()) return;
       fire(this.getAttribute('mode') === 'search' ? 'searchclick' : 'venueclick')();
     });
     this.$map.addEventListener('click', fire('mapclick'));
@@ -108,13 +122,17 @@ export class VenueHeader extends HTMLElement {
   attributeChangedCallback(name, _, value) {
     if (name === 'expanded') this.$button.setAttribute('aria-expanded', String(value !== null));
     else if (name === 'map-expanded') this.$map.setAttribute('aria-expanded', String(value !== null));
-    else if (name === 'mode') {
-      const search = value === 'search';
-      if (search) this.$button.setAttribute('aria-label', 'Search on map');
+    else if (name === 'mode' || name === 'static') {
+      if (this.getAttribute('mode') === 'search') this.$button.setAttribute('aria-label', 'Search on map');
       else this.$button.removeAttribute('aria-label');
+      // A static pill is only a label: no popup, and screen readers hear it as dimmed.
+      if (this.#isStatic()) { this.$button.setAttribute('aria-disabled', 'true'); this.$button.removeAttribute('aria-haspopup'); }
+      else { this.$button.removeAttribute('aria-disabled'); this.$button.setAttribute('aria-haspopup', 'dialog'); }
     }
     else this.$venue.textContent = value ?? '';
   }
+
+  #isStatic() { return this.hasAttribute('static') && this.getAttribute('mode') !== 'search'; }
 
   focus(options) { this.$button.focus(options); }
 

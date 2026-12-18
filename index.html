@@ -133,7 +133,8 @@
     transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease;
   }
   /* While the booth mini sheet is open, the control moves up to sit above it (Figma POI - Mini sheet). */
-  .screen.booth-open levels-control { bottom: calc(var(--inset-bottom) + 200px); }   /* 24 above the booth sheet */
+  .screen.booth-open levels-control { bottom: calc(var(--inset-bottom) + 198px); }   /* 24 above the booth sheet */
+  .screen.tour-open levels-control { bottom: calc(var(--inset-bottom) + 227px); }    /* 24 above the Demo tour sheet */
   /* The place sheet covers this corner (Figma "Map - POI Detail" has no levels control). */
   .screen.place-open levels-control { opacity: 0; visibility: hidden; transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease, visibility 0s 200ms; }
   /* Reset zoom (Figma "Centre", 3409:92479): bottom left, level with the bottom of the levels
@@ -168,8 +169,17 @@
   .reset-zoom:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .reset-zoom:active { transform: scale(0.92); }
   .reset-zoom[hidden] { display: grid; opacity: 0; transform: scale(0.8); pointer-events: none; visibility: hidden; transition: opacity 200ms ease, transform 200ms ease, visibility 0s 200ms; }
-  .screen.booth-open .reset-zoom { bottom: calc(var(--inset-bottom) + 198px); }
+  .screen.booth-open .reset-zoom { bottom: calc(var(--inset-bottom) + 196px); }
+  .screen.tour-open .reset-zoom { bottom: calc(var(--inset-bottom) + 225px); }
   .screen[data-map="interactive"] .reset-zoom { display: none; }
+  /* The versions panel sits outside the phone, so it's desktop-only, and stays out of ?record videos. */
+  @media (max-width: 500px), (hover: none) and (pointer: coarse) { variant-panel { display: none; } }
+  /* In a window too narrow for the phone and the open panel side by side, the phone centres in the
+     space left of the panel (304px wide, 24px from the edge). */
+  @media (min-width: 501px) and (max-width: 1120px) and (hover: hover), (min-width: 501px) and (max-width: 1120px) and (pointer: fine) {
+    body:has(variant-panel:not([collapsed]):not([hidden])) { padding-right: 328px; box-sizing: border-box; }
+  }
+  body { transition: padding-right 240ms cubic-bezier(0.2, 0.9, 0.2, 1); }
   tab-bar {
     position: absolute;
     left: 0; right: 0;
@@ -211,8 +221,10 @@
     <search-sheet id="explore"></search-sheet>
     <booth-sheet id="booth"></booth-sheet>
     <place-sheet id="place"></place-sheet>
+    <tour-sheet id="tour-sheet"></tour-sheet>
     <tour-cursor id="cursor" aria-hidden="true"></tour-cursor>
   </main>
+  <variant-panel id="variants"></variant-panel>
 
 <script type="module">
   // All content comes from data/event.json; the components only render what they're given.
@@ -228,14 +240,19 @@
       `<p style="margin:120px 24px;text-align:center;color:var(--content-base-primary)">Couldn't load the event data (${DATA_URL}).</p>`;
     throw err;
   }
+  // The version of the prototype to show (variants/): it can leave out venues or POIs, and add CSS.
+  const { variants, activeVariant, showVariant, applyData, applyStyles } = await import('./variants/index.js');
+  const variant = activeVariant();
+  const { pois: hasPois } = applyData(data, variant);
   const { location: site, booths, agenda } = data;
 
   const $ = id => document.getElementById(id);
   const header = $('header'), pois = $('pois'), map = $('map'), streets = $('streets'), control = $('levels'), sheet = $('sheet');
   const placeSheet = $('place');
-  const explore = $('explore'), boothSheet = $('booth'), screen = document.querySelector('.screen');
+  const explore = $('explore'), boothSheet = $('booth'), tourSheet = $('tour-sheet'), screen = document.querySelector('.screen');
   await Promise.all(['venue-header', 'explore-sheet', 'map-type-menu', 'flat-map', 'interactive-map', 'levels-control', 'levels-sheet', 'search-sheet', 'booth-sheet', 'place-sheet']
     .map(n => customElements.whenDefined(n)));
+  applyStyles(variant);
 
   // booth: booth number of the sponsor in the mini sheet, pinned on the map; null when none is.
   // Both map types share the venue list and the picked venue.
@@ -268,6 +285,12 @@
   pois.venues = site.venues;
   sheet.levels = site.levels;
   render();
+  // Without POIs the Explore sheet has no chips; with one venue it has no venue list. With neither,
+  // there's nothing to explore: the venue pill loses its list icon and doesn't open anything.
+  pois.toggleAttribute('no-pois', !hasPois);
+  // A version can list the points of interest as rows instead of tiles (flags.poiLayout).
+  if (variant.flags?.poiLayout) pois.setAttribute('poi-layout', variant.flags.poiLayout);
+  header.toggleAttribute('static', site.venues.length < 2 && !hasPois);
 
   // Explore sheet (venues and category chips): opens from the venue pill in the header, or on
   // Interactive Maps from the search field, where it shows a search field at the top.
@@ -398,6 +421,27 @@
     header.mapButton.focus({ focusVisible: false });
   });
 
+  // Versions panel (right of the phone): the dropdown swaps the prototype for another version, and
+  // the switch shows or hides the map button. Both, and whether the panel is minimised, are kept
+  // for the next visit.
+  const panel = $('variants');
+  const MAP_SWITCH = 'sf-flat-map.map-switch', COLLAPSED = 'sf-flat-map.panel-collapsed';
+  const setMapSwitch = on => {
+    header.toggleAttribute('no-map', !on);
+    if (on) return;
+    mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
+    if (screen.dataset.map === 'interactive') setMapType('venue');
+  };
+  panel.variants = variants;
+  panel.setAttribute('selected', variant.id);
+  panel.toggleAttribute('map-switch', localStorage.getItem(MAP_SWITCH) !== 'off');
+  panel.toggleAttribute('collapsed', localStorage.getItem(COLLAPSED) === 'yes');
+  panel.hidden = new URLSearchParams(location.search).has('record');
+  setMapSwitch(panel.hasAttribute('map-switch'));
+  panel.addEventListener('variantchange', e => showVariant(e.detail.id));
+  panel.addEventListener('mapswitch', e => { localStorage.setItem(MAP_SWITCH, e.detail.on ? 'on' : 'off'); setMapSwitch(e.detail.on); });
+  panel.addEventListener('collapse', e => localStorage.setItem(COLLAPSED, e.detail.collapsed ? 'yes' : 'no'));
+
   // Booth list sheet: opens from a category chip, on top of the Explore sheet. Closing it brings
   // the Explore sheet back to the front; when it was opened on its own (back from the booth mini
   // sheet), closing it goes back to the map.
@@ -425,8 +469,18 @@
     screen.classList.remove('booth-open');
     if (state.booth) { state.booth = null; render(); }
   }
+  // Versions with flags.boothPlaceSheet (Baseline) keep a booth picked on Interactive Maps there:
+  // the lists close and the place sheet opens with the booth, as for a search result. The booths
+  // have no walking time yet, so each gets a steady stand-in of 3 to 12 minutes from its name.
+  const standInWalk = name => 3 + [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) % 10;
   explore.addEventListener('select', e => {
     const { booth, category } = e.detail;
+    if (screen.dataset.map === 'interactive' && variant.flags?.boothPlaceSheet) {
+      explore.removeAttribute('open');
+      closePois();
+      openPlace({ id: `booth-${category}-${booth.number ?? booth.booth}`, name: booth.name, level: booth.level, walk: standInWalk(booth.name) });
+      return;
+    }
     // Booths are shown on the floor plan, so a booth picked on Interactive Maps goes to Venue Maps.
     if (screen.dataset.map === 'interactive') setMapType('venue');
     explore.removeAttribute('open');
@@ -453,29 +507,26 @@
     .find(row => row.querySelector('.name')?.textContent === name);
   const targets = {
     venue: () => inside(header, '.venue'),
-    'level-line': () => inside(header, 'p'),
-    'venue:': id => inside(pois, `button[data-id="${id}"]`),
+    'venue:': id => inside(pois, `.venues button[data-id="${id}"]`),
+    'chip:': id => inside(pois, `[data-category="${id}"]`),
     'level-up': () => inside(control, '.up'),
     'level-down': () => inside(control, '.down'),
     'level-number': () => inside(control, '.badge'),
     'level-row:': n => inside(sheet, `button[data-number="${n}"]`),
-    search: () => header.mapButton,
-    'tab:': view => inside(explore, `.tab[data-view="${view}"]`),
-    panel: () => inside(explore, '.panel'),
     'explore-close': () => inside(explore, '.close'),
     'sponsor:': sponsorRow,
     'logo:': name => sponsorRow(name)?.querySelector('.tile'),
+    'name:': name => sponsorRow(name)?.querySelector('.name'),
     'where:': name => sponsorRow(name)?.querySelector('.where'),
-    'badge:': name => sponsorRow(name)?.querySelector('.badge'),
     booth: () => inside(boothSheet, '.head'),
-    'booth-title': () => inside(boothSheet, '.title'),
+    'booth-name': () => inside(boothSheet, '.name'),
     pin: () => map.pinElement,
   };
   const tour = new Tour({
     steps: tourData.steps,
     timings,
     cursor: $('cursor'),
-    player: $('tour'),
+    player: tourSheet,
     screen,
     app: {
       map,
@@ -489,7 +540,8 @@
         mapTypes.removeAttribute('open'); header.removeAttribute('map-expanded');
         setMapType('venue');
         sheet.removeAttribute('open');
-        explore.removeAttribute('open'); explore.view = 'salesforce';
+        explore.removeAttribute('open'); explore.removeAttribute('alone'); explore.removeAttribute('scrim'); explore.view = 'salesforce';
+        placeSheet.removeAttribute('open');
         inside(explore, '.panel').scrollTop = 0;
         boothSheet.removeAttribute('open'); screen.classList.remove('booth-open');
         Object.assign(state, { venue: site.defaultVenue, level: site.defaultLevel, booth: null });
@@ -497,11 +549,47 @@
         map.resetView();
       },
       actions: {
-        showSponsors: () => { explore.view = 'sponsors'; },
         jumpPin: () => map.jumpPin(),
       },
     },
   });
+
+  // Demo tour sheet (Figma 3448:96791): the tour's player. Holding two fingers on the screen for
+  // 1.5 seconds opens it; with a mouse, hold Shift or Alt while pressing (as for the map's
+  // two-finger gestures), or press T. Closing it with X or a swipe pauses the tour.
+  tourSheet.duration = tour.duration;
+  tourSheet.addEventListener('speed', e => { tour.rate = e.detail.rate; });
+  // While it's open, the levels control and reset-zoom move up above it.
+  const showTourSheet = open => { tourSheet.toggleAttribute('open', open); screen.classList.toggle('tour-open', open); };
+  tourSheet.addEventListener('close', () => { tour.pause(); showTourSheet(false); });
+  // Play hides the sheet, so the tour has the whole screen; T brings it back.
+  tourSheet.addEventListener('toggle', () => { if (tour.state === 'playing') showTourSheet(false); });
+  // T on the keyboard shows or hides the sheet (not while typing in a field).
+  document.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() !== 't' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    const el = e.composedPath()[0];
+    if (el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    showTourSheet(!tourSheet.hasAttribute('open'));
+  });
+  {
+    const HOLD_MS = 1500, SLOP = 12;
+    const down = new Map();          // pointerId → { x, y }, while held
+    let timer = 0;
+    const cancel = () => { clearTimeout(timer); timer = 0; };
+    const fingers = e => (e.pointerType === 'mouse' && (e.shiftKey || e.altKey) ? 2 : down.size);
+    screen.addEventListener('pointerdown', e => {
+      down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      cancel();
+      if (fingers(e) >= 2) timer = setTimeout(() => { timer = 0; showTourSheet(true); }, HOLD_MS);
+    }, true);
+    screen.addEventListener('pointermove', e => {
+      const p = down.get(e.pointerId);
+      if (timer && p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > SLOP) cancel();
+    }, true);
+    const up = e => { down.delete(e.pointerId); cancel(); };
+    screen.addEventListener('pointerup', up, true);
+    screen.addEventListener('pointercancel', up, true);
+  }
 
   // ?record: a button to record the tour as a video (see tour/recorder.js).
   if (new URLSearchParams(location.search).has('record')) {
