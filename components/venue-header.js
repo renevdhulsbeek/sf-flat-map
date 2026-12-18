@@ -79,14 +79,19 @@ template.innerHTML = `
   :host([static]:not([mode="search"])) .list { display: none; }
   :host([no-map]) .map { display: none; }
   :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: text; }   /* no token */
+  /* Search mode as on the search page (Figma 3380:82090): 16px in, SF magnifyingglass at 18pt in a
+     16px box, the placeholder 8px after it in Regular. */
+  :host([mode="search"]) .venue { padding-left: 15px; gap: 8px; }   /* 16 minus the 1px border */
+  :host([mode="search"]) .glass { width: 16px; }
+  :host([mode="search"]) .glass svg { width: 17px; height: 17px; flex: none; }
   :host([mode="search"]) :is(.name, .list) { display: none; }
   :host([mode="search"]) .placeholder { display: block; }
   .placeholder {
     opacity: 0.4;
     white-space: nowrap;
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
-    font-size: 16px;                                      /* no token: Salesforce Sans Semibold 16/20 */
+    font-weight: var(--type-weight-regular, 400);
+    font-size: 16px;                                      /* no token: Salesforce Sans Regular 16/20 */
     line-height: 20px;
   }
 </style>

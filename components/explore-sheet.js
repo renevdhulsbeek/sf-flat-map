@@ -6,8 +6,8 @@
 // venues at this location; the current venue has a blue pin.
 // On Interactive Maps it opens from the search field instead (mode="search", Figma node 3409:91011,
 // screen "Map - Explore"): a full-screen page that cross-fades in, with a focused search field and
-// the close button in place of the title, and a "Nearby" heading over the same categories as pill
-// chips (Figma "Map - Explore" keeps the chips). The keyboard comes
+// the close button in place of the title, and a "Nearby" heading over the same points of interest
+// as on Venue Maps (tiles or list, as the version has them). The keyboard comes
 // up with it (<ios-keyboard> in the drawn phone; iOS's own on a phone) and goes down when the field
 // loses focus or on return. Everything else (chips, venues, stacking, closing) works the same.
 // Once the keyboard is up, the placeholder's second word types itself, waits 3 seconds, backspaces
@@ -25,8 +25,8 @@
 //   heading    the sheet's title in Explore mode; "Explore" when not set
 //   mode       "explore" (default) or "search"
 //   open       boolean; slides the sheet in or out
-//   no-pois    boolean; Explore mode only: no category chips (a version without POIs)
-//   poi-layout "carousel" (default) or "list": Explore mode only. The list shows the categories as
+//   no-pois    boolean; no points of interest (a version without POIs), on both views
+//   poi-layout "carousel" (default) or "list", on both views. The list shows the categories as
 //              56px rows with their pictogram and a chevron (Figma 3464:84423); a row works as a tile.
 //   behind     boolean; a second sheet is on top: this one shrinks to 370px wide and fades to 60%
 //              (Figma "Map - POI"), the iOS stacked-sheet look
@@ -58,8 +58,8 @@ const GLYPHS = {
 };
 
 // The categories. Each has a pictogram in assets/explore/pictograms (88 × 88, so 44 × 44 at 2×):
-// 44px, centred in the Venue Maps tile, and 32px in the search page's pill chip. Categories
-// without a pictogram yet use a stand-in glyph in both.
+// 44px, centred in a tile, and 32px in a list row. Categories without a pictogram yet use a
+// stand-in glyph.
 const CATEGORIES = [
   { id: 'salesforce', label: 'Salesforce Booths', pictogram: 'salesforce-booths.png' },
   { id: 'sponsors', label: 'Sponsors', pictogram: 'sponsors.png' },
@@ -106,7 +106,6 @@ const chipImage = ({ src, box, size, crop }) => {
 const pictogram = (c, size) => c.glyph ??
   `<img src="${asset(`explore/pictograms/${c.pictogram}`)}" width="${size}" height="${size}" alt="">`;
 const tileArt = c => `<span class="pict">${pictogram(c, 44)}</span>`;
-const chipArt = c => `<span class="art" style="width:32px;height:32px">${pictogram(c, 32)}</span>`;
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -234,18 +233,19 @@ ${closeButtonStyles}
     font-weight: var(--type-weight-semibold);
     line-height: 20px;                                    /* menus/menu-items/title-line-height */
   }
-  /* Venue Maps: "Points of Interest", 8px under the title, and the categories as a carousel of
-     tiles 8px under it (Figma 3464:85584): a 64px tile with a white border over a 12px label,
-     80px a column (90 in Figma, changed on request). The search page keeps the pill chips; each button carries both looks. */
+  /* "Points of Interest", 8px under the title, and the categories as a carousel of tiles 8px under
+     it (Figma 3464:85584): a 64px tile with a white border over a 12px label, 80px a column (90 in
+     Figma, changed on request). The search page on Interactive Maps shows the same tiles, under
+     "Nearby", so a change here reaches both views. */
   .pois-title { flex: none; height: 40px; display: flex; align-items: center; margin-top: -8px; }
   .pois-title h3,
   :host(:not([mode="search"])) .venues h3 { font-size: 16px; }   /* no token: Avant Garde Demi 16 (Figma 3464:85584) */
   .tile { display: none; }
   /* The scroll area clips the tiles' shadows, so it has 24px of room above and below them (the
      24px blur), taken back with negative margins: the tiles still sit 8px under the heading. */
-  :host(:not([mode="search"])) .pois-title + .chips { margin-top: -32px; }
-  :host(:not([mode="search"])) .chips { gap: 0; margin-bottom: -24px; padding: 24px 20px; }
-  :host(:not([mode="search"])) .chip {
+  .pois-title + .chips { margin-top: -32px; }
+  .chips { gap: 0; margin-bottom: -24px; padding: 24px 20px; }
+  .chip {
     width: 80px; height: auto;
     flex-direction: column; gap: var(--space-12);
     padding: 0;
@@ -257,12 +257,11 @@ ${closeButtonStyles}
     white-space: normal;
     text-align: center;
   }
-  :host(:not([mode="search"])) .chip:active { transform: none; }
-  :host(:not([mode="search"])) .chip:active .tile { transform: scale(0.94); }
-  :host(:not([mode="search"])) .chip:focus-visible { outline: 0; }
-  :host(:not([mode="search"])) .chip:focus-visible .tile { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
-  :host(:not([mode="search"])) .chip > .art { display: none; }
-  :host(:not([mode="search"])) .tile {
+  .chip:active { transform: none; }
+  .chip:active .tile { transform: scale(0.94); }
+  .chip:focus-visible { outline: 0; }
+  .chip:focus-visible .tile { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+  .tile {
     box-sizing: border-box;
     width: 64px; height: 64px; flex: none;
     display: grid; place-items: center;
@@ -275,19 +274,18 @@ ${closeButtonStyles}
   }
   .tile img { display: block; object-fit: cover; }
   .pict { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; }
-  :host(:not([mode="search"])) .chip .label {
+  .chip .label {
     width: 80px; height: 36px;
     display: flex; justify-content: center; align-items: flex-start;
   }
-  .art .glyph { width: 34px; height: 34px; color: var(--content-base-primary); }
   /* poi-layout="list" (Figma 3464:84423): the categories as rows instead of tiles, 16px under the
      title and 8px under their heading. Rows: 56px between hairlines, a 40px pictogram box, the name
      and a pale chevron. */
   .poi-list { display: none; }
-  :host([poi-layout="list"]:not([mode="search"])) .chips { display: none; }
-  :host([poi-layout="list"]:not([mode="search"])) .poi-list { display: block; margin-top: -8px; }
-  :host([poi-layout="list"]:not([mode="search"])) .pois-title { margin-top: 0; }
-  :host([no-pois]:not([mode="search"])) .poi-list { display: none !important; }
+  :host([poi-layout="list"]) .chips { display: none; }
+  :host([poi-layout="list"]) .poi-list { display: block; margin-top: -8px; }
+  :host([poi-layout="list"]) .pois-title { margin-top: 0; }
+  :host([no-pois]) .poi-list { display: none !important; }
   .poi-list li button { gap: var(--space-8); }
   .poi-list .pict { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
   .poi-list .pict .glyph { width: 40px; height: 40px; }
@@ -295,8 +293,8 @@ ${closeButtonStyles}
   .poi-list .chev { width: 24px; height: 24px; flex: none; display: grid; place-items: center; color: #c3cfe0; }   /* no token: Figma fill */
   .poi-list li button:active .pict { transform: scale(0.94); }
   /* Explore mode with one venue: no Venues list. Without POIs (no-pois): no chips. */
-  :host(:not([mode="search"])) .sheet.single .venues,
-  :host([no-pois]:not([mode="search"])) :is(.chips, .pois-title) { display: none; }
+  .sheet.single .venues,
+  :host([no-pois]) :is(.chips, .pois-title, .nearby) { display: none !important; }
   /* Search mode: a full-screen page that cross-fades in, a search field in place of the title, and
      "Nearby" above the chips. */
   .search, .nearby { display: none; }
@@ -318,14 +316,14 @@ ${closeButtonStyles}
   :host([mode="search"]) .title { gap: 10px; }
   :host([mode="search"]) .nearby { display: flex; }
   :host([mode="search"]) .pois-title { display: none; }
-  :host([mode="search"]) .chips { margin: -4px -16px; padding: 4px 16px; }
-  :host([mode="search"]) .nearby + .chips { margin-top: -10px; }   /* 10px under the heading, not 16 */
+  :host([mode="search"]) .chips { margin: -24px -16px; padding: 24px 16px; }   /* the page's 16px sides */
+  :host([mode="search"]) .pois-title + .chips { margin-top: -30px; }   /* 10px under "Nearby", not 8 */
   .search {
     flex: 1 0 0; min-width: 0;
     box-sizing: border-box;
     height: 48px;
-    align-items: center; gap: 10px;
-    padding: 0 10px 0 15px;                               /* 16 / 11 minus the 1px border (Figma 3380:83105) */
+    align-items: center; gap: 8px;
+    padding: 0 10px 0 15px;                               /* 16 minus the 1px border (Figma 3380:82090) */
     border-radius: var(--radius-xx-large);
     background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
     border: 1px solid rgba(255, 255, 255, 0.4);
@@ -335,8 +333,10 @@ ${closeButtonStyles}
     cursor: text;
   }
   /* No focus ring, as in Figma: the field opens focused and the caret shows it. */
+  /* The magnifier: SF magnifyingglass at 18pt in a 16px box, the text 8px after it (Figma 3380:82090). */
   .search .glass { width: 16px; height: 24px; flex: none; display: grid; place-items: center; }
-  .search .glass svg { width: 17px; height: 17px; flex: none; }   /* SF magnifyingglass, 18pt in a 16 box */
+  .search .glass svg { width: 17px; height: 17px; flex: none; }
+  .search .reset { margin-left: 2px; }                    /* 10px from the text, as before */
   .search input {
     all: unset;
     flex: 1; min-width: 0;
@@ -366,8 +366,8 @@ ${closeButtonStyles}
   .nearby { flex: none; height: 40px; align-items: center; }
   /* Typing: the typed text in Regular; the field keeps its look (Figma 3380:83105). */
   .search input { font-weight: var(--type-weight-regular, 400); letter-spacing: -0.2px; }
-  .search input::placeholder { font-weight: var(--type-weight-semibold); letter-spacing: 0; }
-  :host([typing]) :is(.nearby, .pois-title, .chips, .venues) { display: none; }
+  .search input::placeholder { font-weight: var(--type-weight-regular, 400); letter-spacing: 0; }   /* Regular (Figma 3380:82090) */
+  :host([typing]) :is(.nearby, .pois-title, .chips, .poi-list, .venues) { display: none !important; }
   .results { display: none; }
   :host([typing]) .results {
     display: block;
@@ -426,7 +426,7 @@ ${closeButtonStyles}
   <div class="nearby"><h3>Nearby</h3></div>
   <div class="pois-title"><h3>Points of Interest</h3></div>
   <div class="chips" role="group" aria-label="Points of interest">
-    ${CATEGORIES.map(c => `<button class="chip" type="button" data-category="${c.id}"><span class="tile">${tileArt(c)}</span>${chipArt(c)}<span class="label">${c.label.replace('&', '&amp;')}</span></button>`).join('')}
+    ${CATEGORIES.map(c => `<button class="chip" type="button" data-category="${c.id}"><span class="tile">${tileArt(c)}</span><span class="label">${c.label.replace('&', '&amp;')}</span></button>`).join('')}
   </div>
   <ul class="poi-list" aria-label="Points of interest">
     ${CATEGORIES.map(c => `<li><button type="button" data-category="${c.id}"><span class="pict">${pictogram(c, 32)}</span><span class="label">${c.label.replace('&', '&amp;')}</span><span class="chev" aria-hidden="true">${chevronForward}</span></button></li>`).join('')}

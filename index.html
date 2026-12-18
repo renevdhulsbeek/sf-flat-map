@@ -469,8 +469,18 @@
     screen.classList.remove('booth-open');
     if (state.booth) { state.booth = null; render(); }
   }
+  // Versions with flags.boothPlaceSheet (Baseline) keep a booth picked on Interactive Maps there:
+  // the lists close and the place sheet opens with the booth, as for a search result. The booths
+  // have no walking time yet, so each gets a steady stand-in of 3 to 12 minutes from its name.
+  const standInWalk = name => 3 + [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) % 10;
   explore.addEventListener('select', e => {
     const { booth, category } = e.detail;
+    if (screen.dataset.map === 'interactive' && variant.flags?.boothPlaceSheet) {
+      explore.removeAttribute('open');
+      closePois();
+      openPlace({ id: `booth-${category}-${booth.number ?? booth.booth}`, name: booth.name, level: booth.level, walk: standInWalk(booth.name) });
+      return;
+    }
     // Booths are shown on the floor plan, so a booth picked on Interactive Maps goes to Venue Maps.
     if (screen.dataset.map === 'interactive') setMapType('venue');
     explore.removeAttribute('open');
