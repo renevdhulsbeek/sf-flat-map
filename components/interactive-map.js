@@ -184,7 +184,7 @@ template.innerHTML = `
     box-sizing: border-box;
     position: absolute;
     left: 16px;
-    bottom: calc(var(--inset-bottom, 0px) + 120px);       /* top at 706 in the 874px Figma frame */
+    bottom: 120px;                                        /* top at 706 in the 874px Figma frame */
     width: 48px; height: 48px;
     display: grid; place-items: center;
     padding: 12px 8px 8px;                                /* 13/9/9 minus the 1px border */

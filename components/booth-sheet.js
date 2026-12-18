@@ -34,7 +34,7 @@ template.innerHTML = `
   :host {
     position: absolute;
     left: 8px; right: 8px;
-    bottom: calc(8px + var(--inset-bottom, 0px));
+    bottom: 8px;                                          /* the frame includes the home bar: no safe area on top */
     z-index: 9;
     pointer-events: none;
   }
