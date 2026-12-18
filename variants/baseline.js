@@ -4,6 +4,6 @@ export default {
   name: 'Baseline',
   changes: [
     'The current design, after the Feature Forward · Q4 2027 Figma file.',
-    'Two venues (Javits Center North and South) and POIs: the Explore sheet has category chips and a venue list.',
+    'Two venues (Javits Center North and South) and POIs: the Explore sheet has a Points of Interest carousel and a venue list.',
   ],
 };

@@ -1,10 +1,13 @@
 // <explore-sheet> — the "Explore" sheet (Figma node 3380:86731, screen "Venue maps - Explore POIs").
-// Opens from the venue pill in the header, over a scrim. A row of category chips scrolls sideways
-// (Salesforce Booths, Sponsors, Coffee Bars, Restaurants, Water Refills), and below it the venues
-// at this location; the current venue has a blue pin.
+// Opens from the venue pill in the header, over a scrim. "Points of Interest" is a carousel of
+// tiles that scrolls sideways (Figma 3464:85584): Salesforce Booths, Sponsors, Food & Beverages,
+// Water Refill Stations, Transport & Parking, Information & Help, Entrances & Exits and Restrooms.
+// Below it are the
+// venues at this location; the current venue has a blue pin.
 // On Interactive Maps it opens from the search field instead (mode="search", Figma node 3409:91011,
 // screen "Map - Explore"): a full-screen page that cross-fades in, with a focused search field and
-// the close button in place of the title, and a "Nearby" heading over the chips. The keyboard comes
+// the close button in place of the title, and a "Nearby" heading over the same categories as pill
+// chips (Figma "Map - Explore" keeps the chips). The keyboard comes
 // up with it (<ios-keyboard> in the drawn phone; iOS's own on a phone) and goes down when the field
 // loses focus or on return. Everything else (chips, venues, stacking, closing) works the same.
 // Once the keyboard is up, the placeholder's second word types itself, waits 3 seconds, backspaces
@@ -27,7 +30,8 @@
 //
 // Events (bubble, composed):
 //   select     detail { id }   a venue was tapped. The page switches the venue and closes the sheet.
-//   category   detail { id, label }   a chip was tapped (id: salesforce, sponsors, coffee, restaurants, water)
+//   category   detail { id, label }   a tile or chip was tapped (id: salesforce, sponsors, food, water,
+//              transport, information, entrances, restrooms)
 //   close                      X button, Escape, tap on the scrim, or swipe down
 //   result     detail { id, name, level, walk, place? }   a search result was tapped; `place` is the
 //              id of its pin on the street map, when it has one
@@ -40,14 +44,28 @@ import './ios-keyboard.js';
 
 const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
 
-// Chip images as placed in Figma: the box they sit in, the image size, and for the two that
-// share one picture (coffee and water), its crop inside the box in %: left, top, width, height.
+// Stand-in icons for the categories Figma has no picture for yet: navy line glyphs drawn at 28px,
+// centred in a 44 × 44 box like the pictures.
+const glyph = paths => `<svg class="glyph" width="44" height="44" viewBox="-8 -8 44 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const GLYPHS = {
+  transport: glyph('<path d="M5 17.5v-3.2c0-.6.2-1.2.6-1.7l2.6-3.6c.4-.6 1-.9 1.7-.9h8.2c.7 0 1.3.3 1.7.9l2.6 3.6c.4.5.6 1.1.6 1.7v3.2c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1Z"/><path d="M5.5 13h17"/><circle cx="9" cy="16" r=".6" fill="currentColor"/><circle cx="19" cy="16" r=".6" fill="currentColor"/><path d="M7.5 18.5v2M20.5 18.5v2"/>'),
+  information: glyph('<circle cx="14" cy="14" r="9.5"/><path d="M14 12.5v6"/><circle cx="14" cy="9.2" r=".6" fill="currentColor"/>'),
+  entrances: glyph('<path d="M15 5.5H8.5c-.6 0-1 .4-1 1v15c0 .6.4 1 1 1H15"/><path d="M13 14h9.5M19 10.5l3.5 3.5-3.5 3.5"/>'),
+  restrooms: glyph('<circle cx="9" cy="6.5" r="1.8"/><circle cx="19" cy="6.5" r="1.8"/><path d="M6.5 11.5c0-.6.4-1 1-1h3c.6 0 1 .4 1 1v6h-1.5v5h-2v-5H6.5v-6Z"/><path d="M19 10.5l3 7h-2v5h-2v-5h-2l3-7Z"/><path d="M14 9v14"/>'),
+};
+
+// The categories. Each has a pictogram in assets/explore/pictograms (88 × 88, so 44 × 44 at 2×):
+// 44px, centred in the Venue Maps tile, and 32px in the search page's pill chip. Categories
+// without a pictogram yet use a stand-in glyph in both.
 const CATEGORIES = [
-  { id: 'salesforce', label: 'Salesforce Booths', src: 'explore/salesforce-booths.png', box: 32, size: 36 },
-  { id: 'sponsors', label: 'Sponsors', src: 'explore/sponsors.png', box: 32, size: 34 },
-  { id: 'coffee', label: 'Coffee Bars', src: 'explore/drinks.png', box: 28, crop: [28, 28, -1.23, -41.02, 175.44, 176.06] },
-  { id: 'restaurants', label: 'Restaurants', src: 'explore/restaurants.png', box: 32, size: 32 },
-  { id: 'water', label: 'Water Refills', src: 'explore/drinks.png', box: 32, crop: [24, 29, -92.93, -29.38, 197.68, 161.32] },
+  { id: 'salesforce', label: 'Salesforce Booths', pictogram: 'salesforce-booths.png' },
+  { id: 'sponsors', label: 'Sponsors', pictogram: 'sponsors.png' },
+  { id: 'food', label: 'Food & Beverages', pictogram: 'food.png' },
+  { id: 'water', label: 'Water Refill Stations', pictogram: 'water.png' },
+  { id: 'transport', label: 'Transport & Parking', glyph: GLYPHS.transport },
+  { id: 'information', label: 'Information & Help', glyph: GLYPHS.information },
+  { id: 'entrances', label: 'Entrances & Exits', glyph: GLYPHS.entrances },
+  { id: 'restrooms', label: 'Restrooms', glyph: GLYPHS.restrooms },
 ];
 
 // What search finds, from Figma "Map - Search": name, walking minutes, level, the picture (as for the
@@ -80,6 +98,12 @@ const chipImage = ({ src, box, size, crop }) => {
   return `<span class="art" style="width:${box}px;height:${box}px"><span class="crop" style="width:${w}px;height:${h}px">` +
     `<img src="${url}" alt="" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%"></span></span>`;
 };
+
+// A category's pictogram in its Venue Maps tile (44px), and in its search-page chip (32px).
+const pictogram = (c, size) => c.glyph ??
+  `<img src="${asset(`explore/pictograms/${c.pictogram}`)}" width="${size}" height="${size}" alt="">`;
+const tileArt = c => `<span class="pict">${pictogram(c, 44)}</span>`;
+const chipArt = c => `<span class="art" style="width:32px;height:32px">${pictogram(c, 32)}</span>`;
 
 const template = document.createElement('template');
 template.innerHTML = `
@@ -207,9 +231,53 @@ ${closeButtonStyles}
     font-weight: var(--type-weight-semibold);
     line-height: 20px;                                    /* menus/menu-items/title-line-height */
   }
+  /* Venue Maps: "Points of Interest", 8px under the title, and the categories as a carousel of
+     tiles 8px under it (Figma 3464:85584): a 64px tile with a white border over a 12px label,
+     90px a column. The search page keeps the pill chips; each button carries both looks. */
+  .pois-title { flex: none; height: 40px; display: flex; align-items: center; margin-top: -8px; }
+  .pois-title h3,
+  :host(:not([mode="search"])) .venues h3 { font-size: 16px; }   /* no token: Avant Garde Demi 16 (Figma 3464:85584) */
+  .tile { display: none; }
+  :host(:not([mode="search"])) .pois-title + .chips { margin-top: -16px; }   /* 8 under the heading, with the 8px shadow room */
+  :host(:not([mode="search"])) .chips { gap: 0; margin-bottom: -8px; padding: 8px 16px; }
+  :host(:not([mode="search"])) .chip {
+    width: 90px; height: auto;
+    flex-direction: column; gap: var(--space-12);
+    padding: 0;
+    border: 0; border-radius: 0;
+    background: none; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    font-size: 12px;                                      /* no token: Salesforce Sans Regular 12 (Semibold in Figma; changed on request) */
+    font-weight: var(--type-weight-regular, 400);
+    white-space: normal;
+    text-align: center;
+  }
+  :host(:not([mode="search"])) .chip:active { transform: none; }
+  :host(:not([mode="search"])) .chip:active .tile { transform: scale(0.94); }
+  :host(:not([mode="search"])) .chip:focus-visible { outline: 0; }
+  :host(:not([mode="search"])) .chip:focus-visible .tile { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
+  :host(:not([mode="search"])) .chip > .art { display: none; }
+  :host(:not([mode="search"])) .tile {
+    box-sizing: border-box;
+    width: 64px; height: 64px; flex: none;
+    display: grid; place-items: center;
+    overflow: hidden;
+    border: 2px solid #fff;
+    border-radius: 13.091px;                              /* no token */
+    box-shadow: 0 1px 4px 0 rgba(38, 84, 255, 0.16), 0 3px 24px 0 rgba(3, 45, 96, 0.16);   /* no token */
+    color: var(--content-base-primary);
+    transition: transform 120ms ease;
+  }
+  .tile img { display: block; object-fit: cover; }
+  .pict { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; }
+  :host(:not([mode="search"])) .chip .label {
+    width: 90px; height: 36px;
+    display: flex; justify-content: center; align-items: flex-start;
+  }
+  .art .glyph { width: 34px; height: 34px; color: var(--content-base-primary); }
   /* Explore mode with one venue: no Venues list. Without POIs (no-pois): no chips. */
   :host(:not([mode="search"])) .sheet.single .venues,
-  :host([no-pois]:not([mode="search"])) .chips { display: none; }
+  :host([no-pois]:not([mode="search"])) :is(.chips, .pois-title) { display: none; }
   /* Search mode: a full-screen page that cross-fades in, a search field in place of the title, and
      "Nearby" above the chips. */
   .search, .nearby { display: none; }
@@ -230,6 +298,7 @@ ${closeButtonStyles}
   :host([mode="search"]) .search { display: flex; }
   :host([mode="search"]) .title { gap: 10px; }
   :host([mode="search"]) .nearby { display: flex; }
+  :host([mode="search"]) .pois-title { display: none; }
   :host([mode="search"]) .nearby + .chips { margin-top: -10px; }   /* 10px under the heading, not 16 */
   .search {
     flex: 1 0 0; min-width: 0;
@@ -278,7 +347,7 @@ ${closeButtonStyles}
   /* Typing: the typed text in Regular; the field keeps its look (Figma 3380:83105). */
   .search input { font-weight: var(--type-weight-regular, 400); letter-spacing: -0.2px; }
   .search input::placeholder { font-weight: var(--type-weight-semibold); letter-spacing: 0; }
-  :host([typing]) :is(.nearby, .chips, .venues) { display: none; }
+  :host([typing]) :is(.nearby, .pois-title, .chips, .venues) { display: none; }
   .results { display: none; }
   :host([typing]) .results {
     display: block;
@@ -335,8 +404,9 @@ ${closeButtonStyles}
     <button class="close" type="button" aria-label="Close">${xmark}</button>
   </div>
   <div class="nearby"><h3>Nearby</h3></div>
-  <div class="chips" role="group" aria-label="Categories">
-    ${CATEGORIES.map(c => `<button class="chip" type="button" data-category="${c.id}">${chipImage(c)}${c.label}</button>`).join('')}
+  <div class="pois-title"><h3>Points of Interest</h3></div>
+  <div class="chips" role="group" aria-label="Points of interest">
+    ${CATEGORIES.map(c => `<button class="chip" type="button" data-category="${c.id}"><span class="tile">${tileArt(c)}</span>${chipArt(c)}<span class="label">${c.label.replace('&', '&amp;')}</span></button>`).join('')}
   </div>
   <div class="venues">
     <div class="heading"><h3>Venues</h3></div>
@@ -365,7 +435,7 @@ export class ExploreSheet extends HTMLElement {
     $('.chips').addEventListener('click', e => {
       if (wasDrag()) return;                                  // the end of a drag isn't a tap
       const chip = e.target.closest('[data-category]');
-      if (chip) this.#emit('category', { id: chip.dataset.category, label: chip.textContent.trim() });
+      if (chip) this.#emit('category', { id: chip.dataset.category, label: chip.querySelector('.label').textContent });
     });
     this.$list.addEventListener('click', e => {
       const btn = e.target.closest('button[data-id]');
