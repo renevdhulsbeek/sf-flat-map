@@ -417,6 +417,9 @@ ${closeButtonStyles}
   .results .meta svg { width: 10px; height: 15px; margin-right: 4px; flex: none; }
   .results .empty { padding: var(--space-12) 0; }
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+  /* Phone: the sheet starts 10px under iOS's own status bar, so its shadow fills that gap and stops
+     at the bar's edge, which reads as a haze over the rim. Over a scrim it needs no shadow. */
+  @media (max-width: 500px), (hover: none) and (pointer: coarse) { .sheet { box-shadow: none; } }
 </style>
 <div class="scrim"></div>
 <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
