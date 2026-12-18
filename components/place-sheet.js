@@ -293,9 +293,10 @@ ${closeButtonStyles}
   }
   .fav svg { width: 16px; height: 15px; }
   .fav:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
-  /* Phone: the sheet starts 10px under iOS's own status bar, so its shadow fills that gap and stops
-     at the bar's edge, which reads as a haze over the rim. Over a scrim it needs no shadow. */
-  @media (max-width: 500px), (hover: none) and (pointer: coarse) { :host([expanded]) .sheet { box-shadow: none; }   /* full height, over its scrim; the floating card keeps it */ }
+  /* Phone: the sheet starts 10px under iOS's own status bar, so its shadow filled that gap and
+     stopped at the bar's edge, and Safari lets a backdrop blur bleed past rounded edges: both read
+     as a haze over the rim. Over a scrim it needs neither: no shadow, no blur, the fill opaque. */
+  @media (max-width: 500px), (hover: none) and (pointer: coarse) { :host([expanded]) .sheet { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(245, 249, 255); }   /* full height, over its scrim; the floating card keeps them */ }
 </style>
 <div class="scrim"></div>
 <section class="sheet" role="dialog" aria-modal="false" aria-labelledby="name">
