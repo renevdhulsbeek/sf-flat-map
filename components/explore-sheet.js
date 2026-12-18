@@ -241,8 +241,10 @@ ${closeButtonStyles}
   .pois-title h3,
   :host(:not([mode="search"])) .venues h3 { font-size: 16px; }   /* no token: Avant Garde Demi 16 (Figma 3464:85584) */
   .tile { display: none; }
-  :host(:not([mode="search"])) .pois-title + .chips { margin-top: -16px; }   /* 8 under the heading, with the 8px shadow room */
-  :host(:not([mode="search"])) .chips { gap: 0; margin-bottom: -8px; padding: 8px 20px; }
+  /* The scroll area clips the tiles' shadows, so it has 24px of room above and below them (the
+     24px blur), taken back with negative margins: the tiles still sit 8px under the heading. */
+  :host(:not([mode="search"])) .pois-title + .chips { margin-top: -32px; }
+  :host(:not([mode="search"])) .chips { gap: 0; margin-bottom: -24px; padding: 24px 20px; }
   :host(:not([mode="search"])) .chip {
     width: 80px; height: auto;
     flex-direction: column; gap: var(--space-12);
