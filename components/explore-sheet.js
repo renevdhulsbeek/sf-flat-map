@@ -300,7 +300,10 @@ ${closeButtonStyles}
   .search, .nearby { display: none; }
   :host([mode="search"]) .sheet {
     top: 0;
-    padding: 71px 15px 15px;                              /* 72 / 16 minus the 1px border: a full-screen page, not a sheet */
+    /* A full-screen page, not a sheet: square corners, and the field 18px under the status bar,
+       level with the header's (72 in the frame, where the status bar is 54; minus the 1px border). */
+    border-radius: 0;
+    padding: calc(var(--inset-top, 54px) + 17px) 15px 15px;
     transform: translateY(var(--drag, 0px));
     opacity: 0;
     transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 180ms ease;
