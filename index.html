@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
+<!-- iOS paints its status bar strip above the page with this colour (in a home screen app). It
+     follows the screen: its fill, or dimmed while a scrim is up (see statusBarColour below). -->
+<meta name="theme-color" content="#f1f6fd">
 <title>Venue flat map</title>
 <link rel="preload" href="fonts/AvantGarde/AvantGardeForSalesforceW05-Dm.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens/build/tokens.css">
@@ -70,6 +73,9 @@
       width: 100vw; height: 100dvh; max-height: none;
       border-radius: 0; box-shadow: none;
     }
+    /* No frame around the screen on a phone: the page behind it is the screen's own fill, so
+       anything iOS shows of it (the status bar strip, a bounce) matches. */
+    body { background: #f1f6fd; }                        /* no token: screen fill in Figma */
   }
 
   /* ?record only: the Record tour button, outside the phone so it stays out of the video. */
@@ -439,6 +445,19 @@
   panel.toggleAttribute('map-switch', localStorage.getItem(MAP_SWITCH) !== 'off');
   panel.toggleAttribute('collapsed', localStorage.getItem(COLLAPSED) === 'yes');
   panel.hidden = new URLSearchParams(location.search).has('record');
+  // Status bar (iOS home screen app): the strip above the page takes the screen's fill, and the
+  // dimmed fill while a scrim covers the top of the screen (the Explore sheet on Venue Maps, a
+  // booth list over the search page, a full-height place sheet). #f1f6fd under #032d60 at 16%.
+  const themeColour = document.querySelector('meta[name="theme-color"]');
+  const statusBarColour = () => {
+    const dimmed = (pois.hasAttribute('open') && pois.getAttribute('mode') !== 'search')
+      || (explore.hasAttribute('open') && (explore.hasAttribute('scrim') || explore.hasAttribute('alone')))
+      || (placeSheet.hasAttribute('open') && placeSheet.hasAttribute('expanded'));
+    themeColour.content = dimmed ? '#cbd6e4' : '#f1f6fd';
+  };
+  const watchScrims = new MutationObserver(statusBarColour);
+  for (const el of [pois, explore, placeSheet]) watchScrims.observe(el, { attributes: true, attributeFilter: ['open', 'mode', 'scrim', 'alone', 'expanded'] });
+
   setMapSwitch(panel.hasAttribute('map-switch'));
   panel.addEventListener('variantchange', e => showVariant(e.detail.id));
   panel.addEventListener('mapswitch', e => { localStorage.setItem(MAP_SWITCH, e.detail.on ? 'on' : 'off'); setMapSwitch(e.detail.on); });
