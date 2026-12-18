@@ -1,6 +1,6 @@
 export default {
   id: 'single-venue',
-  name: 'Single venue',
+  name: 'Single venue w/POIs',
   changes: [
     'Only one venue: Javits Center North.',
     'The venue pill keeps its list icon. It opens the Explore sheet with the points of interest as a list instead of tiles, and no venue list (Figma 3464:84423).',
