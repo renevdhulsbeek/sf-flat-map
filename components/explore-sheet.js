@@ -22,9 +22,12 @@
 //
 // Attributes:
 //   selected   id of the current venue
+//   heading    the sheet's title in Explore mode; "Explore" when not set
 //   mode       "explore" (default) or "search"
 //   open       boolean; slides the sheet in or out
 //   no-pois    boolean; Explore mode only: no category chips (a version without POIs)
+//   poi-layout "carousel" (default) or "list": Explore mode only. The list shows the categories as
+//              56px rows with their pictogram and a chevron (Figma 3464:84423); a row works as a tile.
 //   behind     boolean; a second sheet is on top: this one shrinks to 370px wide and fades to 60%
 //              (Figma "Map - POI"), the iOS stacked-sheet look
 //
@@ -37,7 +40,7 @@
 //              id of its pin on the street map, when it has one
 
 import { closeButtonStyles } from './shared/close-button.js';
-import { xmark, magnifyingGlass, figureWalk } from './shared/icons.js';
+import { xmark, magnifyingGlass, figureWalk, chevronForward } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { attachDragScroll } from './shared/drag-scroll.js';
 import './ios-keyboard.js';
@@ -127,7 +130,7 @@ template.innerHTML = `
     top: calc(var(--inset-top, 54px) + 10px);            /* 64 in the Figma frame: 810px tall */
     box-sizing: border-box;
     overflow: hidden;
-    padding: 15px;                                        /* 16 minus the 1px border (inside stroke in Figma) */
+    padding: 19px;                                        /* 20 minus the 1px border (16 in Figma, changed on request) */
     display: flex; flex-direction: column; gap: var(--space-16);
     border-radius: 32px;                                  /* no token */
     background: rgba(245, 249, 255, 0.96);                /* no token: #f5f9ff at 96% */
@@ -162,7 +165,7 @@ template.innerHTML = `
     font-weight: var(--type-weight-semibold);
     line-height: normal;
   }
-  h2 { font-size: 21px; }                                 /* no token: Avant Garde Demi 21 */
+  h2 { font-size: 20px; }                                 /* no token: Avant Garde Demi 20 (all sheet titles at 20, on request) */
   h3 { font-size: 18px; }                                 /* no token: Avant Garde Demi 18 */
 ${closeButtonStyles}
   .chip:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
@@ -170,8 +173,8 @@ ${closeButtonStyles}
   .chips {
     flex: none;
     display: flex; gap: var(--space-12);
-    margin: -4px -16px;
-    padding: 4px 16px;
+    margin: -4px -20px;                                   /* out to the sheet's edges, past its 20px padding */
+    padding: 4px 20px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -233,15 +236,15 @@ ${closeButtonStyles}
   }
   /* Venue Maps: "Points of Interest", 8px under the title, and the categories as a carousel of
      tiles 8px under it (Figma 3464:85584): a 64px tile with a white border over a 12px label,
-     90px a column. The search page keeps the pill chips; each button carries both looks. */
+     80px a column (90 in Figma, changed on request). The search page keeps the pill chips; each button carries both looks. */
   .pois-title { flex: none; height: 40px; display: flex; align-items: center; margin-top: -8px; }
   .pois-title h3,
   :host(:not([mode="search"])) .venues h3 { font-size: 16px; }   /* no token: Avant Garde Demi 16 (Figma 3464:85584) */
   .tile { display: none; }
   :host(:not([mode="search"])) .pois-title + .chips { margin-top: -16px; }   /* 8 under the heading, with the 8px shadow room */
-  :host(:not([mode="search"])) .chips { gap: 0; margin-bottom: -8px; padding: 8px 16px; }
+  :host(:not([mode="search"])) .chips { gap: 0; margin-bottom: -8px; padding: 8px 20px; }
   :host(:not([mode="search"])) .chip {
-    width: 90px; height: auto;
+    width: 80px; height: auto;
     flex-direction: column; gap: var(--space-12);
     padding: 0;
     border: 0; border-radius: 0;
@@ -271,10 +274,24 @@ ${closeButtonStyles}
   .tile img { display: block; object-fit: cover; }
   .pict { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; }
   :host(:not([mode="search"])) .chip .label {
-    width: 90px; height: 36px;
+    width: 80px; height: 36px;
     display: flex; justify-content: center; align-items: flex-start;
   }
   .art .glyph { width: 34px; height: 34px; color: var(--content-base-primary); }
+  /* poi-layout="list" (Figma 3464:84423): the categories as rows instead of tiles, 16px under the
+     title and 8px under their heading. Rows: 56px between hairlines, a 40px pictogram box, the name
+     and a pale chevron. */
+  .poi-list { display: none; }
+  :host([poi-layout="list"]:not([mode="search"])) .chips { display: none; }
+  :host([poi-layout="list"]:not([mode="search"])) .poi-list { display: block; margin-top: -8px; }
+  :host([poi-layout="list"]:not([mode="search"])) .pois-title { margin-top: 0; }
+  :host([no-pois]:not([mode="search"])) .poi-list { display: none !important; }
+  .poi-list li button { gap: var(--space-8); }
+  .poi-list .pict { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+  .poi-list .pict .glyph { width: 40px; height: 40px; }
+  .poi-list .label { flex: 1 0 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .poi-list .chev { width: 24px; height: 24px; flex: none; display: grid; place-items: center; color: #c3cfe0; }   /* no token: Figma fill */
+  .poi-list li button:active .pict { transform: scale(0.94); }
   /* Explore mode with one venue: no Venues list. Without POIs (no-pois): no chips. */
   :host(:not([mode="search"])) .sheet.single .venues,
   :host([no-pois]:not([mode="search"])) :is(.chips, .pois-title) { display: none; }
@@ -283,7 +300,7 @@ ${closeButtonStyles}
   .search, .nearby { display: none; }
   :host([mode="search"]) .sheet {
     top: 0;
-    padding-top: 71px;                                    /* 72 minus the 1px border */
+    padding: 71px 15px 15px;                              /* 72 / 16 minus the 1px border: a full-screen page, not a sheet */
     transform: translateY(var(--drag, 0px));
     opacity: 0;
     transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 180ms ease;
@@ -299,6 +316,7 @@ ${closeButtonStyles}
   :host([mode="search"]) .title { gap: 10px; }
   :host([mode="search"]) .nearby { display: flex; }
   :host([mode="search"]) .pois-title { display: none; }
+  :host([mode="search"]) .chips { margin: -4px -16px; padding: 4px 16px; }
   :host([mode="search"]) .nearby + .chips { margin-top: -10px; }   /* 10px under the heading, not 16 */
   .search {
     flex: 1 0 0; min-width: 0;
@@ -408,6 +426,9 @@ ${closeButtonStyles}
   <div class="chips" role="group" aria-label="Points of interest">
     ${CATEGORIES.map(c => `<button class="chip" type="button" data-category="${c.id}"><span class="tile">${tileArt(c)}</span>${chipArt(c)}<span class="label">${c.label.replace('&', '&amp;')}</span></button>`).join('')}
   </div>
+  <ul class="poi-list" aria-label="Points of interest">
+    ${CATEGORIES.map(c => `<li><button type="button" data-category="${c.id}"><span class="pict">${pictogram(c, 32)}</span><span class="label">${c.label.replace('&', '&amp;')}</span><span class="chev" aria-hidden="true">${chevronForward}</span></button></li>`).join('')}
+  </ul>
   <div class="venues">
     <div class="heading"><h3>Venues</h3></div>
     <ul></ul>
@@ -417,7 +438,7 @@ ${closeButtonStyles}
 <ios-keyboard></ios-keyboard>`;
 
 export class ExploreSheet extends HTMLElement {
-  static observedAttributes = ['selected', 'open', 'behind', 'mode'];
+  static observedAttributes = ['selected', 'open', 'behind', 'mode', 'heading'];
 
   #venues = [];
   #typing = 0;      // bumps to stop the placeholder animation that's running
@@ -436,6 +457,10 @@ export class ExploreSheet extends HTMLElement {
       if (wasDrag()) return;                                  // the end of a drag isn't a tap
       const chip = e.target.closest('[data-category]');
       if (chip) this.#emit('category', { id: chip.dataset.category, label: chip.querySelector('.label').textContent });
+    });
+    $('.poi-list').addEventListener('click', e => {
+      const row = e.target.closest('[data-category]');
+      if (row) this.#emit('category', { id: row.dataset.category, label: row.querySelector('.label').textContent });
     });
     this.$list.addEventListener('click', e => {
       const btn = e.target.closest('button[data-id]');
@@ -470,10 +495,12 @@ export class ExploreSheet extends HTMLElement {
 
   attributeChangedCallback(name) {
     if (name === 'selected') this.#render();
-    if (name === 'mode') {
+    if (name === 'mode' || name === 'heading') {
       const search = this.getAttribute('mode') === 'search';
+      const heading = this.getAttribute('heading') || 'Explore';
+      this.shadowRoot.querySelector('h2').textContent = heading;
       this.$sheet.removeAttribute('aria-labelledby');
-      this.$sheet.setAttribute('aria-label', search ? 'Search' : 'Explore');
+      this.$sheet.setAttribute('aria-label', search ? 'Search' : heading);
     }
     if (name === 'behind') this.$sheet.toggleAttribute('inert', !this.hasAttribute('open') || this.hasAttribute('behind'));
     if (name === 'open' && !this.hasAttribute('open')) { this.shadowRoot.querySelector('input').blur(); this.#typing++; }

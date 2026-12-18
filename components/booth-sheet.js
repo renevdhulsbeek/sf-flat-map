@@ -43,7 +43,7 @@ template.innerHTML = `
     box-sizing: border-box;
     display: flex; flex-direction: column;
     gap: var(--space-24);
-    padding: 20px;                                        /* 21 in Figma, minus the 1px border */
+    padding: 19px;                                        /* 20 minus the 1px border (21 in Figma, changed on request) */
     border-radius: calc(var(--screen-radius, 55px) - 8px);   /* concentric with the screen, as the place sheet */
     background: rgba(245, 249, 255, 0.94);                /* no token: #f5f9ff at 94% */
     border: 1px solid var(--surface-base-primary-default);
@@ -78,7 +78,7 @@ ${boothRowStyles}
     cursor: pointer;
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
-    font-size: 18px;                                      /* no token: Avant Garde Demi 18 (20 in Figma, changed on request) */
+    font-size: 20px;                                      /* no token: Avant Garde Demi 20 (all sheet titles at 20, on request) */
     line-height: normal;
   }
   .name:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; border-radius: var(--radius-small); }

@@ -8,6 +8,7 @@ const svg = (w, h, d, sw = 2) =>
   `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor"
     stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
+export const chevronForward = svg(9, 15, '<path d="M1.5 1.5 7.5 7.5l-6 6"/>', 2);
 export const chevronDown = svg(12, 8, '<path d="M1.5 1.75 6 6.25l4.5-4.5"/>', 2.2);
 export const chevronCompactUp = svg(16, 6, '<path d="M2 4.75 8 1.5l6 3.25"/>', 2.2);
 export const chevronCompactDown = svg(16, 6, '<path d="M2 1.25 8 4.5l6-3.25"/>', 2.2);

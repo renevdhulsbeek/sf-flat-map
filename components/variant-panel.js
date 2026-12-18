@@ -88,7 +88,7 @@ template.innerHTML = `
     cursor: pointer;
   }
   ul { margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 8px; }
-  li { font-size: 15px; line-height: 22px; }
+  li { font-size: 14px; line-height: 20px; }
   li::marker { color: var(--content-accent-primary-default); }
   .toggle {
     display: flex; align-items: center; gap: 12px;

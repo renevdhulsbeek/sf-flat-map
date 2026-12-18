@@ -39,7 +39,7 @@ template.innerHTML = `
     bottom: calc(8px + var(--inset-bottom, 0px));
     box-sizing: border-box;
     display: flex; flex-direction: column; gap: var(--space-16);
-    padding: 20px;                                        /* 21 in Figma, minus the 1px border */
+    padding: 19px;                                        /* 20 minus the 1px border (21 in Figma, changed on request) */
     /* Concentric with the screen's corners, like the other floating sheets (Figma draws 32). */
     border-radius: calc(var(--screen-radius, 55px) - 8px);
     background: rgba(245, 249, 255, 0.94);                /* no token: #f5f9ff at 94% */
@@ -68,7 +68,7 @@ template.innerHTML = `
     margin: 0;
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
-    font-size: 18px;                                      /* no token: Avant Garde Demi 18 */
+    font-size: 20px;                                      /* no token: Avant Garde Demi 20 (all sheet titles at 20, on request) */
     line-height: normal;
   }
 ${closeButtonStyles}

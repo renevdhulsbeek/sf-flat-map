@@ -133,8 +133,8 @@
     transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease;
   }
   /* While the booth mini sheet is open, the control moves up to sit above it (Figma POI - Mini sheet). */
-  .screen.booth-open levels-control { bottom: calc(var(--inset-bottom) + 200px); }   /* 24 above the booth sheet */
-  .screen.tour-open levels-control { bottom: calc(var(--inset-bottom) + 229px); }    /* 24 above the Demo tour sheet */
+  .screen.booth-open levels-control { bottom: calc(var(--inset-bottom) + 198px); }   /* 24 above the booth sheet */
+  .screen.tour-open levels-control { bottom: calc(var(--inset-bottom) + 227px); }    /* 24 above the Demo tour sheet */
   /* The place sheet covers this corner (Figma "Map - POI Detail" has no levels control). */
   .screen.place-open levels-control { opacity: 0; visibility: hidden; transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease, visibility 0s 200ms; }
   /* Reset zoom (Figma "Centre", 3409:92479): bottom left, level with the bottom of the levels
@@ -169,8 +169,8 @@
   .reset-zoom:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   .reset-zoom:active { transform: scale(0.92); }
   .reset-zoom[hidden] { display: grid; opacity: 0; transform: scale(0.8); pointer-events: none; visibility: hidden; transition: opacity 200ms ease, transform 200ms ease, visibility 0s 200ms; }
-  .screen.booth-open .reset-zoom { bottom: calc(var(--inset-bottom) + 198px); }
-  .screen.tour-open .reset-zoom { bottom: calc(var(--inset-bottom) + 227px); }
+  .screen.booth-open .reset-zoom { bottom: calc(var(--inset-bottom) + 196px); }
+  .screen.tour-open .reset-zoom { bottom: calc(var(--inset-bottom) + 225px); }
   .screen[data-map="interactive"] .reset-zoom { display: none; }
   /* The versions panel sits outside the phone, so it's desktop-only, and stays out of ?record videos. */
   @media (max-width: 500px), (hover: none) and (pointer: coarse) { variant-panel { display: none; } }
@@ -288,6 +288,8 @@
   // Without POIs the Explore sheet has no chips; with one venue it has no venue list. With neither,
   // there's nothing to explore: the venue pill loses its list icon and doesn't open anything.
   pois.toggleAttribute('no-pois', !hasPois);
+  // A version can list the points of interest as rows instead of tiles (flags.poiLayout).
+  if (variant.flags?.poiLayout) pois.setAttribute('poi-layout', variant.flags.poiLayout);
   header.toggleAttribute('static', site.venues.length < 2 && !hasPois);
 
   // Explore sheet (venues and category chips): opens from the venue pill in the header, or on
