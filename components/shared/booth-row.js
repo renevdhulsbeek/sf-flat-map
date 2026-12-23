@@ -7,7 +7,8 @@
 //   badge   true shows the booth number pill after the text. Off everywhere for now: the Sponsor
 //           Booths list and the booth mini sheet both hide it.
 
-export const boothRowStyles = `
+// The tile alone, for the sheet header (sheet-head.js).
+export const tileStyles = `
   .tile {
     position: relative;
     width: 40px; height: 40px;
@@ -25,6 +26,9 @@ export const boothRowStyles = `
   }
   .logo { position: relative; overflow: hidden; }
   .logo img { position: absolute; max-width: none; }
+`;
+
+export const boothRowStyles = `${tileStyles}
   .text {
     flex: 1 0 0;
     min-width: 0;

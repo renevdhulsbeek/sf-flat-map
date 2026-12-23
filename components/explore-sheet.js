@@ -36,7 +36,7 @@
 //   category   detail { id, label }   a tile or chip was tapped (id: salesforce, sponsors, food, water,
 //              transport, information, entrances, restrooms)
 //   close                      X button, Escape, tap on the scrim, or swipe down
-//   result     detail { id, name, level, walk, place? }   a search result was tapped; `place` is the
+//   result     detail { id, name, level, walk, icon, place? }   a search result was tapped; `place` is the
 //              id of its pin on the street map, when it has one
 
 import { closeButtonStyles } from './shared/close-button.js';
@@ -491,7 +491,7 @@ export class ExploreSheet extends HTMLElement {
     });
     this.$results.addEventListener('click', e => {
       const r = SEARCH_RESULTS.find(x => x.id === e.target.closest('button[data-id]')?.dataset.id);
-      if (r) this.#emit('result', { id: r.id, name: r.name, level: r.level, walk: r.walk, place: r.place });
+      if (r) this.#emit('result', { id: r.id, name: r.name, level: r.level, walk: r.walk, icon: chipImage(r.art), place: r.place });
     });
     keyboard.addEventListener('done', () => input.blur());
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'));

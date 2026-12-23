@@ -141,7 +141,7 @@
     transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease;
   }
   /* While the booth mini sheet is open, the control moves up to sit above it (Figma POI - Mini sheet). */
-  .screen.booth-open levels-control { bottom: 198px; }   /* 24 above the booth sheet */
+  .screen.booth-open levels-control { bottom: 196px; }   /* 24 above the booth sheet */
   .screen.tour-open levels-control { bottom: 227px; }    /* 24 above the Demo tour sheet */
   /* The place sheet covers this corner (Figma "Map - POI Detail" has no levels control). */
   .screen.place-open levels-control { opacity: 0; visibility: hidden; transition: bottom 320ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease, visibility 0s 200ms; }
@@ -343,9 +343,9 @@
   }
   // A search result: back to the map with that place's sheet (its pin's, when it has one).
   pois.addEventListener('result', e => {
-    const { id, name, level, walk, place } = e.detail;
+    const { id, name, level, walk, icon, place } = e.detail;
     closePois();
-    openPlace(streets.place(place) ?? { id, name, level, walk });
+    openPlace(streets.place(place) ?? { id, name, level, walk, icon });
   });
   function closePlace() {
     if (!placeSheet.hasAttribute('open')) return;
@@ -503,7 +503,7 @@
     if (screen.dataset.map === 'interactive' && variant.flags?.boothPlaceSheet) {
       explore.removeAttribute('open');
       closePois();
-      openPlace({ id: `booth-${category}-${booth.number ?? booth.booth}`, name: booth.name, level: booth.level, walk: standInWalk(booth.name) });
+      openPlace({ id: `booth-${category}-${booth.number ?? booth.booth}`, name: booth.name, level: booth.level, logo: booth.logo, number: booth.number, walk: standInWalk(booth.name) });
       return;
     }
     // Booths are shown on the floor plan, so a booth picked on Interactive Maps goes to Venue Maps.

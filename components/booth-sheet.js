@@ -1,5 +1,6 @@
-// <booth-sheet> — the mini sheet for a selected booth (Figma 3440:95535). Shows one booth so
-// attendees can orient themselves on the map: its logo (or number) in a white tile, its name, the
+// <booth-sheet> — the mini sheet for a selected booth (Figma 3440:95535, with the
+// header of 3699:114044). Shows one booth so
+// attendees can orient themselves on the map: its logo (or number) in an outlined tile, its name, the
 // venue and level, and bookmark and share buttons. Figma's walking-time button is left out on Venue
 // Maps, the only map the sheet shows on.
 //
@@ -23,7 +24,7 @@
 import { closeButtonStyles } from './shared/close-button.js';
 import { xmark, bookmark, squareArrowUp } from './shared/icons.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
-import { boothRowStyles, boothParts } from './shared/booth-row.js';
+import { sheetHeadStyles, headTile } from './shared/sheet-head.js';
 
 const HANDLE = new URL('../assets/drawer-handle.svg', import.meta.url).href;
 
@@ -42,7 +43,7 @@ template.innerHTML = `
     position: relative;
     box-sizing: border-box;
     display: flex; flex-direction: column;
-    gap: var(--space-24);
+    gap: var(--space-16);
     padding: 19px;                                        /* 20 minus the 1px border (21 in Figma, changed on request) */
     border-radius: calc(var(--screen-radius, 55px) - 8px);   /* concentric with the screen, as the place sheet */
     background: rgba(245, 249, 255, 0.94);                /* no token: #f5f9ff at 94% */
@@ -64,31 +65,10 @@ template.innerHTML = `
     cursor: grab;
   }
   .handle img { position: absolute; left: 50%; top: 5.5px; transform: translateX(-50%); }
-${boothRowStyles}
-  /* Logo (or number) tile, name with the close button, and the venue and level under the name. */
-  .head { display: flex; align-items: center; gap: var(--space-12); }
-  .head .tile { width: 56px; height: 56px; border-radius: 12px; background: var(--surface-base-primary-default); }
-  .head .tile .num { font-size: 22px; }
-  .info { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; color: var(--content-base-primary); }
-  .title-row { display: flex; align-items: center; gap: 10px; }
-  .name {
-    all: unset;
-    flex: 1 0 0; min-width: 0;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    cursor: pointer;
-    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
-    font-size: 20px;                                      /* no token: Avant Garde Demi 20 (all sheet titles at 20, on request) */
-    line-height: normal;
-  }
-  .name:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; border-radius: var(--radius-small); }
-  .where {
-    margin: 0;
-    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-size: 15px;                                      /* no token: Salesforce Sans Regular 15 (14 in Figma, changed on request) */
-    line-height: normal;
-  }
 ${closeButtonStyles}
+${sheetHeadStyles}
+  button.name { padding: 0; border: 0; background: none; color: inherit; text-align: left; max-width: 100%; align-self: flex-start; cursor: pointer; }
+  .name:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; border-radius: var(--radius-small); }
   /* Bookmark and share: frosted buttons sharing the width. */
   .actions { display: flex; gap: var(--space-8); padding: 1px 0; }
   .glass {
@@ -113,10 +93,8 @@ ${closeButtonStyles}
   <div class="handle"><img src="${HANDLE}" width="40" height="3" alt=""></div>
   <div class="head">
     <span class="slot"></span>
-    <div class="info">
-      <div class="title-row"><button class="name" type="button"></button><button class="close" type="button" aria-label="Close">${xmark}</button></div>
-      <p class="where"></p>
-    </div>
+    <div class="info"><button class="name" type="button"></button><p class="where"></p></div>
+    <button class="close" type="button" aria-label="Close">${xmark}</button>
   </div>
   <div class="actions">
     <button class="glass" type="button" aria-label="Bookmark">${bookmark}</button>
@@ -149,8 +127,7 @@ export class BoothSheet extends HTMLElement {
   #render() {
     const b = this.#booth, $ = this.$;
     if (!b) return;
-    const [tile] = boothParts(b, { scale: 44 / 32, tile: true });
-    $('.slot').replaceChildren(tile);
+    $('.slot').replaceChildren(headTile(b));
     $('.name').textContent = b.name;
     $('.name').setAttribute('aria-label', `${b.name}: show all booths`);
     $('.where').textContent = [this.#venue, b.level != null ? `Level ${b.level}` : b.location].filter(Boolean).join(', ');

@@ -22,14 +22,14 @@
 //   reveal(id, bottom)           pan, if needed, so the pin's tip sits above `bottom` (px from the top)
 //
 // Events (bubble, composed):
-//   placeselect   detail { place: { id, name, level, walk, upcoming? } }: a place was tapped
+//   placeselect   detail { place: { id, name, level, walk, upcoming?, logo?, icon, iconColor? } }: a place was tapped
 //   placeclear    the map was tapped away from any place
 //   quicklink     detail { id }: a quick link was tapped (agenda, favorites, recommendations)
 
 import { heartFill, starFill, calendarFill, questionCircle, forkKnife, restroom } from './shared/icons.js';
 import { attachDragScroll } from './shared/drag-scroll.js';
 
-const asset = name => new URL(`../assets/interactive/${name}`, import.meta.url).href;
+const asset = (name, folder = 'interactive') => new URL(`../assets/${folder}/${name}`, import.meta.url).href;
 
 // The map picture in screen px at the starting view (Figma: 2774 × 1938, centered 243px right of
 // and 208px above the screen's center).
@@ -38,13 +38,15 @@ const MAP = { left: -943, top: -740, w: 2774, h: 1938 };
 // Places, at their spot on the starting view: pin top-left (x, y), the pin's inner colour, its glyph,
 // and an optional label to the right of the pin (label center height `ly`). `name` is the place
 // sheet's title (the label, or a name for an unlabelled pin), `level` its floor, and `upcoming`
-// the next session there, when Figma shows one.
+// the next session there, when Figma shows one. `logo` (as for the sponsors in data/event.json) goes
+// in the place sheet's header; a place without one shows its pin's glyph there.
 const PLACES = [
   { id: 'executive-support', x: 229, y: 229, inner: 'navy', glyph: questionCircle, label: 'Executive Support', lx: 272, ly: 247.5 },
   { id: 'parc', x: 32, y: 282, inner: 'navy', glyph: forkKnife, label: 'Parc', lx: 76, ly: 300.5 },
   { id: 'restrooms', x: 344, y: 329, inner: 'navy', glyph: restroom, name: 'Restrooms' },
   { id: 'theater', x: 274, y: 388, inner: 'pink', glyph: heartFill, label: 'Theater', lx: 318.5, ly: 407.5, soft: true },
   { id: 'trailblazer-forest', x: 106.5, y: 319, inner: 'pink', glyph: heartFill, label: 'Trailblazer Forest', lx: 150.5, ly: 337.5, soft: true,
+    logo: { src: asset('trailblazer-forest.png', 'places'), w: 32, h: 32, crop: { left: -7.14, top: -7.14, width: 114.29, height: 114.29 } },
     upcoming: {
       badge: 'Theater',
       title: '7 Free Apps Every Salesforce Admin Should Have in a Toolkit',
@@ -260,8 +262,8 @@ export class InteractiveMap extends HTMLElement {
   place(id) {
     const p = PLACES.find(q => q.id === id);
     if (!p) return undefined;
-    const { name, level, upcoming } = p;
-    return { id, name, level, upcoming, walk: walkMinutes(p) };
+    const { name, level, upcoming, logo, glyph, inner } = p;
+    return { id, name, level, upcoming, logo, icon: glyph, iconColor: inner === 'pink' ? '#f3367e' : undefined, walk: walkMinutes(p) };
   }
 
   #tap(target) {

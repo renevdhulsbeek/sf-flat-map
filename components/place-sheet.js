@@ -1,11 +1,12 @@
 // <place-sheet> — the floating sheet on the interactive map, over the tab bar. Two uses:
-//   - a place tapped on the map (Figma "Map - POI Detail", node 3380:83331): the place's name and
+//   - a place tapped on the map (Figma node 3699:114044): the place's logo or icon, name and
 //     floor, a walking-time button, favourite and share buttons, and the next session there;
 //   - My Agenda, from the quick link (Figma node 3436:94979): the same header, Nearby and Today
 //     pills, and the agenda's session cards, each with a favourite button.
 //
 // Properties:
-//   place    { name, level, walk, upcoming? }: walk in minutes; upcoming { badge, title, details }
+//   place    { name, level, walk, upcoming?, logo?, icon?, iconColor?, number? }: walk in minutes;
+//            upcoming { badge, title, details }; the rest fills the header's tile (shared/sheet-head.js)
 //   agenda   { level, sessions: [{ badge, title, details, nearby?, today? }] }: shows My Agenda
 //   venue    venue name, shown before the level ("Javits Center North, Level 4")
 //
@@ -13,15 +14,15 @@
 //   open       boolean; slides the sheet in or out
 //   expanded   boolean, set by the sheet: dragged up to full size (Figma "Map - POI Full sheet",
 //              3439:95124): full width, 64px from the top, over a light scrim
-//   minimized  boolean, set by the sheet: dragged down to its lowest height, 168px (Figma "Map - POI
+//   minimized  boolean, set by the sheet: dragged down to its lowest height, 166px (Figma "Map - POI
 //              Detail minimized", 3380:83504)
 //
 // Getters:
 //   sheetTop   the sheet's top in px from the top of the screen, when it's up and not expanded
 //
-// Drag the handle and the sheet follows the finger, between 168px and full size (growing to the full
+// Drag the handle and the sheet follows the finger, between 166px and full size (growing to the full
 // screen width on the way up). Let go and it settles on the nearest of three heights: minimal
-// (168px), the floating card, or full; a flick goes on to the next one. Dragging below the minimal
+// (166px), the floating card, or full; a flick goes on to the next one. Dragging below the minimal
 // height closes it. A tap on the scrim brings it back to the card.
 //
 // Events (bubble, composed):
@@ -34,10 +35,12 @@
 
 import { closeButtonStyles } from './shared/close-button.js';
 import { xmark, heartFill, figureWalk, squareArrowUp } from './shared/icons.js';
+import { sheetHeadStyles, headTile } from './shared/sheet-head.js';
 import { attachScrollbar } from './shared/scrollbar.js';
 
-// The sheet's lowest resting height: title, venue and the walking-time button (Figma 3380:83504).
-const MIN_HEIGHT = 168;
+// The sheet's lowest resting height: the header and the walking-time button, with 20px around (Figma
+// 3380:83504, with the header of 3699:114044).
+const MIN_HEIGHT = 166;
 const HANDLE = new URL('../assets/drawer-handle.svg', import.meta.url).href;
 const PLUS = new URL('../assets/interactive/add-to-agenda.svg', import.meta.url).href;
 const CHECK = new URL('../assets/interactive/added-check.svg', import.meta.url).href;
@@ -110,24 +113,7 @@ template.innerHTML = `
     cursor: grab;
   }
   .handle img { position: absolute; left: 50%; top: 5.5px; transform: translateX(-50%); }
-  .top { display: flex; flex-direction: column; gap: var(--space-24); }
-  /* The title sits level with the close button; the venue and level go under both (Figma 3380:83441). */
-  .head { display: flex; flex-direction: column; color: var(--content-base-primary); }
-  .title-row { display: flex; align-items: center; gap: 10px; }
-  h2 {
-    flex: 1 0 0; min-width: 0;
-    margin: 0;
-    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
-    font-size: 20px;                                      /* no token: Avant Garde Demi 20 (all sheet titles at 20, on request) */
-    line-height: normal;
-  }
-  .where {
-    margin: 0;
-    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
-    font-size: 15px;                                      /* no token: Salesforce Sans Regular 15 (14 in Figma, changed on request) */
-    line-height: normal;
-  }
+  .top { display: flex; flex-direction: column; gap: var(--space-16); }
   /* Frosted round buttons: the favourite and share buttons (the close button is the shared one). */
   .glass {
     all: unset;
@@ -144,7 +130,8 @@ template.innerHTML = `
     cursor: pointer;
   }
 ${closeButtonStyles}
-  .actions { display: flex; gap: var(--space-8); padding: 1px 0; }
+${sheetHeadStyles}
+  .actions { display: flex; gap: var(--space-8); padding: 1px 0; margin-top: 8px; }   /* 24 under the walking-time button */
   .actions .glass { flex: 1 0 0; }
   .favourite { color: #f3367e; }                          /* no token: Figma fill */
   .favourite svg { width: 17px; height: 16px; }
@@ -160,7 +147,7 @@ ${closeButtonStyles}
     font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
     font-size: 15px;                                      /* no token: Salesforce Sans Semibold 15 */
-    letter-spacing: -0.2px;
+    letter-spacing: 0.8px;
     cursor: pointer;
   }
   .walk > span[aria-hidden] { display: grid; place-items: center; }   /* the walking figure, centred on the minutes */
@@ -304,8 +291,9 @@ ${closeButtonStyles}
   <div class="scroll">
     <div class="top">
       <div class="head">
-        <div class="title-row"><h2 id="name"></h2><button class="close" type="button" aria-label="Close">${xmark}</button></div>
-        <p class="where"></p>
+        <span class="slot"></span>
+        <div class="info"><h2 class="name" id="name"></h2><p class="where"></p></div>
+        <button class="close" type="button" aria-label="Close">${xmark}</button>
       </div>
       <button class="walk" type="button"><span aria-hidden="true">${figureWalk}</span><span class="minutes"></span></button>
       <div class="actions">
@@ -479,6 +467,7 @@ export class PlaceSheet extends HTMLElement {
     const $ = this.$;
     const level = (p ?? a).level;
     this.$sheet.classList.toggle('agenda', !!a);
+    $('.slot').replaceChildren(...(p ? [headTile(p)] : []));
     $('h2').textContent = p ? p.name : 'My Agenda';
     $('.where').textContent = [this.#venue, level != null && `Level ${level}`].filter(Boolean).join(', ');
     if (a) {
@@ -516,7 +505,7 @@ export class PlaceSheet extends HTMLElement {
     return this.clientHeight - insetTop - 10;               // 64px from the top in the 874px frame
   }
 
-  // Snap to a resting height, animating from wherever the sheet is: 'min' (168px, Figma "Map - POI
+  // Snap to a resting height, animating from wherever the sheet is: 'min' (166px, Figma "Map - POI
   // Detail minimized"), 'card' (the floating card's own height) or 'full'.
   #snap(size) {
     const sheet = this.$sheet;
