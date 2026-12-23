@@ -164,7 +164,7 @@ template.innerHTML = `
     font-weight: var(--type-weight-semibold);
     line-height: normal;
   }
-  h2 { font-size: 20px; }                                 /* no token: Avant Garde Demi 20 (all sheet titles at 20, on request) */
+  h2 { font-size: 18px; }                                 /* no token: Avant Garde Demi 18 (all sheet titles at 18, on request) */
   h3 { font-size: 18px; }                                 /* no token: Avant Garde Demi 18 */
 ${closeButtonStyles}
   .chip:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
