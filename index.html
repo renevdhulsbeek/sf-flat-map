@@ -500,10 +500,11 @@
   const standInWalk = name => 3 + [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) % 10;
   explore.addEventListener('select', e => {
     const { booth, category } = e.detail;
+    const id = `booth-${category}-${booth.number ?? booth.booth}`;   // the same in both sheets, for its favourite
     if (screen.dataset.map === 'interactive' && variant.flags?.boothPlaceSheet) {
       explore.removeAttribute('open');
       closePois();
-      openPlace({ id: `booth-${category}-${booth.number ?? booth.booth}`, name: booth.name, level: booth.level, logo: booth.logo, number: booth.number, walk: standInWalk(booth.name) });
+      openPlace({ id, name: booth.name, level: booth.level, logo: booth.logo, number: booth.number, walk: standInWalk(booth.name) });
       return;
     }
     // Booths are shown on the floor plan, so a booth picked on Interactive Maps goes to Venue Maps.
@@ -511,7 +512,7 @@
     explore.removeAttribute('open');
     pois.removeAttribute('open'); pois.removeAttribute('behind'); header.removeAttribute('expanded');
     boothSheet.heading = category === 'sponsors' ? 'Sponsor Booth' : 'Salesforce Booth';
-    boothSheet.booth = booth;
+    boothSheet.booth = { ...booth, id };
     boothSheet.setAttribute('open', '');
     screen.classList.add('booth-open');
     state.level = booth.level;

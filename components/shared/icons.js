@@ -20,12 +20,17 @@ export const locationFill = size =>
 export const listBullet = svg(18, 14,
   '<path d="M6.5 2h10M6.5 7h10M6.5 12h10"/><circle cx="2" cy="2" r=".6" stroke-width="2.4"/>' +
   '<circle cx="2" cy="7" r=".6" stroke-width="2.4"/><circle cx="2" cy="12" r=".6" stroke-width="2.4"/>', 1.8);
-export const mapSymbol = svg(18, 16,
-  '<path d="M1 3.2 6 1l6 2.2L17 1v11.8L12 15l-6-2.2L1 15Z"/><path d="M6 1v11.8M12 3.2V15"/>', 1.5);
+// map after Figma 3556:159327 (16pt Medium): own drawing, 15.6 × 14.8 in a 16px box.
+export const mapSymbol = svg(16, 16,
+  '<path d="M.8 4.9Q.8 4.1 1.5 3.7L4.7 1.9Q5.45 1.45 6.2 1.9L10.2 4.2 14 2.1Q14.9 1.6 14.9 2.5V11.5Q14.9 12.3 14.2 12.7L11 14.5Q10.25 14.9 9.5 14.5L5.45 12.25 1.7 14.3Q.8 14.8 .8 13.9Z"/><path d="M5.45 1.9V12.2M10.2 4.3V14.5"/>', 1.46);
 // Filled glyphs at 13pt, white on the coloured pins and quick-link badges of the interactive map.
 const glyph = (w, h, d) =>
   `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="currentColor" aria-hidden="true">${d}</svg>`;
 export const heartFill = glyph(13, 12, '<path d="M6.5 11.6 1.6 6.9A3.3 3.3 0 0 1 6.5 2.4a3.3 3.3 0 0 1 4.9 4.5Z"/>');
+// The favourite buttons' heart (Figma Favorite, 3708:5915 off and 3708:5912 selected): 15 × 14 at
+// 16pt. One shape for both: the button's CSS strokes it when off and fills it when selected.
+export const favouriteHeart = `<svg class="heart" width="17" height="16" viewBox="0 0 17 16" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true">
+    <path d="M8.5 14.9C4 12 1 8.9 1 5.6 1 2.9 2.8 1 5.2 1 6.7 1 7.8 1.8 8.5 3 9.2 1.8 10.3 1 11.8 1 14.2 1 16 2.9 16 5.6 16 8.9 13 12 8.5 14.9Z"/></svg>`;
 export const starFill = glyph(13, 13, '<path d="m6.5.8 1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-2-3.5 2 .8-3.9L.9 4.9l3.9-.5Z"/>');
 export const calendarFill = glyph(13, 13,
   '<path d="M3 .6a.7.7 0 0 1 1.4 0v.8h4.2V.6a.7.7 0 0 1 1.4 0v.8h.5A2 2 0 0 1 12.5 3.4v7A2 2 0 0 1 10.5 12.4h-8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2H3Zm-1.1 4.3v5.5c0 .3.3.6.6.6h8c.3 0 .6-.3.6-.6V4.9Z"/>' +
@@ -42,9 +47,8 @@ export const restroom = glyph(14, 13,
 export const locationOutline = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
     <path d="M5.50038 10.5979C5.50189 10.8093 5.57133 11.0145 5.69843 11.1834C5.82554 11.3523 6.00357 11.4758 6.20625 11.5357L6.21876 11.5395L11.0954 12.9049L12.4609 17.7816L12.4647 17.7941C12.5247 17.9967 12.6483 18.1747 12.8171 18.3018C12.986 18.4289 13.1912 18.4983 13.4025 18.5H13.4213C13.6285 18.5019 13.8311 18.4385 14.0002 18.3187C14.1693 18.199 14.2964 18.029 14.3635 17.8329L18.4424 6.83601C18.4437 6.83276 18.4447 6.82942 18.4455 6.826C18.5065 6.64896 18.5165 6.45837 18.4745 6.2759C18.4325 6.09344 18.3401 5.92642 18.2079 5.79386C18.0756 5.6613 17.9089 5.56851 17.7265 5.52606C17.5441 5.4836 17.3535 5.49318 17.1763 5.5537L17.1663 5.55682L6.16749 9.63695C5.96833 9.70503 5.79617 9.835 5.67615 10.0079C5.55612 10.1808 5.49454 10.3875 5.50038 10.5979Z"/></svg>`;
 export const xmark = svg(14, 14, '<path d="m1.5 1.5 11 11M12.5 1.5l-11 11"/>', 1.8);
-// The place and booth sheets: figure.walk, square.and.arrow.up, bookmark, checkmark.
+// The place and booth sheets: figure.walk, square.and.arrow.up, checkmark.
 export const figureWalk = glyph(11, 16,
   '<circle cx="6.4" cy="1.7" r="1.6"/><path d="M5.2 4.1c.7-.4 1.6-.3 2.1.3l1.2 1.6 1.8.7a.8.8 0 0 1-.6 1.5l-2-.8-.6-.7-.5 2.6 1.8 2.1.8 3.4a.8.8 0 0 1-1.6.4l-.7-3-1.5-1.6-.9 2.1-2.4 2.6a.8.8 0 0 1-1.2-1.1l2.2-2.3L4.4 6.3l-.9.6-.6 2a.8.8 0 0 1-1.6-.5l.7-2.4Z"/>');
 export const squareArrowUp = svg(16, 18, '<path d="M8 11.5V1.5M4.8 4.5 8 1.3l3.2 3.2"/><path d="M5.5 7H3.8c-.9 0-1.6.7-1.6 1.6v6.3c0 .9.7 1.6 1.6 1.6h8.4c.9 0 1.6-.7 1.6-1.6V8.6c0-.9-.7-1.6-1.6-1.6h-1.7"/>', 1.6);
-export const bookmark = svg(14, 17, '<path d="M2.6 1h8.8c.9 0 1.6.7 1.6 1.6v13l-5.5-3.8L2 15.6v-13C1 1.7 1.7 1 2.6 1Z"/>', 1.6);
 export const checkmark = svg(16, 16, '<path d="m3 8.5 3.2 3.2L13 4.5"/>', 2);

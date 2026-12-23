@@ -5,8 +5,8 @@
 //     pills, and the agenda's session cards, each with a favourite button.
 //
 // Properties:
-//   place    { name, level, walk, upcoming?, logo?, icon?, iconColor?, number? }: walk in minutes;
-//            upcoming { badge, title, details }; the rest fills the header's tile (shared/sheet-head.js)
+//   place    { name, level, walk, upcoming?, logo?, icon?, iconColor?, number?, favourite? }:
+//            walk in minutes; upcoming { badge, title, details }; favourite: starts selected; the rest fills the header's tile (shared/sheet-head.js)
 //   agenda   { level, sessions: [{ badge, title, details, nearby?, today? }] }: shows My Agenda
 //   venue    venue name, shown before the level ("Javits Center North, Level 4")
 //
@@ -29,12 +29,14 @@
 //   close   X button, Escape, or swipe down on the handle
 //   sessionselect {place}   a My Agenda card was tapped (anywhere but its buttons): show that place
 //
-// The walking-time, favourite and share buttons don't do anything yet. "Add to agenda" toggles to
+// The walking-time and share buttons don't do anything yet. The favourite buttons toggle
+// (shared/favourites.js). "Add to agenda" toggles to
 // "Added" (Figma Toggle button, Selected state). On My Agenda the pills switch between the sessions
 // near you and today's (Today first, as in Figma). There's no backdrop: the map stays usable.
 
 import { closeButtonStyles } from './shared/close-button.js';
-import { xmark, heartFill, figureWalk, squareArrowUp } from './shared/icons.js';
+import { xmark, figureWalk, squareArrowUp } from './shared/icons.js';
+import { favouriteHeart, favouriteStyles, showFavourite, toggleFavourite } from './shared/favourites.js';
 import { sheetHeadStyles, headTile } from './shared/sheet-head.js';
 import { attachScrollbar } from './shared/scrollbar.js';
 
@@ -133,8 +135,7 @@ ${closeButtonStyles}
 ${sheetHeadStyles}
   .actions { display: flex; gap: var(--space-8); padding: 1px 0; margin-top: 8px; }   /* 24 under the walking-time button */
   .actions .glass { flex: 1 0 0; }
-  .favourite { color: #f3367e; }                          /* no token: Figma fill */
-  .favourite svg { width: 17px; height: 16px; }
+${favouriteStyles}
   .walk {
     all: unset;
     box-sizing: border-box;
@@ -265,7 +266,7 @@ ${sheetHeadStyles}
     font-size: 14px;
     line-height: 20px;
   }
-  /* Every card's favourite (Figma 3436:95078): a white 36px circle, light blue outline, pink heart. */
+  /* Every card's favourite (Figma 3436:95078): a white 36px circle, light blue outline, and the heart. */
   .fav {
     all: unset;
     margin-left: auto;
@@ -275,10 +276,9 @@ ${sheetHeadStyles}
     border-radius: 99px;
     background: var(--surface-base-primary-default);
     border: 1px solid var(--border-base-primary);
-    color: #f3367e;                                       /* no token: Figma fill */
     cursor: pointer;
   }
-  .fav svg { width: 16px; height: 15px; }
+  .fav svg { width: 15px; height: 14px; }
   .fav:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
   /* Phone: the sheet starts 10px under iOS's own status bar, so its shadow filled that gap and
      stopped at the bar's edge, and Safari lets a backdrop blur bleed past rounded edges: both read
@@ -297,7 +297,7 @@ ${sheetHeadStyles}
       </div>
       <button class="walk" type="button"><span aria-hidden="true">${figureWalk}</span><span class="minutes"></span></button>
       <div class="actions">
-        <button class="glass favourite" type="button" aria-label="Favourite">${heartFill}</button>
+        <button class="glass favourite" type="button" aria-label="Favourite" aria-pressed="false">${favouriteHeart}</button>
         <button class="glass" type="button" aria-label="Share">${squareArrowUp}</button>
       </div>
       <div class="tabs" role="group" aria-label="Filter agenda">
@@ -323,7 +323,8 @@ function setAdded(toggle, added) {
 
 // Card / Entity for a session: badge, title, details, and "Add to agenda". On the right, the
 // favourite button (on a place's card it replaced the orange bookmark).
-function card({ badge, title, details, place }, onAgenda) {
+function card(session, onAgenda) {
+  const { badge, title, details, place } = session;
   const el = document.createElement('article');
   el.className = 'card';
   el.innerHTML = `
@@ -333,7 +334,7 @@ function card({ badge, title, details, place }, onAgenda) {
     </div>
     <div class="card-actions">
       <button class="toggle" type="button" aria-pressed="false"><span class="icon"></span><span class="text"></span></button>
-      <button class="fav" type="button" aria-label="Favourite">${heartFill}</button>
+      <button class="fav" type="button" aria-label="Favourite" aria-pressed="false">${favouriteHeart}</button>
     </div>`;
   el.querySelector('.badge').textContent = badge;
   const h4 = el.querySelector('h4');
@@ -347,6 +348,7 @@ function card({ badge, title, details, place }, onAgenda) {
   const toggle = el.querySelector('.toggle');
   if (onAgenda) toggle.dataset.keepLabel = 'true';
   setAdded(toggle, onAgenda);
+  showFavourite(el.querySelector('.fav'), session, true);    // sessions start selected (Figma)
   return el;
 }
 
@@ -370,7 +372,10 @@ export class PlaceSheet extends HTMLElement {
     this.#attachDrag($('.handle'));
     $('.scrim').addEventListener('click', () => this.#snap('card'));
     attachScrollbar($('.scroll'), { bottom: 24 });
+    $('.favourite').addEventListener('click', e => toggleFavourite(e.currentTarget));
     $('.cards').addEventListener('click', e => {
+      const fav = e.target.closest('.fav');
+      if (fav) { toggleFavourite(fav); return; }
       const t = e.target.closest('.toggle');
       if (t) { setAdded(t, t.getAttribute('aria-pressed') !== 'true'); return; }
       const open = e.target.closest('.open');
@@ -485,6 +490,7 @@ export class PlaceSheet extends HTMLElement {
     }
     $('.minutes').textContent = `${p.walk} min${p.walk === 1 ? '' : 's'}`;
     $('.walk').setAttribute('aria-label', `Walk there: ${$('.minutes').textContent}`);
+    showFavourite($('.favourite'), p.id ?? p.name, !!p.favourite);
     const u = p.upcoming;
     $('.upcoming').hidden = !u;
     this.$sheet.classList.toggle('tall', !!u);

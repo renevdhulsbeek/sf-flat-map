@@ -1,11 +1,11 @@
 // <booth-sheet> — the mini sheet for a selected booth (Figma 3440:95535, with the
 // header of 3699:114044). Shows one booth so
 // attendees can orient themselves on the map: its logo (or number) in an outlined tile, its name, the
-// venue and level, and bookmark and share buttons. Figma's walking-time button is left out on Venue
+// venue and level, and favourite and share buttons. Figma's walking-time button is left out on Venue
 // Maps, the only map the sheet shows on.
 //
 // Properties:
-//   booth     { number?, name, location, level, booth?, color?, logo? }, the same shape as the
+//   booth     { id?, number?, name, location, level, booth?, color?, logo? }, the same shape as the
 //             Explore The Map lists (booths in data/event.json)
 //   venue     the venue's name, shown with the booth's level under its name
 //   heading   "Salesforce Booth" or "Sponsor Booth": the sheet's accessible name
@@ -19,10 +19,11 @@
 //   close    X button, Escape, or swipe down
 //
 // The sheet doesn't block the map: there's no backdrop, so the map stays usable behind it. The
-// bookmark and share buttons don't do anything yet.
+// favourite button toggles (shared/favourites.js); share doesn't do anything yet.
 
 import { closeButtonStyles } from './shared/close-button.js';
-import { xmark, bookmark, squareArrowUp } from './shared/icons.js';
+import { xmark, squareArrowUp } from './shared/icons.js';
+import { favouriteHeart, favouriteStyles, showFavourite, toggleFavourite } from './shared/favourites.js';
 import { attachSheetDrag } from './shared/sheet-drag.js';
 import { sheetHeadStyles, headTile } from './shared/sheet-head.js';
 
@@ -69,7 +70,7 @@ ${closeButtonStyles}
 ${sheetHeadStyles}
   button.name { padding: 0; border: 0; background: none; color: inherit; text-align: left; max-width: 100%; align-self: flex-start; cursor: pointer; }
   .name:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; border-radius: var(--radius-small); }
-  /* Bookmark and share: frosted buttons sharing the width. */
+  /* Favourite and share: frosted buttons sharing the width. */
   .actions { display: flex; gap: var(--space-8); padding: 1px 0; }
   .glass {
     all: unset;
@@ -86,6 +87,7 @@ ${sheetHeadStyles}
     color: #33373d;                                       /* no token: Figma fill */
     cursor: pointer;
   }
+${favouriteStyles}
   .glass:active { transform: scale(0.97); }
   .glass:focus-visible { outline: 2px solid var(--border-accent-primary); outline-offset: 2px; }
 </style>
@@ -97,7 +99,7 @@ ${sheetHeadStyles}
     <button class="close" type="button" aria-label="Close">${xmark}</button>
   </div>
   <div class="actions">
-    <button class="glass" type="button" aria-label="Bookmark">${bookmark}</button>
+    <button class="glass favourite" type="button" aria-label="Favourite" aria-pressed="false">${favouriteHeart}</button>
     <button class="glass" type="button" aria-label="Share">${squareArrowUp}</button>
   </div>
 </section>`;
@@ -115,6 +117,7 @@ export class BoothSheet extends HTMLElement {
     this.$ = $;
     this.$sheet = $('.sheet');
     $('.close').addEventListener('click', () => this.#emit('close'));
+    $('.favourite').addEventListener('click', e => toggleFavourite(e.currentTarget));
     $('.name').addEventListener('click', () => this.#emit('expand'));
     this.addEventListener('keydown', e => { if (e.key === 'Escape') this.#emit('close'); });
     attachSheetDrag($('.handle'), this.$sheet, () => this.#emit('close'), () => this.#emit('expand'));
@@ -128,6 +131,7 @@ export class BoothSheet extends HTMLElement {
     const b = this.#booth, $ = this.$;
     if (!b) return;
     $('.slot').replaceChildren(headTile(b));
+    showFavourite($('.favourite'), b.id ?? b.name);
     $('.name').textContent = b.name;
     $('.name').setAttribute('aria-label', `${b.name}: show all booths`);
     $('.where').textContent = [this.#venue, b.level != null ? `Level ${b.level}` : b.location].filter(Boolean).join(', ');
