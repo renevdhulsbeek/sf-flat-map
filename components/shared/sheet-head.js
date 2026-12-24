@@ -27,7 +27,7 @@ export const sheetHeadStyles = `${tileStyles}
     border-radius: 12px;
     background: none;                                     /* over .tile.white: no fill, as in Figma. Logos need a transparent background */
   }
-  .head .tile .num { font-size: 20px; }
+  .head .tile .num { font-size: 18px; }
   .head .tile .icon { display: grid; place-items: center; }
   .head .tile .icon > svg { width: auto; height: 22px; }
   .head .tile .art { display: grid; place-items: center; }   /* a search result's picture (explore-sheet.js) */

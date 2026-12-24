@@ -174,11 +174,15 @@ ${closeButtonStyles}
 ${boothRowStyles}
   :host(:not([walk])) .walk { display: none; }
   .row .tile { box-sizing: border-box; border: 1px solid #e2ebfa; border-radius: 8px; }   /* no token */
-  /* Salesforce booth numbers sit in a 40px light blue circle (Figma 3446:96393). */
-  .row .tile.number { border: 0; border-radius: 50%; background: rgba(206, 222, 245, 0.8); }   /* no token: #cedef5 at 80% */
-  .row .tile.number .num {
-    font: 556 16px/normal -apple-system, 'SF Compact', 'SF Compact Text', system-ui, sans-serif;   /* SF Compact Medium */
+  /* Salesforce booth numbers sit in a 32px outlined circle, centered in the logos' 40px (Figma 3699:114433). */
+  .row .tile.number {
+    width: 32px; height: 32px;
+    margin: 4px;
+    border: 1px solid rgba(193, 208, 229, 0.64);          /* no token: #c1d0e5 at 64% */
+    border-radius: 50%;
+    background: none;
   }
+  .row .tile.number .num { font-size: 15px; line-height: normal; }   /* Avant Garde Demi, from tileStyles */
   /* Phone: the sheet starts 10px under iOS's own status bar, so its shadow filled that gap and
      stopped at the bar's edge, and Safari lets a backdrop blur bleed past rounded edges: both read
      as a haze over the rim. Over a scrim it needs neither: no shadow, no blur, the fill opaque. */
