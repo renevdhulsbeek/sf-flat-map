@@ -318,6 +318,7 @@
     // On Venue Maps the booth lists are titled for their booths; elsewhere the title is the chip's.
     explore.setAttribute('heading', (!search && BOOTH_LIST_TITLES[e.detail.id]) || e.detail.label);
     explore.toggleAttribute('scrim', search);
+    explore.toggleAttribute('walk', search);              // Venue Maps can't tell where you are: no walking times
     explore.removeAttribute('alone');
     if (!search) pois.setAttribute('behind', '');
     explore.setAttribute('open', '');
@@ -475,6 +476,7 @@
   const openExplore = () => {
     closeBooth();
     explore.removeAttribute('scrim');
+    explore.removeAttribute('walk');                      // back on Venue Maps
     explore.setAttribute('alone', '');                    // no sheet behind: 64px from the top
     if (BOOTH_LIST_TITLES[explore.view]) explore.setAttribute('heading', BOOTH_LIST_TITLES[explore.view]);
     explore.setAttribute('open', '');
@@ -495,9 +497,8 @@
     if (state.booth) { state.booth = null; render(); }
   }
   // Versions with flags.boothPlaceSheet (Baseline) keep a booth picked on Interactive Maps there:
-  // the lists close and the place sheet opens with the booth, as for a search result. The booths
-  // have no walking time yet, so each gets a steady stand-in of 3 to 12 minutes from its name.
-  const standInWalk = name => 3 + [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) % 10;
+  // the lists close and the place sheet opens with the booth, as for a search result.
+  const { standInWalk } = await import('./components/shared/walk.js');
   explore.addEventListener('select', e => {
     const { booth, category } = e.detail;
     const id = `booth-${category}-${booth.number ?? booth.booth}`;   // the same in both sheets, for its favourite

@@ -125,7 +125,8 @@
           "src": "assets/sponsors/bandwidth.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/bandwidth.png", "w": 28, "h": 28 }
       },
       {
         "name": "Box",
@@ -161,7 +162,8 @@
           "src": "assets/sponsors/flosum.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/flosum.png", "w": 28, "h": 28, "crop": { "left": -32.45, "top": 8.63, "width": 164.9, "height": 96.88 } }
       },
       {
         "name": "Google",
@@ -185,7 +187,8 @@
           "src": "assets/sponsors/grax.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/grax.png", "w": 26, "h": 26, "crop": { "left": 6.25, "top": 6.25, "width": 87.5, "height": 87.5 } }
       },
       {
         "name": "JUNE",
@@ -204,7 +207,8 @@
           "src": "assets/sponsors/knak.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/knak.png", "w": 26, "h": 26, "crop": { "left": -11.54, "top": -11.54, "width": 123.08, "height": 123.08 } }
       },
       {
         "name": "Kosmos",
@@ -252,7 +256,8 @@
           "src": "assets/sponsors/nutrient.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/nutrient.png", "w": 26, "h": 26 }
       },
       {
         "name": "OpenText",
@@ -276,7 +281,8 @@
           "src": "assets/sponsors/outreach.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/outreach.png", "w": 26, "h": 26, "crop": { "left": -7.14, "top": -7.14, "width": 114.29, "height": 114.29 } }
       },
       {
         "name": "Pandadoc",
@@ -288,7 +294,8 @@
           "src": "assets/sponsors/pandadoc.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/pandadoc.png", "w": 26, "h": 26, "crop": { "left": -14.12, "top": -14.12, "width": 128.24, "height": 128.24 } }
       },
       {
         "name": "PeerNova",
@@ -312,7 +319,8 @@
           "src": "assets/sponsors/rillavoice.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/rillavoice.png", "w": 26, "h": 26 }
       },
       {
         "name": "Riva International",
@@ -360,7 +368,8 @@
           "src": "assets/sponsors/titan.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/titan.png", "w": 26, "h": 26 }
       },
       {
         "name": "WithSecure",
@@ -372,7 +381,8 @@
           "src": "assets/sponsors/withsecure.png",
           "w": 32,
           "h": 32
-        }
+        },
+        "mark": { "src": "assets/sponsors/marks/withsecure.png", "w": 26, "h": 26 }
       }
     ]
   }

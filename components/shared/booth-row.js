@@ -1,11 +1,15 @@
 // Booth row content shared by the Explore The Map list (<search-sheet>) and the selected-booth
 // mini sheet (<booth-sheet>): a number tile or logo, the name and location, and the booth badge.
 //
-// boothParts(booth, { scale, tile, badge }) returns the nodes to put in a flex row:
+// boothParts(booth, { scale, tile, badge, mark, walk }) returns the nodes to put in a flex row:
 //   scale   logo size multiplier (1 in the list, 44/32 in the mini sheet where the logo is 44px)
 //   tile    true: logos sit in a white 40px tile (list). false: the logo stands alone (mini sheet).
 //   badge   true shows the booth number pill after the text. Off everywhere for now: the Sponsor
 //           Booths list and the booth mini sheet both hide it.
+//   mark    true: the sponsor's compact mark (booth.mark, from Figma) where there is one, else its logo
+//   walk    minutes on foot, shown at the end of the row; left out when it isn't given
+
+import { figureWalk } from './icons.js';
 
 // The tile alone, for the sheet header (sheet-head.js).
 export const tileStyles = `
@@ -33,14 +37,13 @@ export const boothRowStyles = `${tileStyles}
     flex: 1 0 0;
     min-width: 0;
     display: flex; flex-direction: column;
-    gap: var(--space-4);
     color: var(--content-base-primary);
     text-align: left;
   }
   .name, .where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
   .name {
-    font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
-    font-weight: var(--type-weight-semibold);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-weight: var(--type-weight-bold);
     font-size: 16px;
   }
   .where {
@@ -49,6 +52,19 @@ export const boothRowStyles = `${tileStyles}
     font-size: 15px;
     letter-spacing: -0.25px;
   }
+  .walk {
+    flex: none;
+    display: flex; align-items: center; gap: 2px;
+    opacity: 0.6;
+    color: var(--content-base-primary);
+    font-family: var(--type-family-salesforce-sans), system-ui, sans-serif;
+    font-weight: var(--type-weight-regular);
+    font-size: 13px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .walk .figure { width: 16px; height: 16px; display: grid; place-items: center; }
+  .walk svg { width: auto; height: 14px; }               /* SF figure.walk at 13pt */
   .badge {
     box-sizing: border-box;
     min-width: 40px; height: 24px;
@@ -71,14 +87,16 @@ function el(tag, className, text) {
 
 const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
-export function boothParts(booth, { scale = 1, tile = true, badge: showBadge = false } = {}) {
-  const { number, name, location, booth: code, color, logo } = booth;
+export function boothParts(booth, { scale = 1, tile = true, badge: showBadge = false, mark = false, walk } = {}) {
+  const { number, name, location, booth: code, color } = booth;
+  const logo = (mark && booth.mark) || booth.logo;
   const parts = [];
 
   if (logo) {
     const box = el('span', 'logo');
-    box.style.width = `${logo.w * scale}px`;
-    box.style.height = `${logo.h * scale}px`;
+    const size = logo === booth.mark ? 1 : scale;         // marks are already at their size in the list
+    box.style.width = `${logo.w * size}px`;
+    box.style.height = `${logo.h * size}px`;
     const img = el('img');
     img.src = logo.src;
     img.alt = `${name} logo`;
@@ -107,6 +125,14 @@ export function boothParts(booth, { scale = 1, tile = true, badge: showBadge = f
     badge.style.background = color;
     badge.setAttribute('aria-label', `Booth ${code}`);
     parts.push(badge);
+  }
+  if (walk != null) {
+    const eta = el('span', 'walk');
+    eta.setAttribute('aria-label', `${walk} minute${walk === 1 ? '' : 's'} on foot`);
+    const figure = el('span', 'figure');
+    figure.innerHTML = figureWalk;
+    eta.append(figure, `${walk} min`);
+    parts.push(eta);
   }
   return parts;
 }
