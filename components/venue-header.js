@@ -66,19 +66,19 @@ template.innerHTML = `
     flex: none;
     justify-content: center;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.8);                 /* no token: white at 80% */
+    background: rgba(255, 255, 255, 0.9);                 /* no token: white at 90% (changed on request; Figma 80%) */
     border: 1px solid var(--surface-base-primary-default);
   }
   /* Only the map button shrinks when pressed; the venue pill and search field don't. */
   .map:active { transform: scale(0.92); }
   /* Venue mode: the name, then the list icon. Search mode: the magnifier and the placeholder at 40%
-     instead, on white at 80%. */
+     instead, on white at 90% (changed on request; Figma 80%). */
   :host(:not([mode="search"])) .glass { display: none; }
   .placeholder { display: none; }
   :host([static]:not([mode="search"])) .venue { cursor: default; }
   :host([static]:not([mode="search"])) .list { display: none; }
   :host([no-map]) .map { display: none; }
-  :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.8); cursor: text; }   /* no token */
+  :host([mode="search"]) .venue { background: rgba(255, 255, 255, 0.9); cursor: text; }   /* no token */
   /* Search mode as on the search page (Figma 3380:82090): 16px in, SF magnifyingglass at 18pt in a
      16px box, the placeholder 8px after it in Regular. */
   :host([mode="search"]) .venue { padding-left: 15px; gap: 8px; }   /* 16 minus the 1px border */

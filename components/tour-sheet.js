@@ -68,7 +68,7 @@ template.innerHTML = `
     margin: 0;
     font-family: var(--type-family-avant-garde-for-salesforce), system-ui, sans-serif;
     font-weight: var(--type-weight-semibold);
-    font-size: 20px;                                      /* no token: Avant Garde Demi 20 (all sheet titles at 20, on request) */
+    font-size: 18px;                                      /* no token: Avant Garde Demi 18 (all sheet titles at 18, on request) */
     line-height: normal;
   }
 ${closeButtonStyles}

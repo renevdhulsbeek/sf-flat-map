@@ -5,7 +5,7 @@
 // soft fades at the top and bottom. The header, map button, levels control and tab bar are the
 // page's own components, shared with Venue Maps.
 //
-// The map is a picture from the Figma file, not a live map: places are placed by hand on it.
+// The map is a picture, not a live map: places are placed by hand on it.
 // Tapping a place selects it: its pin grows (Figma "Map - POI Detail", 3380:83331) and
 // `placeselect` asks the page to open the place sheet. A tap elsewhere on the map clears it.
 // My Agenda in the quick links emits `quicklink` (the page opens My Agenda); the others don't do
@@ -22,29 +22,35 @@
 //   reveal(id, bottom)           pan, if needed, so the pin's tip sits above `bottom` (px from the top)
 //
 // Events (bubble, composed):
-//   placeselect   detail { place: { id, name, level, walk, upcoming? } }: a place was tapped
+//   placeselect   detail { place: { id, name, level, walk, upcoming?, logo?, icon, iconColor?, favourite } }: a place was tapped
 //   placeclear    the map was tapped away from any place
 //   quicklink     detail { id }: a quick link was tapped (agenda, favorites, recommendations)
 
 import { heartFill, starFill, calendarFill, questionCircle, forkKnife, restroom } from './shared/icons.js';
 import { attachDragScroll } from './shared/drag-scroll.js';
 
-const asset = name => new URL(`../assets/interactive/${name}`, import.meta.url).href;
+const asset = (name, folder = 'interactive') => new URL(`../assets/${folder}/${name}`, import.meta.url).href;
 
-// The map picture in screen px at the starting view (Figma: 2774 × 1938, centered 243px right of
-// and 208px above the screen's center).
-const MAP = { left: -943, top: -740, w: 2774, h: 1938 };
+// The map picture (the Javits Center and the streets around it) in world px, as the pins below:
+// 1247 × 1009 at 140%, placed so the pins fall inside the building, clear of the map's own labels.
+const MAP = { left: -490, top: -80, w: 1746, h: 1413 };
+// The starting view: how far the world is moved, so every place shows between the quick links and
+// the tab bar. The picture has to cover the screen there (MAP.top at most -START.y).
+const START = { x: 0, y: 80 };
 
-// Places, at their spot on the starting view: pin top-left (x, y), the pin's inner colour, its glyph,
+// Places, in world px (the starting view moves them by START): pin top-left (x, y), the pin's inner colour, its glyph,
 // and an optional label to the right of the pin (label center height `ly`). `name` is the place
 // sheet's title (the label, or a name for an unlabelled pin), `level` its floor, and `upcoming`
-// the next session there, when Figma shows one.
+// the next session there, when Figma shows one. `logo` (as for the sponsors in data/event.json) goes
+// in the place sheet's header; a place without one shows its pin's glyph there. The pink pins are the
+// favourites, so their favourite button starts selected.
 const PLACES = [
   { id: 'executive-support', x: 229, y: 229, inner: 'navy', glyph: questionCircle, label: 'Executive Support', lx: 272, ly: 247.5 },
   { id: 'parc', x: 32, y: 282, inner: 'navy', glyph: forkKnife, label: 'Parc', lx: 76, ly: 300.5 },
   { id: 'restrooms', x: 344, y: 329, inner: 'navy', glyph: restroom, name: 'Restrooms' },
   { id: 'theater', x: 274, y: 388, inner: 'pink', glyph: heartFill, label: 'Theater', lx: 318.5, ly: 407.5, soft: true },
   { id: 'trailblazer-forest', x: 106.5, y: 319, inner: 'pink', glyph: heartFill, label: 'Trailblazer Forest', lx: 150.5, ly: 337.5, soft: true,
+    logo: { src: asset('trailblazer-forest.png', 'places'), w: 32, h: 32, crop: { left: -7.14, top: -7.14, width: 114.29, height: 114.29 } },
     upcoming: {
       badge: 'Theater',
       title: '7 Free Apps Every Salesforce Admin Should Have in a Toolkit',
@@ -204,7 +210,7 @@ template.innerHTML = `
 </style>
 <div class="viewport" role="group" aria-label="Interactive map of the venue">
   <div class="world">
-    <img class="picture" src="${asset('map.png')}" alt="" style="left:${MAP.left}px;top:${MAP.top}px;width:${MAP.w}px;height:${MAP.h}px">
+    <img class="picture" src="${asset('map.webp')}" alt="" style="left:${MAP.left}px;top:${MAP.top}px;width:${MAP.w}px;height:${MAP.h}px">
     ${LABELS.map(label).join('')}
     <img class="me" src="${asset('my-location.svg')}" width="167.596" height="124.439" alt="">
     <span class="venue"><span class="pin"><img src="${asset('venue-pin.svg')}" alt=""></span><span class="venue-name"></span></span>
@@ -260,8 +266,8 @@ export class InteractiveMap extends HTMLElement {
   place(id) {
     const p = PLACES.find(q => q.id === id);
     if (!p) return undefined;
-    const { name, level, upcoming } = p;
-    return { id, name, level, upcoming, walk: walkMinutes(p) };
+    const { name, level, upcoming, logo, glyph, inner } = p;
+    return { id, name, level, upcoming, logo, icon: glyph, iconColor: inner === 'pink' ? '#f3367e' : undefined, favourite: inner === 'pink', walk: walkMinutes(p) };
   }
 
   #tap(target) {
@@ -274,7 +280,7 @@ export class InteractiveMap extends HTMLElement {
   // Back to the starting view.
   centre({ animate = false } = {}) {
     this.$world.classList.toggle('easing', animate);
-    this.#move(0, 0);
+    this.#move(START.x, START.y);
   }
 
   // Keep the picture covering the screen.
